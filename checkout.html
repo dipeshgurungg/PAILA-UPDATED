@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Checkout | PAILA</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link
+      href="assets/css/webflow.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
+    <link
+      href="assets/images/logos/paila.png"
+      rel="shortcut icon"
+      type="image/png"
+    />
+  </head>
+  <body class="paila-checkout-page">
+    <section class="navbar-logo-left">
+      <div
+        data-animation="default"
+        data-collapse="medium"
+        data-duration="400"
+        role="banner"
+        class="navbar-logo-left-container w-nav"
+      >
+        <div class="container overflow-visible">
+          <div class="navbar-wrapper">
+            <a href="./index.html" class="navbar-brand w-nav-brand"
+              ><img
+                src="assets/images/logos/paila.png"
+                loading="lazy"
+                alt="PAILA logo"
+                class="logo-iimage"
+            /></a>
+
+            <nav role="navigation" class="nav-menu-wrapper w-nav-menu">
+              <ul role="list" class="nav-menu-two w-list-unstyled">
+                <li>
+                  <div
+                    data-hover="false"
+                    data-delay="0"
+                    class="link-list-dropdown-wrapper w-dropdown"
+                  >
+                    <div class="link-list-dropdown-toggle w-dropdown-toggle">
+                      <div class="text-block-7">Category</div>
+                      <div class="link-list-dropdown-icon w-embed">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                        >
+                          <path
+                            d="M10.293,3.293,6,7.586,1.707,3.293A1,1,0,0,0,.293,4.707l5,5a1,1,0,0,0,1.414,0l5-5a1,1,0,1,0-1.414-1.414Z"
+                            fill="currentColor"
+                          ></path>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <nav class="navmenu-dropdown w-dropdown-list">
+                      <a href="#" class="mega-menu-title w-dropdown-link"
+                        >Popular Categories</a
+                      >
+                      <ul role="list" class="navmenu-dropdown-section-list">
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-1.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Furniture
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-4.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Hand Bag
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-2.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Shoe
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-5.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Headphone
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-3.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Laptop
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                        <li class="navmenu-dropdown-section-list-item">
+                          <a
+                            href="#"
+                            class="navmenu-dropdown-section-link w-inline-block"
+                            ><img
+                              class="mega-menu-image"
+                              src="assets/images/banners/banner-6.png"
+                              alt=""
+                            />
+                            <div>
+                              <div class="navmenu-dropdown-section-link-heading">
+                                Book
+                              </div>
+                            </div></a
+                          >
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                </li>
+
+                <li>
+                  <a
+                    href="./index.html#deals"
+                    class="nav-link"
+                    data-paila-hide-on-search="1"
+                    data-paila-search-anchor="deals"
+                    >Deals</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="./index.html#whatsnew"
+                    class="nav-link"
+                    data-paila-hide-on-search="1"
+                    >What&#39;s New</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="./index.html#delivery"
+                    class="nav-link"
+                    data-paila-hide-on-search="1"
+                    >Delivery</a
+                  >
+                </li>
+              </ul>
+
+              <div class="search">
+                <form action="/search" class="search-form w-form">
+                  <input
+                    class="search-input jetboost-list-search-input-znwz w-input"
+                    maxlength="150"
+                    name="query"
+                    placeholder="Search Product"
+                    type="search"
+                    id="search-input"
+                  />
+                  <span class="paila-search-placeholder" aria-hidden="true"
+                    >Search Product</span
+                  >
+                  <button class="search-btn" type="submit" aria-label="Search">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        opacity="0.8"
+                        d="M8.33317 3.33317C5.57175 3.33317 3.33317 5.57175 3.33317 8.33317C3.33317 11.0946 5.57175 13.3332 8.33317 13.3332C11.0946 13.3332 13.3332 11.0946 13.3332 8.33317C13.3332 5.57175 11.0946 3.33317 8.33317 3.33317ZM1.6665 8.33317C1.6665 4.65127 4.65127 1.6665 8.33317 1.6665C12.0151 1.6665 14.9998 4.65127 14.9998 8.33317C14.9998 9.87376 14.4773 11.2923 13.5997 12.4212L18.0891 16.9106C18.4145 17.236 18.4145 17.7637 18.0891 18.0891C17.7637 18.4145 17.236 18.4145 16.9106 18.0891L12.4212 13.5997C11.2923 14.4773 9.87376 14.9998 8.33317 14.9998C4.65127 14.9998 1.6665 12.0151 1.6665 8.33317Z"
+                        fill="#231F1E"
+                      />
+                    </svg>
+                  </button>
+                </form>
+              </div>
+            </nav>
+
+            <div class="nav-right-content">
+              <a href="#" class="nav-right-link w-inline-block">
+                <div class="nav-icon">
+                  <img
+                    src="assets/icons/user.png"
+                    loading="lazy"
+                    alt=""
+                  />
+                </div>
+                <div>Account</div>
+              </a>
+              <a href="./checkout.html" class="nav-right-link mr-45 w-inline-block">
+                <div class="nav-icon">
+                  <img
+                    src="assets/icons/shopping-cart-add.png"
+                    loading="lazy"
+                    alt=""
+                  />
+                </div>
+                <div>Cart</div>
+              </a>
+            </div>
+
+            <div class="menu-button w-nav-button">
+              <div class="w-icon-nav-menu"></div>
+            </div>
+          </div>
+
+          <div class="paila-search-panel" id="paila-search-panel" aria-hidden="true">
+            <div
+              class="paila-search-panel-inner"
+              id="paila-search-panel-inner"
+              role="listbox"
+              aria-label="Product search results"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="paila-page-main">
+      <div class="container">
+        <div class="paila-breadcrumb">
+          <a href="./index.html">Home</a>
+          <span>/</span>
+          <span>Checkout</span>
+        </div>
+
+        <div class="paila-checkout-grid">
+          <div>
+            <div class="paila-card">
+              <h2>Review Item And Shipping</h2>
+              <div class="paila-review-item" id="paila-review-item">
+                <div class="paila-review-left">
+                  <div class="paila-review-thumb">
+                    <img
+                      id="paila-review-img"
+                      src="assets/images/products/electronics/airpod-max-pink.png"
+                      alt=""
+                    />
+                  </div>
+                  <div>
+                    <div class="paila-review-title" id="paila-review-title">
+                      Airpods- Max
+                    </div>
+                    <div class="paila-review-sub" id="paila-review-sub">
+                      Color: Pink
+                    </div>
+                  </div>
+                </div>
+                <div class="paila-review-right">
+                  <div class="paila-review-price" id="paila-review-price">
+                    $549.00
+                  </div>
+                  <div class="paila-review-qty" id="paila-review-qty">
+                    Quantity: 01
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <label class="paila-toggle">
+              <input type="checkbox" id="paila-returning" />
+              Returning Customer?
+            </label>
+
+            <div class="paila-card">
+              <div class="paila-card-header">
+                <h2>Delivery Information</h2>
+                <button type="button" class="paila-chip-btn" id="paila-save-info">
+                  Save Information
+                </button>
+                <button
+                  type="button"
+                  class="paila-chip-btn paila-hidden"
+                  id="paila-edit-info"
+                >
+                  Edit
+                </button>
+              </div>
+
+              <form class="paila-form" id="paila-delivery-form">
+                <div class="paila-form-row">
+                  <div class="paila-field">
+                    <label for="paila-first-name">First Name*</label>
+                    <input
+                      id="paila-first-name"
+                      placeholder="Type here..."
+                      required
+                    />
+                  </div>
+                  <div class="paila-field">
+                    <label for="paila-last-name">Last Name*</label>
+                    <input
+                      id="paila-last-name"
+                      placeholder="Type here..."
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="paila-field">
+                  <label for="paila-address">Address*</label>
+                  <input id="paila-address" placeholder="Type here..." required />
+                </div>
+
+                <div class="paila-form-row">
+                  <div class="paila-field">
+                    <label for="paila-city">City / Town*</label>
+                    <input id="paila-city" placeholder="Type here..." required />
+                  </div>
+                  <div class="paila-field">
+                    <label for="paila-zip">Zip Code*</label>
+                    <input id="paila-zip" placeholder="Type here..." required />
+                  </div>
+                </div>
+
+                <div class="paila-form-row">
+                  <div class="paila-field">
+                    <label for="paila-mobile">Mobile*</label>
+                    <input id="paila-mobile" placeholder="Type here..." required />
+                  </div>
+                  <div class="paila-field">
+                    <label for="paila-email">Email*</label>
+                    <input
+                      id="paila-email"
+                      type="email"
+                      placeholder="Type here..."
+                      required
+                    />
+                  </div>
+                </div>
+              </form>
+
+              <div class="paila-saved-info paila-hidden" id="paila-saved-info">
+                <div id="paila-saved-name"></div>
+                <div id="paila-saved-address"></div>
+                <div id="paila-saved-mobile"></div>
+                <div id="paila-saved-email"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="paila-card">
+              <h2>Order Summary</h2>
+              <div class="paila-coupon-row">
+                <input
+                  id="paila-coupon"
+                  placeholder="Enter Coupon Code"
+                  autocomplete="off"
+                />
+                <button type="button" id="paila-apply-coupon">Apply coupon</button>
+              </div>
+
+              <div class="paila-subtitle">Payment Details</div>
+              <div class="paila-pay-options" id="paila-pay-options">
+                <label>
+                  <input type="radio" name="paila-pay" value="cod" />
+                  Cash on Delivery
+                </label>
+                <label>
+                  <input type="radio" name="paila-pay" value="shopcart" />
+                  Paila Card
+                </label>
+                <!-- <label>
+                  <input type="radio" name="paila-pay" value="paypal" />
+                  Esewa
+                </label> -->
+                <!-- <label>
+                  <input type="radio" name="paila-pay" value="card" checked />
+                  Credit or Debit card
+                </label> -->
+              </div>
+
+              <div class="paila-form" id="paila-card-fields">
+                <div class="paila-field">
+                  <label for="paila-pay-email">Email*</label>
+                  <input
+                    id="paila-pay-email"
+                    type="email"
+                    placeholder="Type here..."
+                  />
+                </div>
+                <div class="paila-field">
+                  <label for="paila-holder">Card Holder Name*</label>
+                  <input id="paila-holder" placeholder="Type here..." />
+                </div>
+                <div class="paila-field">
+                  <label for="paila-card-number">Card Number*</label>
+                  <input id="paila-card-number" placeholder="0000****1245" />
+                </div>
+                <div class="paila-form-row">
+                  <div class="paila-field">
+                    <label for="paila-expiry">Expiry</label>
+                    <input id="paila-expiry" placeholder="MM/YY" />
+                  </div>
+                  <div class="paila-field">
+                    <label for="paila-cvc">CVC</label>
+                    <input id="paila-cvc" placeholder="000" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="paila-totals">
+                <div class="paila-total-row">
+                  <span>Sub Total</span>
+                  <span id="paila-subtotal">$549.00</span>
+                </div>
+                <div class="paila-total-row">
+                  <span>Tax(10%)</span>
+                  <span id="paila-tax">$54.90</span>
+                </div>
+                <div class="paila-total-row">
+                  <span>Coupon Discount</span>
+                  <span id="paila-discount">-$0.00</span>
+                </div>
+                <div class="paila-total-row">
+                  <span>Shipping Cost</span>
+                  <span id="paila-shipping">-$0.00</span>
+                </div>
+                <div class="paila-total-row paila-total-final">
+                  <span>Total</span>
+                  <span id="paila-total">$549.00</span>
+                </div>
+              </div>
+
+              <button type="button" class="paila-pay-btn" id="paila-pay-btn">
+                Pay $549.00
+              </button>
+
+              <div class="paila-promo-card" aria-label="Promo offer">
+                <img
+                  class="paila-promo-thumb"
+                  src="assets/images/misc/card1.png"
+                  loading="lazy"
+                  alt=""
+                />
+                <div class="paila-promo-copy">
+                  <div class="paila-promo-title">
+                    Earn 5% cash back on PAILA
+                  </div>
+                  <a class="paila-promo-link" href="#">Learn More</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script
+      src="assets/vendor/jquery.min.js"
+      type="text/javascript"
+    ></script>
+    <script
+      src="assets/vendor/webflow.js"
+      type="text/javascript"
+    ></script>
+
+    <script>
+      (function () {
+        var desktopQuery = window.matchMedia("(min-width: 992px)");
+        var searchWrap = document.querySelector(".navbar-logo-left .search");
+        var navLabelsToHide = new Set(["Deals", "What's New", "Delivery"]);
+        var searchInput = document.querySelector("#search-input");
+        var panel = document.getElementById("paila-search-panel");
+        var panelInner = document.getElementById("paila-search-panel-inner");
+        var panelRoot = document.querySelector(
+          ".navbar-logo-left .navbar-logo-left-container .container.overflow-visible"
+        );
+        var products = null;
+
+        if (!searchWrap) {
+          return;
+        }
+
+        function normalizeText(value) {
+          return String(value || "")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function escapeHtml(value) {
+          return String(value || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function buildStarsHtml(starCount) {
+          var filled = Math.max(0, Math.min(5, Number(starCount) || 0));
+          var result = "";
+          for (var i = 0; i < filled; i++) result += "&#9733;";
+          for (var j = filled; j < 5; j++) result += "&#9734;";
+          return result;
+        }
+
+        function collectProducts() {
+          var seen = new Map();
+          var cards = Array.prototype.slice.call(
+            document.querySelectorAll(".product-single-item")
+          );
+
+          cards.forEach(function (card) {
+            var titleEl = card.querySelector(".product-title");
+            var priceEl = card.querySelector(".product-price");
+            var imgEl =
+              card.querySelector("img.deal-image") || card.querySelector("img");
+            var ratingEl = card.querySelector(".total-rating");
+            var starCount = card.querySelectorAll(".product-star").length;
+            var url = card.getAttribute("data-paila-url") || "";
+
+            var title = titleEl ? titleEl.textContent.trim() : "";
+            if (!title) return;
+
+            var key = normalizeText(title);
+            if (seen.has(key)) return;
+
+            seen.set(key, {
+              title: title,
+              price: priceEl ? priceEl.textContent.trim() : "",
+              img: imgEl ? imgEl.getAttribute("src") : "",
+              rating: ratingEl ? ratingEl.textContent.trim() : "",
+              stars: starCount,
+              url: url,
+            });
+          });
+
+          var values = Array.from(seen.values());
+          if (values.length) return values;
+
+          // Fallback so search still works on pages without product cards.
+          return [
+            {
+              title: "Airpods- Max",
+              price: "$549.00",
+              img: "assets/images/products/electronics/airpod-max-pink.png",
+              rating: "(121)",
+              stars: 5,
+              url: "airpods-max.html",
+            },
+          ];
+        }
+
+        function getDealsLink() {
+          var anchored = document.querySelector(
+            '.navbar-logo-left .nav-link[data-paila-search-anchor="deals"]'
+          );
+          if (anchored) return anchored;
+
+          return Array.prototype.find.call(
+            document.querySelectorAll(".navbar-logo-left .nav-link"),
+            function (link) {
+              return link.textContent.trim() === "Deals";
+            }
+          );
+        }
+
+        function getDealsAnchorLeft(dealsLink) {
+          try {
+            var walker = document.createTreeWalker(
+              dealsLink,
+              NodeFilter.SHOW_TEXT,
+              {
+                acceptNode: function (node) {
+                  return node.nodeValue && node.nodeValue.trim()
+                    ? NodeFilter.FILTER_ACCEPT
+                    : NodeFilter.FILTER_REJECT;
+                },
+              }
+            );
+
+            var textNode = walker.nextNode();
+            if (!textNode || !textNode.nodeValue) {
+              return dealsLink.getBoundingClientRect().left;
+            }
+
+            var nodeValue = textNode.nodeValue;
+            var indexOfA = nodeValue.toLowerCase().indexOf("a");
+            if (indexOfA < 0) {
+              return dealsLink.getBoundingClientRect().left;
+            }
+
+            var range = document.createRange();
+            range.setStart(textNode, indexOfA);
+            range.setEnd(textNode, Math.min(indexOfA + 1, nodeValue.length));
+
+            var rect = range.getBoundingClientRect();
+            if (!rect || !isFinite(rect.left) || rect.left === 0) {
+              return dealsLink.getBoundingClientRect().left;
+            }
+
+            return rect.left;
+          } catch (error) {
+            return dealsLink.getBoundingClientRect().left;
+          }
+        }
+
+        function getNavLinksToHide() {
+          var explicit = Array.prototype.slice.call(
+            document.querySelectorAll(
+              ".navbar-logo-left ul.nav-menu-two .nav-link[data-paila-hide-on-search]"
+            )
+          );
+
+          if (explicit.length) return explicit;
+
+          return Array.prototype.filter.call(
+            document.querySelectorAll(
+              ".navbar-logo-left ul.nav-menu-two .nav-link"
+            ),
+            function (link) {
+              return navLabelsToHide.has(link.textContent.trim());
+            }
+          );
+        }
+
+        function setNavLinksHidden(hidden) {
+          getNavLinksToHide().forEach(function (link) {
+            var item = link.closest("li") || link;
+            item.classList.toggle("paila-nav-hidden", hidden);
+
+            if (hidden) {
+              link.setAttribute("aria-hidden", "true");
+              link.dataset.pailaTabindex = link.getAttribute("tabindex") || "";
+              link.setAttribute("tabindex", "-1");
+              return;
+            }
+
+            link.removeAttribute("aria-hidden");
+
+            if ("pailaTabindex" in link.dataset) {
+              var previousTabindex = link.dataset.pailaTabindex;
+              if (previousTabindex === "") {
+                link.removeAttribute("tabindex");
+              } else {
+                link.setAttribute("tabindex", previousTabindex);
+              }
+              delete link.dataset.pailaTabindex;
+            } else {
+              link.removeAttribute("tabindex");
+            }
+          });
+        }
+
+        function updateExpandedWidth() {
+          var dealsLink = getDealsLink();
+
+          if (!desktopQuery.matches || !dealsLink) {
+            searchWrap.style.setProperty("--paila-search-expanded-width", "320px");
+            positionPanel();
+            return;
+          }
+
+          var searchRect = searchWrap.getBoundingClientRect();
+          // Expand left up to the "a" in Deals so the bar doesn't feel too long.
+          var dealsAnchorLeft = getDealsAnchorLeft(dealsLink);
+          var expandedWidth = Math.ceil(searchRect.right - dealsAnchorLeft);
+
+          searchWrap.style.setProperty(
+            "--paila-search-expanded-width",
+            expandedWidth + "px"
+          );
+
+          positionPanel();
+        }
+
+        function getExpandedWidthPx() {
+          try {
+            var raw = getComputedStyle(searchWrap).getPropertyValue(
+              "--paila-search-expanded-width"
+            );
+            var value = parseFloat(raw);
+            return isFinite(value) ? value : 320;
+          } catch (error) {
+            return 320;
+          }
+        }
+
+        function positionPanel() {
+          if (!panel || !panelRoot) return;
+
+          var rootRect = panelRoot.getBoundingClientRect();
+          var searchRect = searchWrap.getBoundingClientRect();
+          var expandedWidth = getExpandedWidthPx();
+          var left = Math.round(searchRect.right - expandedWidth - rootRect.left);
+
+          panel.style.left = left + "px";
+          panel.style.width = Math.round(expandedWidth) + "px";
+        }
+
+        function openPanel() {
+          if (!panel) return;
+          panel.classList.add("is-open");
+          panel.setAttribute("aria-hidden", "false");
+        }
+
+        function closePanel() {
+          if (!panel) return;
+          panel.classList.remove("is-open");
+          panel.setAttribute("aria-hidden", "true");
+        }
+
+        function renderCategories() {
+          if (!panelInner) return;
+
+          var dropdown = document.querySelector(
+            ".navbar-logo-left .navmenu-dropdown"
+          );
+          var title = dropdown ? dropdown.querySelector(".mega-menu-title") : null;
+          var list = dropdown
+            ? dropdown.querySelector(".navmenu-dropdown-section-list")
+            : null;
+
+          panelInner.innerHTML =
+            '<div class="paila-search-categories">' +
+            (title ? title.outerHTML : "") +
+            (list ? list.outerHTML : "") +
+            "</div>";
+
+          openPanel();
+        }
+
+        function renderResults(query) {
+          if (!panelInner) return;
+
+          var rawQuery = String(query || "");
+          var normalized = normalizeText(rawQuery);
+
+          if (!rawQuery.trim()) {
+            renderCategories();
+            return;
+          }
+
+          if (!products) {
+            products = collectProducts();
+          }
+
+          var matches = products
+            .filter(function (product) {
+              return normalizeText(product.title).indexOf(normalized) !== -1;
+            })
+            .slice(0, 6);
+
+          if (!matches.length) {
+            panelInner.innerHTML =
+              '<div class="paila-search-results">' +
+              '<div class="paila-search-empty">No products found.</div>' +
+              "</div>";
+            openPanel();
+            return;
+          }
+
+          panelInner.innerHTML =
+            '<div class="paila-search-results">' +
+            matches
+              .map(function (product) {
+                var title = escapeHtml(product.title);
+                var price = escapeHtml(product.price);
+                var img = escapeHtml(product.img);
+                var rating = escapeHtml(product.rating);
+                var url = escapeHtml(product.url || "");
+
+                return (
+                  '<button type="button" class="paila-search-result" role="option" data-title="' +
+                  title +
+                  '"' +
+                  (url ? ' data-url="' + url + '"' : "") +
+                  ">" +
+                  '<span class="paila-search-left">' +
+                  '<span class="paila-search-thumb">' +
+                  (img ? '<img src="' + img + '" alt=\"\" />' : "") +
+                  "</span>" +
+                  '<span class="paila-search-title">' +
+                  title +
+                  "</span>" +
+                  "</span>" +
+                  '<span class="paila-search-mid">' +
+                  '<span class="paila-search-stars" aria-hidden="true">' +
+                  buildStarsHtml(product.stars) +
+                  "</span>" +
+                  (rating
+                    ? '<span class="paila-search-rating-count">' +
+                      rating +
+                      "</span>"
+                    : "") +
+                  "</span>" +
+                  '<span class="paila-search-price">' +
+                  price +
+                  "</span>" +
+                  "</button>"
+                );
+              })
+              .join("") +
+            "</div>";
+
+          openPanel();
+        }
+
+        function openPanelForQuery(query) {
+          if (!desktopQuery.matches) return;
+          expandSearch();
+          positionPanel();
+          renderResults(query);
+        }
+
+        function expandSearch() {
+          if (!desktopQuery.matches) {
+            return;
+          }
+
+          updateExpandedWidth();
+          searchWrap.classList.add("search-expanded");
+          setNavLinksHidden(true);
+        }
+
+        function collapseSearch() {
+          searchWrap.classList.remove("search-expanded");
+          setNavLinksHidden(false);
+          closePanel();
+        }
+
+        var searchForm = searchWrap.querySelector("form");
+        if (searchForm) {
+          searchForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            openPanelForQuery(searchInput ? searchInput.value : "");
+          });
+        }
+
+        searchWrap.addEventListener("focusin", function () {
+          openPanelForQuery(searchInput ? searchInput.value : "");
+        });
+
+        searchWrap.addEventListener("mousedown", function () {
+          openPanelForQuery(searchInput ? searchInput.value : "");
+        });
+
+        searchWrap.addEventListener("click", function () {
+          openPanelForQuery(searchInput ? searchInput.value : "");
+        });
+
+        searchWrap.addEventListener("focusout", function () {
+          window.setTimeout(function () {
+            var active = document.activeElement;
+            if (
+              !searchWrap.contains(active) &&
+              (!panel || !panel.contains(active))
+            ) {
+              collapseSearch();
+            }
+          }, 0);
+        });
+
+        if (panel) {
+          panel.addEventListener("focusout", function () {
+            window.setTimeout(function () {
+              var active = document.activeElement;
+              if (
+                !searchWrap.contains(active) &&
+                (!panel || !panel.contains(active))
+              ) {
+                collapseSearch();
+              }
+            }, 0);
+          });
+        }
+
+        document.addEventListener("click", function (event) {
+          if (
+            !searchWrap.contains(event.target) &&
+            (!panel || !panel.contains(event.target))
+          ) {
+            collapseSearch();
+          }
+        });
+
+        window.addEventListener("resize", function () {
+          updateExpandedWidth();
+          if (!desktopQuery.matches) {
+            collapseSearch();
+          }
+        });
+
+        if (searchInput) {
+          searchInput.addEventListener("input", function () {
+            if (!desktopQuery.matches) return;
+
+            openPanelForQuery(searchInput.value);
+          });
+
+          searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+              closePanel();
+              collapseSearch();
+              searchInput.blur();
+            }
+          });
+        }
+
+        if (panelInner && searchInput) {
+          panelInner.addEventListener("click", function (event) {
+            var target = event.target;
+            var button =
+              target && target.closest ? target.closest(".paila-search-result") : null;
+            var categoryLink =
+              target && target.closest
+                ? target.closest(".navmenu-dropdown-section-link")
+                : null;
+
+            if (button) {
+              event.stopPropagation();
+              var title = button.getAttribute("data-title") || "";
+              var url = button.getAttribute("data-url") || "";
+              if (url) {
+                window.location.href = url;
+                return;
+              }
+              if (title) {
+                searchInput.value = title;
+                renderResults(title);
+                searchInput.focus();
+              }
+              return;
+            }
+
+            if (categoryLink) {
+              event.preventDefault();
+              event.stopPropagation();
+              var heading = categoryLink.querySelector(
+                ".navmenu-dropdown-section-link-heading"
+              );
+              var value = heading
+                ? heading.textContent.trim()
+                : categoryLink.textContent.trim();
+
+              if (value) {
+                searchInput.value = value;
+                renderResults(value);
+                searchInput.focus();
+              }
+            }
+          });
+        }
+
+        updateExpandedWidth();
+        setNavLinksHidden(false);
+        closePanel();
+      })();
+    </script>
+    <script>
+      (function () {
+        function formatMoney(amount) {
+          return "$" + Number(amount || 0).toFixed(2);
+        }
+
+        function padQty(value) {
+          var n = Math.max(0, Number(value) || 0);
+          return String(n).padStart(2, "0");
+        }
+
+        function safeParseJson(value, fallback) {
+          try {
+            var parsed = JSON.parse(value);
+            return parsed == null ? fallback : parsed;
+          } catch (error) {
+            return fallback;
+          }
+        }
+
+        function toNumber(value) {
+          if (typeof value === "number") return value;
+          var raw = String(value || "");
+          var cleaned = raw.replace(/[^0-9.]/g, "");
+          var parsed = parseFloat(cleaned);
+          return isFinite(parsed) ? parsed : 0;
+        }
+
+        var defaultItem = {
+          id: "airpods-max",
+          title: "Airpods- Max",
+          price: 549,
+          img: "assets/images/products/electronics/airpod-max-pink.png",
+          color: "Pink",
+          qty: 1,
+        };
+
+        var item = safeParseJson(localStorage.getItem("pailaCheckoutItem"), null);
+        if (!item || typeof item !== "object") item = defaultItem;
+
+        item.price = toNumber(item.price || defaultItem.price);
+        item.qty = Math.max(1, Number(item.qty) || 1);
+
+        var reviewImg = document.getElementById("paila-review-img");
+        var reviewTitle = document.getElementById("paila-review-title");
+        var reviewSub = document.getElementById("paila-review-sub");
+        var reviewPrice = document.getElementById("paila-review-price");
+        var reviewQty = document.getElementById("paila-review-qty");
+
+        var subtotalEl = document.getElementById("paila-subtotal");
+        var taxEl = document.getElementById("paila-tax");
+        var discountEl = document.getElementById("paila-discount");
+        var totalEl = document.getElementById("paila-total");
+        var payBtn = document.getElementById("paila-pay-btn");
+
+        var couponInput = document.getElementById("paila-coupon");
+        var applyCoupon = document.getElementById("paila-apply-coupon");
+
+        var returning = document.getElementById("paila-returning");
+        var saveInfo = document.getElementById("paila-save-info");
+        var editInfo = document.getElementById("paila-edit-info");
+        var form = document.getElementById("paila-delivery-form");
+        var savedInfo = document.getElementById("paila-saved-info");
+
+        var savedName = document.getElementById("paila-saved-name");
+        var savedAddress = document.getElementById("paila-saved-address");
+        var savedMobile = document.getElementById("paila-saved-mobile");
+        var savedEmail = document.getElementById("paila-saved-email");
+
+        var payOptions = document.getElementById("paila-pay-options");
+        var cardFields = document.getElementById("paila-card-fields");
+
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+          });
+        }
+
+        function setHidden(el, hidden) {
+          if (!el) return;
+          el.classList.toggle("paila-hidden", hidden);
+        }
+
+        function loadSavedDelivery() {
+          var info = safeParseJson(localStorage.getItem("pailaDeliveryInfo"), null);
+          if (!info || typeof info !== "object") return null;
+          return info;
+        }
+
+        function renderDeliverySaved(info) {
+          if (!info) return;
+          if (savedName)
+            savedName.textContent =
+              (info.firstName || "") + " " + (info.lastName || "");
+          if (savedAddress)
+            savedAddress.textContent =
+              (info.address || "") +
+              (info.city ? ", " + info.city : "") +
+              (info.zip ? " " + info.zip : "");
+          if (savedMobile) savedMobile.textContent = info.mobile || "";
+          if (savedEmail) savedEmail.textContent = info.email || "";
+        }
+
+        function setReturningMode(isReturning) {
+          setHidden(form, isReturning);
+          setHidden(savedInfo, !isReturning);
+          setHidden(saveInfo, isReturning);
+          setHidden(editInfo, !isReturning);
+        }
+
+        function getCouponState() {
+          return safeParseJson(localStorage.getItem("pailaCoupon"), {
+            applied: false,
+            code: "",
+          });
+        }
+
+        function setCouponState(next) {
+          try {
+            localStorage.setItem("pailaCoupon", JSON.stringify(next));
+          } catch (error) {}
+        }
+
+        function calculateTotals() {
+          var subtotal = item.price * item.qty;
+          var tax = subtotal * 0.1;
+
+          var coupon = getCouponState();
+          var discount = coupon && coupon.applied ? subtotal * 0.1 : 0;
+          // Matches the reference UI numbers: total feels like "subtotal minus 10%"
+          // while still showing "Tax(10%)" as an informational line.
+          var total = subtotal - discount;
+
+          return {
+            subtotal: subtotal,
+            tax: tax,
+            discount: discount,
+            total: total,
+          };
+        }
+
+        function renderCheckout() {
+          if (reviewImg) reviewImg.src = item.img || defaultItem.img;
+          if (reviewTitle) reviewTitle.textContent = item.title || defaultItem.title;
+          if (reviewSub) reviewSub.textContent = "Color: " + (item.color || "Pink");
+          if (reviewPrice) reviewPrice.textContent = formatMoney(item.price);
+          if (reviewQty)
+            reviewQty.textContent = "Quantity: " + padQty(item.qty || 1);
+
+          var totals = calculateTotals();
+          if (subtotalEl) subtotalEl.textContent = formatMoney(totals.subtotal);
+          if (taxEl) taxEl.textContent = formatMoney(totals.tax);
+          if (discountEl)
+            discountEl.textContent = "-" + formatMoney(totals.discount);
+          if (totalEl) totalEl.textContent = formatMoney(totals.total);
+          if (payBtn) payBtn.textContent = "Pay " + formatMoney(totals.total);
+
+          var coupon = getCouponState();
+          if (couponInput) couponInput.value = coupon && coupon.code ? coupon.code : "";
+        }
+
+        if (applyCoupon && couponInput) {
+          applyCoupon.addEventListener("click", function () {
+            var code = String(couponInput.value || "").trim();
+            if (!code) {
+              setCouponState({ applied: false, code: "" });
+              renderCheckout();
+              return;
+            }
+            setCouponState({ applied: true, code: code });
+            renderCheckout();
+          });
+        }
+
+        if (payOptions && cardFields) {
+          payOptions.addEventListener("change", function (event) {
+            var input = event.target;
+            if (!input || input.name !== "paila-pay") return;
+            setHidden(cardFields, input.value !== "card");
+          });
+
+          // initialize visibility from default checked option
+          var checked = payOptions.querySelector('input[name="paila-pay"]:checked');
+          setHidden(cardFields, !checked || checked.value !== "card");
+        }
+
+        if (payBtn) {
+          payBtn.addEventListener("click", function () {
+            var totals = calculateTotals();
+            alert("Payment simulated: " + formatMoney(totals.total));
+          });
+        }
+
+        var existingDelivery = loadSavedDelivery();
+        if (existingDelivery) {
+          renderDeliverySaved(existingDelivery);
+        }
+
+        if (returning) {
+          returning.addEventListener("change", function () {
+            if (returning.checked) {
+              var saved = loadSavedDelivery() || {
+                firstName: "Wade",
+                lastName: "Warren",
+                address: "4140 Parker Rd.",
+                city: "Allentown, New Mexico",
+                zip: "31134",
+                mobile: "+447700960054",
+                email: "Warren@mail.com",
+              };
+              renderDeliverySaved(saved);
+              setReturningMode(true);
+              return;
+            }
+
+            setReturningMode(false);
+          });
+        }
+
+        if (saveInfo && form) {
+          saveInfo.addEventListener("click", function () {
+            var firstName = document.getElementById("paila-first-name");
+            var lastName = document.getElementById("paila-last-name");
+            var address = document.getElementById("paila-address");
+            var city = document.getElementById("paila-city");
+            var zip = document.getElementById("paila-zip");
+            var mobile = document.getElementById("paila-mobile");
+            var email = document.getElementById("paila-email");
+
+            var info = {
+              firstName: firstName ? firstName.value.trim() : "",
+              lastName: lastName ? lastName.value.trim() : "",
+              address: address ? address.value.trim() : "",
+              city: city ? city.value.trim() : "",
+              zip: zip ? zip.value.trim() : "",
+              mobile: mobile ? mobile.value.trim() : "",
+              email: email ? email.value.trim() : "",
+            };
+
+            try {
+              localStorage.setItem("pailaDeliveryInfo", JSON.stringify(info));
+            } catch (error) {}
+
+            renderDeliverySaved(info);
+            if (returning) returning.checked = true;
+            setReturningMode(true);
+          });
+        }
+
+        if (editInfo) {
+          editInfo.addEventListener("click", function () {
+            if (returning) returning.checked = false;
+            setReturningMode(false);
+          });
+        }
+
+        // initial state
+        setReturningMode(false);
+        renderCheckout();
+      })();
+    </script>
+    <script>
+      (function () {
+        function removeBadge() {
+          document.querySelectorAll(".w-webflow-badge").forEach(function (el) {
+            el.remove();
+          });
+        }
+
+        removeBadge();
+        window.addEventListener("load", removeBadge);
+
+        new MutationObserver(removeBadge).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+      })();
+    </script>
+  </body>
+</html>

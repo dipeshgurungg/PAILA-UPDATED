@@ -1,0 +1,36 @@
+# Environment & Credentials
+.env
+.env.*
+config/db.php
+
+# Uploads
+uploads/profile/*
+uploads/houses/*
+uploads/temp/*
+!uploads/profile/.gitkeep
+!uploads/houses/.gitkeep
+!uploads/houses/.htaccess
+!uploads/temp/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# PHP / Composer
+vendor/
+composer.lock
+
+# Logs & Temp
+*.log
+*.tmp
+*.bak
+node_modules/
+*.zip
+
+# Database backups
+database/backups/

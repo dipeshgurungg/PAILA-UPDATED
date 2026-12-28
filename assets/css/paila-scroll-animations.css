@@ -1,0 +1,33 @@
+/* PAILA reference-matched viewport animations.
+   Timing/easing extracted directly from the site's own compiled Webflow
+   IX2 data (interactions "a-39" Page Loading Animation and "a-47"
+   Discount Banner Two Effect): pure transform, no opacity, 500ms, ease.
+   Sections only — deliberately does not target Swiper slides or product
+   images. */
+@media (prefers-reduced-motion: no-preference) {
+  .paila-scroll-reveal {
+    --paila-reveal-y: 50px;
+    transform: translate3d(0, var(--paila-reveal-y), 0);
+    transition: transform 500ms ease;
+    will-change: transform;
+  }
+
+  .paila-scroll-reveal.paila-scroll-reveal--cards {
+    --paila-reveal-y: 90px;
+  }
+
+  .paila-scroll-reveal.paila-scroll-reveal--banner {
+    --paila-reveal-y: 150px;
+  }
+
+  .paila-scroll-reveal.is-scroll-visible {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paila-scroll-reveal { opacity: 1 !important; transform: none !important; }
+}
+
+
+

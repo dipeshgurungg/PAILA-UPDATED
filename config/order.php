@@ -1,0 +1,338 @@
+<?php
+/**
+ * PAILA — customer order rules and order placement.
+ * Uses the db_* helpers from config/db.php, which the caller loads (tests supply fakes).
+ */
+
+const PAILA_MAX_QTY_PER_LINE = 10; // same ceiling as user/api-cart-update.php
+if (!defined('PAILA_PHOTO_DIR')) define('PAILA_PHOTO_DIR', __DIR__ . '/../uploads/houses'); // closed to the web by .htaccess
+
+/** An error whose message is safe to show to the customer. */
+final class PailaOrderError extends RuntimeException
+{
+    public function __construct(string $message, public int $status = 422) { parent::__construct($message); }
+}
+
+/** The price the customer pays for one unit, as the product page shows it. */
+function paila_sale_price(float $price, float $discountPercent): float
+{
+    return round($price * (1 - max(0.0, min(100.0, $discountPercent)) / 100), 2);
+}
+
+/** Approved delivery city for a municipality name from the checkout form, or null. */
+function paila_delivery_city(string $city): ?string
+{
+    // Whole Kathmandu and Chitwan districts count; elsewhere only the city itself.
+    static $areas = [
+        'Kathmandu'  => ['kathmandu', 'kirtipur', 'budhanilkantha', 'tokha', 'gokarneshwor', 'chandragiri', 'nagarjun',
+                         'tarakeshwar', 'kageshwori manohara', 'kageshwari manohara', 'dakshinkali', 'shankharapur'],
+        'Pokhara'    => ['pokhara'],
+        'Butwal'     => ['butwal'],
+        'Chitwan'    => ['chitwan', 'bharatpur', 'ratnanagar', 'khairahani', 'rapti', 'kalika', 'madi'],
+        'Biratnagar' => ['biratnagar'],
+    ];
+    $name = preg_replace('/\s+/', ' ', strtolower(trim($city)));
+    // "Rural Municipality" stays unmatched on purpose: same names exist outside these districts.
+    $name = preg_replace('/ (sub[- ]?metropolitan city|metropolitan city|municipality)$/', '', $name);
+    foreach ($areas as $area => $names) if (in_array($name, $names, true)) return $area;
+    return null;
+}
+
+/** True once a proposed migration has added the column, so the code also runs before it. */
+function paila_has_column(string $table, string $column): bool
+{
+    return (bool) db_val('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?', [$table, $column]);
+}
+
+/** Save ward, landmark, note and so on. Only the keys that were sent are changed. */
+function paila_save_address_extras(int $addressId, int $userId, array $b): void
+{
+    $set = []; $args = [];
+    foreach (['province' => 60, 'district' => 60, 'tole' => 100, 'address_detail' => 255, 'landmark' => 150, 'delivery_note' => 250, 'ward' => 20] as $key => $max) {
+        if (!array_key_exists($key, $b)) continue;
+        $v = is_string($b[$key]) ? mb_substr(trim($b[$key]), 0, $max) : '';
+        if ($key === 'ward') $v = preg_match('/(?<!\d)[1-9]\d?(?!\d)/', $v, $m) ? (int) $m[0] : '';
+        $set[] = ($key === 'ward' ? 'ward_no' : $key) . '=?';
+        $args[] = $v === '' ? null : $v;
+    }
+    if (!$set || !paila_has_column('addresses', 'ward_no')) return;
+    db_exec('UPDATE addresses SET ' . implode(',', $set) . ' WHERE address_id=? AND user_id=?', [...$args, $addressId, $userId]);
+}
+
+/** Store an uploaded delivery photo (data: URL) under a random name; null when none was sent. */
+function paila_save_photo(mixed $data): ?string
+{
+    if (!is_string($data) || $data === '') return null;
+    $error = new PailaOrderError('Upload a JPG, PNG or WEBP photo of up to 5MB.');
+    if (strlen($data) > 7_000_000 || !preg_match('#^data:image/(jpeg|png|webp);base64,#', $data)) throw $error;
+    $bytes = base64_decode(substr($data, strpos($data, ',') + 1), true);
+    $info = $bytes === false || strlen($bytes) > 5 * 1024 * 1024 ? false : @getimagesizefromstring($bytes);
+    $ext = $info ? ([IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]] ?? null) : null;
+    if (!$ext) throw $error;
+    $name = bin2hex(random_bytes(16)) . ".$ext";
+    if (file_put_contents(PAILA_PHOTO_DIR . "/$name", $bytes) === false) throw new RuntimeException('Could not store the delivery photo.');
+    return $name;
+}
+
+/** Address as it was when each order was placed, keyed by order_id. Empty before the migration. */
+function paila_snapshots(array $orderIds): array
+{
+    if (!$orderIds || !paila_has_column('order_address_snapshots', 'order_id')) return [];
+    $marks = implode(',', array_fill(0, count($orderIds), '?'));
+    return array_column(db_all("SELECT * FROM order_address_snapshots WHERE order_id IN ($marks)", array_values($orderIds)), null, 'order_id');
+}
+
+/** Order rows with the current address replaced by the snapshot, where there is one. */
+function paila_with_snapshots(array $rows): array
+{
+    $snap = paila_snapshots(array_column($rows, 'order_id'));
+    return array_map(fn($o) => array_merge($o, $snap[$o['order_id']] ?? []), $rows);
+}
+
+function paila_address_line(array $a): string
+{
+    $district = ($a['district'] ?? '') === ($a['city'] ?? '') ? null : ($a['district'] ?? null);
+    return implode(', ', array_filter([$a['street_address'] ?? null, $a['address_detail'] ?? null, $a['tole'] ?? null,
+        empty($a['ward_no']) ? null : 'Ward ' . $a['ward_no'], $a['city'] ?? null, $district]));
+}
+
+/**
+ * Validate the delivery details and return [address_id, service_area_id].
+ * The typed fields win over address_id, so edits made after picking a saved address are not lost.
+ * Must run inside the order transaction.
+ */
+function paila_order_address(int $userId, array $b): array
+{
+    $text = fn(string $k): string => is_string($b[$k] ?? null) ? trim($b[$k]) : '';
+    [$name, $phone, $street, $city] = [$text('recipient_name'), $text('recipient_phone'), $text('street_address'), $text('city')];
+
+    $saved = null;
+    if ($name . $phone . $street . $city === '') {
+        $saved = db_row('SELECT address_id, recipient_name, recipient_phone, street_address, city FROM addresses WHERE address_id=? AND user_id=? FOR UPDATE',
+                        [(int) ($b['address_id'] ?? 0), $userId]);
+        if (!$saved) throw new PailaOrderError('Select a valid delivery address.');
+        [$name, $phone, $street, $city] = array_map(fn($k) => trim((string) $saved[$k]), ['recipient_name', 'recipient_phone', 'street_address', 'city']);
+    }
+
+    if ($name === '' || $phone === '' || $street === '' || $city === '') throw new PailaOrderError('Delivery details are incomplete.');
+    if (mb_strlen($name) > 100 || mb_strlen($street) > 255 || mb_strlen($city) > 100) throw new PailaOrderError('The name or address is too long.');
+    $digits = strlen(preg_replace('/\D/', '', $phone));
+    if (!preg_match('/^\+?[0-9][0-9 \-]{5,18}$/', $phone) || $digits < 7 || $digits > 15) throw new PailaOrderError('Enter a valid phone number.');
+
+    $deliveryCity = paila_delivery_city($city);
+    $areaId = $deliveryCity
+        ? (int) db_val("SELECT service_area_id FROM service_areas WHERE city_name=? AND status='active' LIMIT 1", [$deliveryCity])
+        : 0;
+    if (!$areaId) throw new PailaOrderError('Delivery is not available for this location. We deliver to Kathmandu, Pokhara, Butwal, Chitwan and Biratnagar.');
+
+    $coord = fn(string $k, float $max) => is_numeric($b[$k] ?? null) && abs((float) $b[$k]) <= $max ? round((float) $b[$k], 7) : null;
+    $lat = $coord('latitude', 90);
+    $lng = $coord('longitude', 180);
+
+    $id = $saved ? (int) $saved['address_id'] : (int) db_val(
+        'SELECT address_id FROM addresses WHERE user_id=? AND recipient_name=? AND recipient_phone=? AND street_address=? AND city=? LIMIT 1',
+        [$userId, $name, $phone, $street, $city]
+    );
+    if ($id) {
+        db_exec('UPDATE addresses SET service_area_id=?, latitude=COALESCE(?, latitude), longitude=COALESCE(?, longitude) WHERE address_id=? AND user_id=?',
+                [$areaId, $lat, $lng, $id, $userId]);
+        return [$id, $areaId];
+    }
+    db_exec(
+        'INSERT INTO addresses(user_id,service_area_id,label,recipient_name,recipient_phone,street_address,city,zip,latitude,longitude,is_default)
+         VALUES(?,?,?,?,?,?,?,?,?,?,(SELECT IF(COUNT(*)=0,1,0) FROM (SELECT address_id FROM addresses WHERE user_id=?) a))',
+        [$userId, $areaId, mb_substr($text('label') ?: 'Home', 0, 50), $name, $phone, $street, $city, mb_substr($text('zip'), 0, 20), $lat, $lng, $userId]
+    );
+    return [db_insert_id(), $areaId];
+}
+
+/**
+ * Turn the customer's database cart into an order, in one transaction.
+ * Prices, discounts and stock always come from the database, never from the browser.
+ */
+function paila_place_order(int $userId, array $b): array
+{
+    $method = $b['payment_method'] ?? '';
+    if ($method !== 'cod' && $method !== 'esewa') throw new PailaOrderError('Choose eSewa or Cash on Delivery.');
+
+    $photo = null;
+    getDB()->begin_transaction();
+    try {
+        // Locks the cart rows: a second submission waits here and then finds the cart empty.
+        $items = db_all(
+            'SELECT ci.cart_item_id, ci.variant_id, ci.size_id, ci.quantity, so.size_value, pv.color_name, pv.is_active AS variant_active,
+                    p.product_name, p.price, p.discount_percentage, p.is_active AS product_active,
+                    EXISTS(SELECT 1 FROM product_size_options s WHERE s.product_id=p.product_id) AS has_sizes
+             FROM cart_items ci JOIN carts c ON c.cart_id=ci.cart_id
+             JOIN product_variants pv ON pv.variant_id=ci.variant_id JOIN products p ON p.product_id=pv.product_id
+             LEFT JOIN product_size_options so ON so.size_id=ci.size_id AND so.product_id=p.product_id
+             WHERE c.user_id=? ORDER BY ci.variant_id, ci.cart_item_id FOR UPDATE',
+            [$userId]
+        );
+        if (!$items) throw new PailaOrderError('Your cart is empty.');
+
+        $gross = 0.0; $total = 0.0; $needed = []; $names = [];
+        foreach ($items as $i) {
+            $name = $i['product_name']; $qty = (int) $i['quantity'];
+            if (!$i['product_active'] || !$i['variant_active']) throw new PailaOrderError("$name is no longer available. Remove it from your cart.");
+            if ($qty < 1 || $qty > PAILA_MAX_QTY_PER_LINE) throw new PailaOrderError('Choose between 1 and ' . PAILA_MAX_QTY_PER_LINE . " of $name.");
+            if ($i['has_sizes'] ? $i['size_value'] === null : $i['size_id'] !== null) throw new PailaOrderError("Remove $name from your cart and choose its size again.");
+            $sale = paila_sale_price((float) $i['price'], (float) $i['discount_percentage']);
+            if ($sale <= 0) throw new PailaOrderError("$name has no valid price right now.");
+            $gross += (float) $i['price'] * $qty;
+            $total += $sale * $qty;
+            $needed[$i['variant_id']] = ($needed[$i['variant_id']] ?? 0) + $qty;
+            $names[$i['variant_id']] = $name;
+        }
+        $gross = round($gross, 2); $total = round($total, 2);
+        if (is_numeric($b['expected_total'] ?? null) && abs((float) $b['expected_total'] - $total) > 0.009) {
+            throw new PailaOrderError('Prices or items in your cart have changed. Refresh the page and check your order first.', 409);
+        }
+
+        [$addressId, $areaId] = paila_order_address($userId, $b);
+        paila_save_address_extras($addressId, $userId, $b);
+
+        // Stock is per colour per city; all sizes of a colour share it.
+        $stocks = [];
+        foreach ($needed as $variantId => $qty) {
+            $have = db_val('SELECT stock_quantity FROM variant_location_stock WHERE variant_id=? AND service_area_id=? FOR UPDATE', [$variantId, $areaId]);
+            if ($have === null || (int) $have < $qty) {
+                $name = $names[$variantId];
+                throw new PailaOrderError((int) $have > 0 ? "Only $have of $name left in your delivery city." : "$name is out of stock in your delivery city.", 409);
+            }
+            $stocks[$variantId] = (int) $have;
+        }
+
+        db_exec("INSERT INTO orders(user_id,address_id,service_area_id,subtotal,automatic_discount_amount,delivery_fee,total_amount,payment_method,order_status) VALUES(?,?,?,?,?,0,?,?,'placed')",
+                [$userId, $addressId, $areaId, $gross, round($gross - $total, 2), $total, $method]);
+        $orderId = db_insert_id();
+
+        // Copy the address into the order, so later edits never change this order.
+        if (paila_has_column('order_address_snapshots', 'order_id')) {
+            $photo = paila_save_photo($b['photo'] ?? null);
+            $note = is_string($b['delivery_note'] ?? null) ? mb_substr(trim($b['delivery_note']), 0, 250) : '';
+            db_exec('INSERT INTO order_address_snapshots(order_id,recipient_name,recipient_phone,province,district,city,ward_no,tole,street_address,address_detail,landmark,delivery_note,landmark_photo,latitude,longitude)
+                     SELECT ?,recipient_name,recipient_phone,province,district,city,ward_no,tole,street_address,address_detail,landmark,?,?,latitude,longitude FROM addresses WHERE address_id=?',
+                    [$orderId, $note === '' ? null : $note, $photo, $addressId]);
+        }
+
+        foreach ($items as $i) {
+            $variantId = $i['variant_id']; $qty = (int) $i['quantity'];
+            $old = $stocks[$variantId];
+            $new = $stocks[$variantId] = $old - $qty;
+            // subtotal is before discount, like orders.subtotal; discount_percentage records the saving.
+            db_exec('INSERT INTO order_items(order_id,variant_id,size_id,size_value,product_name,color_name,quantity,unit_price,discount_percentage,subtotal) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                    [$orderId, $variantId, $i['size_id'], $i['size_value'], $i['product_name'], $i['color_name'], $qty, $i['price'], $i['discount_percentage'], round((float) $i['price'] * $qty, 2)]);
+            db_exec('UPDATE variant_location_stock SET stock_quantity=? WHERE variant_id=? AND service_area_id=?', [$new, $variantId, $areaId]);
+            db_exec("INSERT INTO stock_movements(variant_id,service_area_id,quantity_change,previous_quantity,new_quantity,reason,order_id) VALUES(?,?,?,?,?,'order_placed',?)",
+                    [$variantId, $areaId, -$qty, $old, $new, $orderId]);
+        }
+
+        // The eSewa reference is created here, on the server only.
+        $transactionId = $method === 'esewa' ? 'PAILA-' . $orderId . '-' . bin2hex(random_bytes(8)) : null;
+        db_exec("INSERT INTO payments(order_id,payment_method,payment_status,amount,transaction_id) VALUES(?,?,'pending',?,?)", [$orderId, $method, $total, $transactionId]);
+        // Same transaction as the order; a retried request_id returns before reaching this.
+        db_exec("INSERT INTO admin_notifications(notification_type,title,entity_type,entity_id) VALUES('new_order','New order','order',?)", [$orderId]);
+        // Remove only the lines that were ordered, not anything added meanwhile.
+        foreach ($items as $i) db_exec('DELETE FROM cart_items WHERE cart_item_id=?', [$i['cart_item_id']]);
+        getDB()->commit();
+    } catch (Throwable $e) {
+        getDB()->rollback();
+        if ($photo) @unlink(PAILA_PHOTO_DIR . "/$photo");
+        throw $e;
+    }
+
+    return [
+        'order_id' => $orderId,
+        'total' => $total,
+        // The eSewa form is built and signed by the server, not by browser JavaScript.
+        'redirect_url' => $method === 'esewa' ? 'payment/esewa-start.php?order_id=' . $orderId : null,
+    ];
+}
+
+// DB order_status -> customer dashboard status. 'assigned' comes after confirmation, so it still reads Confirmed.
+const PAILA_CUSTOMER_STATUS = ['placed'=>'placed','confirmed'=>'confirmed','assigned'=>'confirmed','accepted'=>'packed',
+    'out_for_delivery'=>'outfordelivery','delivered'=>'delivered','cancelled'=>'cancelled'];
+
+/** False until the add_confirmed_status migration is applied. Checked first: non-strict MariaDB would save '' for an unknown ENUM value. */
+function paila_can_confirm(): bool {
+    return str_contains((string) db_val("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='orders' AND COLUMN_NAME='order_status'"), "'confirmed'");
+}
+
+/** Admin accepts a Pending order. Needs config/esewa.php. */
+function paila_confirm_order(int $id, int $adminId): void {
+    if (!paila_can_confirm()) throw new PailaOrderError('Confirmation needs the confirmed-status database migration. Nothing was changed.', 409);
+    getDB()->begin_transaction();
+    try {
+        $o = db_row('SELECT order_status FROM orders WHERE order_id=? FOR UPDATE', [$id]);
+        if (!$o) throw new PailaOrderError('Order not found.', 404);
+        if ($o['order_status'] !== 'placed') throw new PailaOrderError('This order is no longer Pending.', 409);
+        if (!in_array(esewa_gate($id), ['cod', 'paid'], true)) throw new PailaOrderError('eSewa payment is not verified.', 409);
+        if (db_exec("UPDATE orders SET order_status='confirmed', confirmed_at=NOW() WHERE order_id=? AND order_status='placed'", [$id]) !== 1) {
+            throw new PailaOrderError('This order is no longer Pending.', 409);
+        }
+        db_exec("INSERT INTO admin_activity_logs(admin_user_id,action,entity_type,entity_id,details) VALUES(?,'confirmed order','order',?,NULL)", [$adminId, $id]);
+        getDB()->commit();
+    } catch (Throwable $e) {
+        getDB()->rollback();
+        throw $e;
+    }
+}
+
+/**
+ * Record that a cancelled, paid eSewa order is owed a refund. Call inside the cancel transaction.
+ * The payment stays 'paid' until eSewa itself reports the refund.
+ */
+function paila_flag_refund(int $id, ?int $adminId = null): bool {
+    $p = db_row("SELECT payment_status, amount FROM payments WHERE order_id=? AND payment_method='esewa' FOR UPDATE", [$id]);
+    if (($p['payment_status'] ?? '') !== 'paid') return false;
+    if (!paila_has_column('payments', 'refund_due_at')) {
+        throw new PailaOrderError('This paid order cannot be cancelled yet: refund tracking is not set up. Nothing was changed.', 409);
+    }
+    if (db_exec('UPDATE payments SET refund_due_at=NOW() WHERE order_id=? AND refund_due_at IS NULL', [$id]) !== 1) return false;
+    db_exec("INSERT INTO admin_notifications(notification_type,title,entity_type,entity_id) VALUES('refund_due','Refund due','order',?)", [$id]);
+    db_exec("INSERT INTO admin_activity_logs(admin_user_id,action,entity_type,entity_id,details) VALUES(?,'refund due','order',?,?)", [$adminId, $id, 'Rs. ' . $p['amount']]);
+    return true;
+}
+
+/** Mark a due refund completed, only when eSewa reports a full refund. Call inside a transaction; needs config/esewa.php. */
+function paila_confirm_refund(int $id, int $adminId): void {
+    $p = db_row("SELECT * FROM payments WHERE order_id=? AND payment_method='esewa' FOR UPDATE", [$id]);
+    if (!$p || empty($p['refund_due_at']) || $p['payment_status'] !== 'paid') throw new PailaOrderError('No refund is due for this order.', 409);
+    $s = esewa_status($p, (float) $p['amount']);
+    $status = (string) ($s['status'] ?? 'no status');
+    if ($status !== 'FULL_REFUND') throw new PailaOrderError("eSewa does not show a full refund yet (it says $status). It stays Refund due.", 409);
+    db_exec("UPDATE payments SET payment_status='refunded', refunded_at=NOW(), refund_reference=? WHERE payment_id=?", [$s['ref_id'] ?? null, $p['payment_id']]);
+    db_exec("INSERT INTO admin_activity_logs(admin_user_id,action,entity_type,entity_id,details) VALUES(?,'refund completed','order',?,?)", [$adminId, $id, $s['ref_id'] ?? null]);
+}
+
+/** Customer cancellation of a Pending order: verify payment, flag any refund, restock once. Needs config/esewa.php. */
+function paila_cancel_order(int $id, int $userId): void {
+    getDB()->begin_transaction();
+    try {
+        // Row lock + status check: a duplicate request waits here, then sees 'cancelled'.
+        $o = db_row('SELECT order_status, service_area_id, stock_restored FROM orders WHERE order_id=? AND user_id=? FOR UPDATE', [$id, $userId]);
+        if (!$o) throw new PailaOrderError('Order not found.', 404);
+        if ($o['order_status'] !== 'placed') throw new PailaOrderError('This order can no longer be cancelled.', 409);
+        // Same rule as Admin: no cancel or restock until eSewa says where the money is.
+        if (!in_array(esewa_gate($id), ['cod', 'paid', 'failed', 'refunded'], true)) {
+            throw new PailaOrderError('eSewa has not confirmed this payment yet. Please try again later or contact support.', 409);
+        }
+        paila_flag_refund($id);
+        if (!$o['stock_restored']) {
+            foreach (db_all('SELECT variant_id, quantity FROM order_items WHERE order_id=?', [$id]) as $i) {
+                $old = db_val('SELECT stock_quantity FROM variant_location_stock WHERE variant_id=? AND service_area_id=? FOR UPDATE', [$i['variant_id'], $o['service_area_id']]);
+                if ($old === null) continue;
+                $new = (int) $old + (int) $i['quantity'];
+                db_exec('UPDATE variant_location_stock SET stock_quantity=? WHERE variant_id=? AND service_area_id=?', [$new, $i['variant_id'], $o['service_area_id']]);
+                db_exec("INSERT INTO stock_movements(variant_id,service_area_id,quantity_change,previous_quantity,new_quantity,reason,order_id) VALUES(?,?,?,?,?,'order_cancelled',?)",
+                        [$i['variant_id'], $o['service_area_id'], $i['quantity'], (int) $old, $new, $id]);
+            }
+        }
+        db_exec("UPDATE orders SET order_status='cancelled', cancelled_at=NOW(), stock_restored=1, cancellation_reason='Cancelled by customer' WHERE order_id=?", [$id]);
+        getDB()->commit();
+    } catch (Throwable $e) {
+        getDB()->rollback();
+        throw $e;
+    }
+}

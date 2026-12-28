@@ -1,0 +1,4764 @@
+:root {
+  --paila-primary: #1E40AF;
+  --paila-secondary: #0EA5A4;
+  --paila-accent: #F59E0B;
+  --paila-bg-main: #F8FAFC;
+  --paila-bg-card: #FFFFFF;
+  --paila-text-dark: #0F172A;
+  --paila-text-muted: #64748B;
+  --paila-success: #16A34A;
+  --paila-danger: #DC2626;
+  --paila-warning: #F59E0B;
+  --paila-border: #E2E8F0;
+}
+
+body {
+  background: var(--paila-bg-main);
+  color: var(--paila-text-dark);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--paila-text-dark);
+}
+
+p {
+  color: var(--paila-text-muted);
+}
+
+.navbar-logo-left-container {
+  background: linear-gradient(135deg, var(--paila-primary) 0%, #2b56d0 55%, var(--paila-secondary) 100%);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-iimage {
+  width: clamp(38px, 2.1vw, 52px);
+  height: clamp(38px, 2.1vw, 52px);
+  object-fit: contain;
+}
+
+.brand-wordmark {
+  color: #fff;
+  font-family: Eina04, sans-serif;
+  font-size: clamp(30px, 2.4vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.nav-link,
+.text-block-7,
+.nav-right-link,
+.nav-right-link div,
+.link-list-dropdown-toggle {
+  color: #fff;
+}
+
+.primary-button.bg-main,
+.btn-primary {
+  background: var(--paila-primary);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--paila-secondary);
+  color: #fff;
+}
+
+.btn-accent {
+  background: var(--paila-accent);
+  color: #fff;
+}
+
+.card,
+.product-single-item,
+.trending-single-item,
+.get-discount-single-item,
+.best-selling-single-item,
+.services-help-single-item {
+  background: var(--paila-bg-card);
+  border: 1px solid var(--paila-border);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+.product-color,
+.delivery-time,
+.total-rating,
+.banner-discount-paragraph,
+.discount-paragraph {
+  color: var(--paila-text-muted);
+}
+
+.primary-button.border {
+  border-color: var(--paila-primary);
+}
+
+.button-color.color-black {
+  color: var(--paila-primary);
+}
+
+.primary-button.border.cart-button:hover {
+  background: #3B5BDB !important;
+  border-color: #3B5BDB !important;
+}
+
+.primary-button.border.cart-button:hover .button-color.color-black {
+  color: #fff !important;
+}
+
+.choose-brand-area {
+  display: none !important;
+}
+
+/* Product cards - unified with newproductdetailschanged.html style */
+:root {
+  --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+.headphones-showcase {
+  padding-top: 18px;
+}
+
+.headphones-showcase .product-filter-bar-wrap {
+  margin-bottom: 0;
+}
+
+.headphones-showcase .product-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.headphones-showcase .filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--paila-border);
+  border-radius: 25px;
+  background: var(--paila-bg-card);
+  color: var(--paila-text-dark);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.headphones-showcase .filter-pill:hover {
+  border-color: var(--paila-primary);
+  color: var(--paila-primary);
+}
+
+.headphones-showcase .section-title {
+  margin-bottom: 2rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--paila-text-dark);
+}
+
+.product-single-item {
+  background: var(--paila-bg-card);
+  border-radius: 24px;
+  border: 1px solid var(--paila-border);
+  box-shadow: var(--shadow-soft);
+  padding: 1rem;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-single-item:hover {
+  transform: translateY(-8px);
+  background: #f8fafc;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+  border-color: #3B5BDB;
+}
+
+.product-thumbnail-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f1f5f9;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.2rem;
+}
+
+.deal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 20px;
+}
+
+.deal-image:hover {
+  transform: none;
+}
+
+.product-content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding: 0 0.4rem 70px;
+}
+
+.product-title-wrap {
+  display: block;
+}
+
+.product-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--paila-text-dark);
+  line-height: 1.2;
+}
+
+.product-color {
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: var(--paila-text-muted);
+  line-height: 1.35;
+}
+
+.product-rating.mb-15 {
+  gap: 6px;
+  margin-bottom: 0.4rem;
+}
+
+.product-star {
+  width: 12px;
+  margin-right: 1px;
+  filter: brightness(0) saturate(100%) invert(78%) sepia(71%) saturate(833%)
+    hue-rotate(352deg) brightness(101%) contrast(101%);
+}
+
+.total-rating {
+  margin-left: 2px;
+  font-size: 0.8rem;
+  color: var(--paila-text-muted);
+}
+
+.product-price {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--paila-text-dark);
+  position: absolute;
+  left: 0;
+  bottom: 10px;
+}
+
+.text-span {
+  font-size: 0.75rem;
+  top: -4px;
+}
+
+.btn-wrapper {
+  width: auto;
+}
+
+.primary-button.border.cart-button {
+  width: auto;
+  padding: 0.6rem 1.4rem;
+  border: 1.5px solid var(--paila-primary);
+  border-radius: 25px;
+  background: transparent;
+  min-height: 42px;
+}
+
+.is-magnetic {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+}
+
+.primary-button.border.cart-button .button-color.color-black {
+  color: var(--paila-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.primary-button.border.cart-button:hover {
+  background: #3B5BDB !important;
+  border-color: #3B5BDB !important;
+}
+
+.primary-button.border.cart-button:hover .button-color.color-black {
+  color: #fff !important;
+}
+
+.primary-button.border.cart-button.added {
+  background: rgba(59, 91, 219, 0.12) !important;
+  border-color: #3B5BDB !important;
+}
+
+.primary-button.border.cart-button.added .button-color.color-black {
+  color: #3B5BDB !important;
+}
+
+/* Wishlist heart button style from provided card code */
+.product-wishlist {
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.footer-logo {
+  width: clamp(44px, 2.4vw, 58px);
+  height: clamp(44px, 2.4vw, 58px);
+  object-fit: contain;
+}
+
+.footer-brand-wordmark {
+  color: var(--paila-text-dark);
+  font-family: Eina04, sans-serif;
+  font-size: clamp(30px, 2.2vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* Hero copy/button layout like first reference */
+.banner-area .banner-inner {
+  display: block;
+}
+
+.banner-area .banner-button {
+  position: static;
+  margin-top: 8px;
+}
+
+.banner-area .banner-button .primary-button.bg-main {
+  border-radius: 999px;
+  padding: 0.95rem 2.4rem;
+  background: var(--paila-primary);
+}
+
+.banner-area .banner-button .primary-button.bg-main:hover {
+  background: #3B5BDB;
+}
+
+.product-wishlist img {
+  display: none;
+}
+
+.product-wishlist::before {
+  content: "\2661";
+  color: var(--paila-text-dark);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.product-wishlist:hover {
+  transform: scale(1.1);
+  background: #fff;
+}
+
+.product-wishlist.active::before {
+  content: "\2665";
+  color: #ef4444;
+}
+
+@media screen and (max-width: 767px) {
+  .brand-wordmark {
+    font-size: 26px;
+  }
+
+  .product-wishlist {
+    top: 0.55rem;
+    right: 0.55rem;
+    width: 36px;
+    height: 36px;
+  }
+
+  .footer-brand-wordmark {
+    font-size: 28px;
+  }
+
+  .banner-area .banner-button {
+    position: static;
+    margin-top: 16px;
+  }
+}
+
+/* Synced to user-provided product-card code */
+:root {
+  --card-bg: #F1F5F9;
+  --brand-blue: #3B5BDB;
+  --brand-red: #EF4444;
+  --text-main: #1F2937;
+  --text-muted: #6B7280;
+  --star-gold: #FBBF24;
+  --card-border: rgba(203, 213, 225, 0.4);
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+}
+
+.product-single-item {
+  background: var(--card-bg) !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--card-border) !important;
+  padding: 1.2rem !important;
+  box-shadow: var(--card-shadow) !important;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-single-item:hover {
+  transform: translateY(-8px);
+  background: #F8FAFC !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06) !important;
+  border-color: var(--brand-blue) !important;
+}
+
+.product-thumbnail-wrap,
+.product-tab-thumbnail-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #E2E8F0 !important;
+  border-radius: 24px !important;
+  overflow: hidden;
+  margin-bottom: 1.25rem !important;
+}
+
+.deal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.product-content {
+  padding: 0 0.4rem 74px !important;
+}
+
+.product-title {
+  margin: 0 0 0.4rem !important;
+  font-weight: 700 !important;
+  font-size: 1.4rem !important;
+  color: var(--text-main) !important;
+  letter-spacing: -0.02em;
+}
+
+.product-color {
+  margin: 0 0 1rem !important;
+  font-size: 0.95rem !important;
+  color: var(--text-muted) !important;
+  font-weight: 400 !important;
+}
+
+.product-rating.mb-15 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2rem !important;
+}
+
+.product-star {
+  width: 12px;
+  filter: brightness(0) saturate(100%) invert(77%) sepia(92%) saturate(658%)
+    hue-rotate(355deg) brightness(102%) contrast(96%);
+}
+
+.total-rating {
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  color: var(--text-muted) !important;
+}
+
+.product-price {
+  margin: 0 !important;
+  font-weight: 800 !important;
+  font-size: 1.5rem !important;
+  color: var(--text-main) !important;
+  letter-spacing: -0.01em;
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+}
+
+.btn-wrapper {
+  width: auto;
+}
+
+.is-magnetic {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.primary-button.border.cart-button {
+  width: auto;
+  padding: 0.75rem 1.6rem !important;
+  border: 1.5px solid var(--brand-blue) !important;
+  background: transparent !important;
+  border-radius: 30px !important;
+  min-height: 0;
+}
+
+.primary-button.border.cart-button .button-color.color-black {
+  color: var(--brand-blue) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+}
+
+.primary-button.border.cart-button:hover {
+  background: var(--brand-blue) !important;
+  border-color: var(--brand-blue) !important;
+}
+
+.primary-button.border.cart-button:hover .button-color.color-black {
+  color: #FFFFFF !important;
+}
+
+.primary-button.border.cart-button.added {
+  background: rgba(59, 91, 219, 0.12) !important;
+  border-color: var(--brand-blue) !important;
+  cursor: default;
+  opacity: 1;
+}
+
+.primary-button.border.cart-button.added .button-color.color-black {
+  color: var(--brand-blue) !important;
+}
+
+.product-wishlist {
+  position: absolute;
+  top: 2.2rem !important;
+  right: 2.2rem !important;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.product-wishlist::before {
+  content: "\2661";
+  color: var(--text-main);
+  font-size: 20px;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.product-wishlist:hover {
+  transform: scale(1.1);
+  background: #FFFFFF;
+}
+
+.product-wishlist.active::before {
+  content: "\2665";
+  color: var(--brand-red);
+}
+
+@media screen and (max-width: 767px) {
+  .product-wishlist {
+    top: 1rem !important;
+    right: 1rem !important;
+    width: 36px;
+    height: 36px;
+  }
+
+  .product-title {
+    font-size: 1.2rem !important;
+  }
+
+  .product-price {
+    font-size: 1.3rem !important;
+  }
+}
+
+/* Exact wishlist position from provided code */
+.product-wishlist {
+  top: 2.2rem !important;
+  right: 2.2rem !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+
+@media screen and (max-width: 767px) {
+  .product-wishlist {
+    top: 2.2rem !important;
+    right: 2.2rem !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+
+/* Match wishlist icon + placement to first reference card */
+.product-thumbnail-wrap,
+.product-tab-thumbnail-wrap {
+  position: relative;
+}
+
+.product-thumbnail-wrap .product-wishlist,
+.product-tab-thumbnail-wrap .product-wishlist {
+  top: 1rem !important;
+  right: 1rem !important;
+}
+
+.product-wishlist img {
+  display: none !important;
+}
+
+.product-thumbnail-wrap .product-wishlist::before,
+.product-tab-thumbnail-wrap .product-wishlist::before {
+  content: "" !important;
+  width: 20px;
+  height: 20px;
+  display: block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='none' stroke='%231F2937' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+.product-thumbnail-wrap .product-wishlist.active::before,
+.product-tab-thumbnail-wrap .product-wishlist.active::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23EF4444' stroke='%23EF4444' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+
+/* Fix duplicate visible Shop Now: scope magnetic positioning to product cards only */
+.product-content .is-magnetic {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.banner-button .is-magnetic,
+.discount-banner .is-magnetic,
+.discount-banner-two .is-magnetic,
+.trending-single-item .is-magnetic {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+
+/* Enforce product-card hover animation from provided sample */
+.product-single-item {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: transform, box-shadow, border-color, background-color;
+}
+
+.product-single-item:hover {
+  transform: translateY(-8px) !important;
+  background: #F8FAFC !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06) !important;
+  border-color: #3B5BDB !important;
+}
+
+/* Centered circular slider arrows (left/right only) */
+.paila-swiper-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.paila-swiper-btn {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid #b7d4f3;
+  border-radius: 999px;
+  background: #f7fbff;
+  color: #2f6fe4;
+  font-size: 25px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(47, 111, 228, 0.12);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.paila-swiper-btn:not(.swiper-button-disabled):hover {
+  background: #cfe6ff;
+  border-color: #9fc8f1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(47, 111, 228, 0.16);
+}
+
+.paila-swiper-btn:active {
+  transform: translateY(0);
+}
+
+.paila-swiper-btn.swiper-button-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* Keep only arrows; hide progress line under slider */
+.product-outer-wrap.swiper-container .swiper-pagination {
+  display: none !important;
+}
+
+/* Hide old drag cursor effect for cleaner arrow-navigation UI */
+.courser-area {
+  display: none !important;
+}
+
+.product-thumbnail-wrap.cursor-off,
+.product-tab-thumbnail-wrap.cursor-off,
+.product-outer-wrap.swiper-container.cursor-off {
+  cursor: auto !important;
+}
+
+/* Single-image logo setup (nav + footer) */
+.navbar-logo-left-container {
+  min-height: 88px;
+  padding-top: 0;
+  padding-bottom: 0;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-logo-left-container .container {
+  width: 100%;
+}
+
+.navbar-wrapper {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-iimage {
+  height: 52px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  display: block;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-logo {
+  height: 34px;
+  width: auto;
+  max-width: 180px;
+  margin-bottom: 0;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-wordmark,
+.footer-brand-wordmark {
+  display: none !important;
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left-container,
+  .navbar-wrapper {
+    min-height: 76px;
+  }
+
+  .logo-iimage {
+    height: 42px;
+    max-width: 200px;
+  }
+
+  .footer-logo {
+    height: 30px;
+    max-width: 150px;
+  }
+}
+
+/* Final logo size controls */
+:root {
+  --paila-logo-nav-height-desktop: 46px;
+  --paila-logo-nav-height-mobile: 38px;
+  --paila-logo-footer-height-desktop: 30px;
+  --paila-logo-footer-height-mobile: 24px;
+}
+
+@media screen and (min-width: 768px) {
+  .navbar-logo-left-container,
+  .navbar-wrapper {
+    min-height: 82px !important;
+  }
+
+  .logo-iimage {
+    height: var(--paila-logo-nav-height-desktop) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .footer-logo {
+    height: var(--paila-logo-footer-height-desktop) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left-container,
+  .navbar-wrapper {
+    min-height: 70px !important;
+  }
+
+  .logo-iimage {
+    height: var(--paila-logo-nav-height-mobile) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .footer-logo {
+    height: var(--paila-logo-footer-height-mobile) !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+/* Navbar search: keep rounded right edge with button markup */
+.search-form {
+  overflow: hidden;
+}
+
+.search-btn {
+  border: 0;
+  background: transparent;
+  border-radius: 0 100px 100px 0;
+  min-width: 52px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Navbar logo size lock: match previous logo footprint without shifting layout */
+.navbar-brand .logo-iimage {
+  width: auto !important;
+  height: 52px !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-brand .logo-iimage {
+    height: 40px !important;
+    width: auto !important;
+  }
+}
+
+
+/* Final navbar logo visual scale (no layout shift) */
+.navbar-logo-left .navbar-brand .logo-iimage {
+  transform: scale(1.45) !important;
+  transform-origin: left center !important;
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left .navbar-brand .logo-iimage {
+    transform: scale(1.25) !important;
+  }
+}
+
+/* Final logo lock: cropped source, no transform hacks */
+.navbar-logo-left .navbar-brand .logo-iimage,
+.footer-brand .footer-logo {
+  transform: none !important;
+  transform-origin: initial !important;
+}
+
+/* Final hard kill-switch for Webflow badge */
+html body .w-webflow-badge,
+html body .w-webflow-badge * {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  right: -9999px !important;
+  bottom: -9999px !important;
+  z-index: -2147483648 !important;
+}
+
+/* Final navbar parity lock: single source of truth for navbar sizing/spacing */
+.navbar-logo-left .navbar-logo-left-container {
+  min-height: 88px !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
+
+.navbar-logo-left .navbar-wrapper {
+  min-height: 60px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.navbar-logo-left .navbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+  margin-right: 24px !important;
+}
+
+.navbar-logo-left .navbar-brand .logo-iimage {
+  width: 176px !important;
+  height: auto !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  transform: none !important;
+}
+
+.navbar-logo-left .search-form {
+  border-radius: 100px !important;
+  overflow: hidden !important;
+}
+
+.navbar-logo-left .search {
+  --paila-search-base-width: 320px;
+  --paila-search-expanded-width: 640px;
+  --paila-search-expand-duration: 0.45s;
+  --paila-search-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --paila-search-placeholder-fade: 0.18s;
+  --paila-search-placeholder-delay: calc(
+    var(--paila-search-expand-duration) - var(--paila-search-placeholder-fade)
+  );
+  position: relative;
+  z-index: 8;
+}
+
+.navbar-logo-left .search-input {
+  border-radius: 100px !important;
+}
+
+.navbar-logo-left .search-btn {
+  min-width: 52px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.navbar-logo-left .paila-mobile-search-overlay {
+  display: none;
+}
+
+.navbar-logo-left .paila-mobile-search-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.navbar-logo-left .paila-mobile-search-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 10px;
+}
+
+.navbar-logo-left .paila-mobile-search-back,
+.navbar-logo-left .paila-mobile-search-clear,
+.navbar-logo-left .paila-mobile-history-remove,
+.navbar-logo-left .paila-mobile-chip,
+.navbar-logo-left .paila-mobile-result {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.navbar-logo-left .paila-mobile-search-back {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.06);
+  color: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.navbar-logo-left .paila-mobile-search-title {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-right: 36px;
+}
+
+.navbar-logo-left .paila-mobile-search-spacer {
+  width: 36px;
+  height: 36px;
+}
+
+.navbar-logo-left .paila-mobile-search-form {
+  margin: 0;
+}
+
+.navbar-logo-left .paila-mobile-search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.navbar-logo-left .paila-mobile-search-input-wrap svg {
+  flex: 0 0 auto;
+}
+
+.navbar-logo-left .paila-mobile-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-size: 14px;
+}
+
+.navbar-logo-left .paila-mobile-search-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 18px;
+  overflow: auto;
+}
+
+.navbar-logo-left .paila-mobile-search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.navbar-logo-left .paila-mobile-search-section h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.navbar-logo-left .paila-mobile-search-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.navbar-logo-left .paila-mobile-search-clear {
+  border: 0;
+  background: transparent;
+  color: rgba(17, 24, 39, 0.58);
+  font-size: 13px;
+  padding: 0;
+}
+
+.navbar-logo-left .paila-mobile-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.navbar-logo-left .paila-mobile-chip {
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.navbar-logo-left .paila-mobile-history,
+.navbar-logo-left .paila-mobile-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.navbar-logo-left .paila-mobile-history-item,
+.navbar-logo-left .paila-mobile-result {
+  width: 100%;
+  border: 0;
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.navbar-logo-left .paila-mobile-history-item {
+  background: transparent;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.navbar-logo-left .paila-mobile-history-icon {
+  width: 18px;
+  text-align: center;
+  color: rgba(17, 24, 39, 0.7);
+}
+
+.navbar-logo-left .paila-mobile-history-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #111827;
+}
+
+.navbar-logo-left .paila-mobile-history-remove {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: rgba(17, 24, 39, 0.55);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.navbar-logo-left .paila-mobile-result-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-logo-left .paila-mobile-result-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f5f9;
+  flex: 0 0 auto;
+}
+
+.navbar-logo-left .paila-mobile-result-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.navbar-logo-left .paila-mobile-result-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navbar-logo-left .paila-mobile-result-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.navbar-logo-left .paila-mobile-result-rating {
+  font-size: 12px;
+  color: rgba(17, 24, 39, 0.55);
+}
+
+.navbar-logo-left .paila-mobile-result-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.navbar-logo-left .paila-mobile-empty {
+  padding: 6px 0;
+  font-size: 13px;
+  color: rgba(17, 24, 39, 0.58);
+}
+
+.navbar-logo-left .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-logo-left .nav-search-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.navbar-logo-left .nav-search-button svg {
+  display: block;
+}
+
+@media screen and (min-width: 992px) {
+  .navbar-logo-left .navbar-logo-left-container .container.overflow-visible {
+    position: relative !important;
+  }
+
+  .navbar-logo-left .paila-search-panel {
+    position: absolute;
+    top: 100%;
+    margin-top: 22px;
+    left: 0;
+    width: 320px;
+    max-height: min(520px, calc(100vh - 140px));
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(35, 31, 30, 0.14);
+    border-radius: 8px;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+    z-index: 60;
+    opacity: 0;
+    transform: translateY(14px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.22s ease;
+  }
+
+  .navbar-logo-left .paila-search-panel.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .navbar-logo-left .paila-search-panel-inner {
+    padding: 0;
+    max-height: inherit;
+    overflow: auto;
+  }
+
+  .navbar-logo-left .paila-search-results {
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .navbar-logo-left .paila-search-result {
+    width: 100%;
+    border: 0;
+    background: var(--white-smoke);
+    text-align: left;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 14px;
+    border-radius: 8px;
+    color: #231f1e;
+    cursor: pointer;
+  }
+
+  .navbar-logo-left .paila-search-result:hover,
+  .navbar-logo-left .paila-search-result:focus-visible {
+    background: #eef0f0;
+    outline: none;
+  }
+
+  .navbar-logo-left .paila-search-result:hover .paila-search-title,
+  .navbar-logo-left .paila-search-result:focus-visible .paila-search-title {
+    color: #4353ff;
+  }
+
+  .navbar-logo-left .paila-search-left {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .navbar-logo-left .paila-search-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 6px;
+    background: #ffffff;
+    flex: 0 0 auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-logo-left .paila-search-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .navbar-logo-left .paila-search-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .navbar-logo-left .paila-search-mid {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .navbar-logo-left .paila-search-stars {
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--paila-success);
+  }
+
+  .navbar-logo-left .paila-search-rating-count {
+    font-size: 12px;
+    color: rgba(35, 31, 30, 0.62);
+    white-space: nowrap;
+  }
+
+  .navbar-logo-left .paila-search-price {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .navbar-logo-left .paila-search-empty {
+    padding: 0;
+    font-size: 13px;
+    color: rgba(35, 31, 30, 0.68);
+  }
+
+  .navbar-logo-left .paila-search-categories {
+    padding: 30px;
+  }
+
+  .navbar-logo-left ul.nav-menu-two > li.paila-nav-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.2s ease, visibility 0.2s ease !important;
+  }
+
+  .navbar-logo-left .search {
+    width: var(--paila-search-base-width) !important;
+    min-width: var(--paila-search-base-width) !important;
+    max-width: var(--paila-search-base-width) !important;
+    flex: 0 0 var(--paila-search-base-width) !important;
+    height: 40px !important;
+    align-items: center !important;
+    overflow: visible !important;
+    position: relative !important;
+    top: 6px !important;
+  }
+
+  .navbar-logo-left .search-form {
+    width: var(--paila-search-base-width) !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    position: absolute !important;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    height: 40px !important;
+    margin-top: auto !important;
+    margin-bottom: auto !important;
+    transform: none !important;
+    will-change: width;
+    transition: width var(--paila-search-expand-duration)
+        var(--paila-search-expand-ease),
+      box-shadow 0.2s ease !important;
+    z-index: 12;
+  }
+
+  .navbar-logo-left .search.search-expanded .search-form,
+  .navbar-logo-left .search:focus-within .search-form {
+    width: var(--paila-search-expanded-width) !important;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  .navbar-logo-left .search.search-expanded,
+  .navbar-logo-left .search:focus-within {
+    z-index: 12;
+  }
+
+  .navbar-logo-left .search-input {
+    height: 100% !important;
+    line-height: 40px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Use a real element placeholder so it can animate consistently across browsers. */
+  .navbar-logo-left .search-input::placeholder {
+    opacity: 0 !important;
+  }
+
+  .navbar-logo-left .search-form .paila-search-placeholder {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+    color: rgba(35, 31, 30, 0.55);
+    opacity: 1;
+    transition: opacity var(--paila-search-placeholder-fade) ease,
+      transform var(--paila-search-placeholder-fade) ease;
+    transition-delay: 0s;
+  }
+
+  .navbar-logo-left .search-input:not(:placeholder-shown) ~ .paila-search-placeholder {
+    opacity: 0;
+  }
+
+  .navbar-logo-left .search.search-expanded
+    .search-input:placeholder-shown
+    ~ .paila-search-placeholder,
+  .navbar-logo-left .search:focus-within
+    .search-input:placeholder-shown
+    ~ .paila-search-placeholder {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-4px);
+    transition-delay: var(--paila-search-placeholder-delay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-logo-left .search-form {
+    transition: none !important;
+  }
+}
+
+.footer-brand .footer-logo {
+  width: 132px !important;
+  height: auto !important;
+  max-width: none !important;
+  transform: none !important;
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left .navbar-logo-left-container {
+    min-height: 76px !important;
+  }
+
+  .navbar-logo-left .navbar-brand .logo-iimage {
+    width: 148px !important;
+  }
+
+  .footer-brand .footer-logo {
+    width: 112px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left .navbar-logo-left-container {
+    background: #fff !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    min-height: 74px !important;
+  }
+
+  .navbar-logo-left .navbar-wrapper {
+    min-height: 54px !important;
+  }
+
+  .menu-button.w-nav-button {
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    border-radius: 0;
+    background: #aeb9c8;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu-button .w-icon-nav-menu {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    background: #fff;
+    border-radius: 2px;
+    display: block;
+  }
+
+  .menu-button .w-icon-nav-menu::before,
+  .menu-button .w-icon-nav-menu::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+  }
+
+  .menu-button .w-icon-nav-menu::before {
+    top: -6px;
+  }
+
+  .menu-button .w-icon-nav-menu::after {
+    top: 6px;
+  }
+
+  .menu-button.w--open {
+    background: #aeb9c8 !important;
+  }
+
+  .nav-menu-wrapper {
+    background: transparent !important;
+  }
+
+  .nav-menu-two {
+    background: #fff !important;
+    border-radius: 16px !important;
+    padding: 18px 16px 20px !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08) !important;
+    gap: 10px;
+  }
+
+  .nav-link,
+  .text-block-7,
+  .link-list-dropdown-toggle {
+    color: #1f2937 !important;
+  }
+
+  .banner-area {
+    padding-top: 34px !important;
+    padding-bottom: 72px !important;
+  }
+
+  .banner-title {
+    font-size: 49px !important;
+    line-height: 1.08 !important;
+    color: #083b31 !important;
+  }
+
+  .banner-paragraph {
+    max-width: 320px;
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 24px !important;
+  }
+
+  .banner-button .primary-button.bg-main {
+    min-width: 130px;
+    padding: 0.9rem 1.7rem !important;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .banner-title {
+    font-size: 27px !important;
+  }
+
+  .banner-paragraph {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* Final mobile product-card stability: prevent price/button overlap */
+@media screen and (max-width: 767px) {
+  .product-single-item {
+    padding: 0.9rem !important;
+  }
+
+  .product-content {
+    padding: 0 !important;
+  }
+
+  .product-rating.mb-15 {
+    margin-bottom: 0.6rem !important;
+  }
+
+  .product-price {
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 0 0.55rem !important;
+    font-size: 1.1rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .product-content .is-magnetic {
+    position: static !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin-top: 0.5rem;
+  }
+
+  .primary-button.border.cart-button {
+    min-height: 38px !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .primary-button.border.cart-button .button-color.color-black {
+    font-size: 0.82rem !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .product-tab-item-wrap {
+    grid-template-columns: 1fr !important;
+  }
+
+  .product-title {
+    font-size: 1.05rem !important;
+    line-height: 1.25 !important;
+  }
+}
+
+/* Mobile-only helpers (desktop/tablet use default layout) */
+@media (max-width: 767px) {
+  .map {
+    height: 220px;
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .product-single-item .product-content .is-magnetic {
+    align-self: stretch !important;
+    width: 100% !important;
+  }
+
+  .product-single-item .primary-button.border.cart-button {
+    width: 100% !important;
+    min-height: 42px !important;
+  }
+
+  .product-single-item .product-title {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden !important;
+    min-height: 2.5em !important;
+    line-height: 1.25 !important;
+  }
+
+  .product-single-item .product-color {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden !important;
+    min-height: 2.4em !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .product-single-item {
+    padding: 0.75rem !important;
+  }
+
+  .product-thumbnail-wrap,
+  .product-tab-thumbnail-wrap {
+    border-radius: 18px !important;
+  }
+}
+
+/* iPad QA polish: keep product cards readable without changing desktop/phone behavior */
+@media screen and (min-width: 768px) and (max-width: 1024px) {
+  .product-single-item {
+    padding: 0.95rem !important;
+  }
+
+  .product-title {
+    font-size: 1.05rem !important;
+    line-height: 1.28 !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  .product-color {
+    font-size: 0.82rem !important;
+    line-height: 1.35 !important;
+    margin-bottom: 0.6rem !important;
+  }
+
+  .product-price {
+    font-size: 1.15rem !important;
+  }
+
+  .primary-button.border.cart-button {
+    min-height: 36px !important;
+    padding: 0.45rem 0.9rem !important;
+  }
+
+  .primary-button.border.cart-button .button-color.color-black {
+    font-size: 0.75rem !important;
+  }
+}
+
+/* Desktop/iPad card alignment + visible progress line under sliders */
+@media screen and (min-width: 768px) {
+  .product-single-item .product-title {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden !important;
+    min-height: 2.6em !important;
+  }
+
+  .product-single-item .product-color {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden !important;
+    min-height: 2.7em !important;
+  }
+}
+
+.product-outer-wrap.swiper-container {
+  padding-bottom: 4px;
+}
+
+/* Prevent hover-lift clipping at the top edge (grid + slider) */
+.product-tab-item-wrap {
+  padding-top: 8px;
+}
+
+.product-outer-wrap.swiper-container .swiper-wrapper {
+  padding-top: 8px;
+}
+
+.product-outer-wrap.swiper-container .swiper-pagination.swiper-pagination-progressbar {
+  position: static !important;
+  width: 100% !important;
+  height: 3px !important;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(31, 41, 55, 0.18) !important;
+  overflow: hidden;
+}
+
+.product-outer-wrap.swiper-container .swiper-pagination-progressbar-fill {
+  background: #2f6fe4 !important;
+  border-radius: 999px;
+}
+
+/* Structure sizing tune (keep current design, reduce oversized feel) */
+@media screen and (min-width: 768px) {
+  .product-single-item {
+    padding: 0.95rem !important;
+    border-radius: 22px !important;
+  }
+
+  .product-thumbnail-wrap,
+  .product-tab-thumbnail-wrap {
+    border-radius: 18px !important;
+    margin-bottom: 0.95rem !important;
+  }
+
+  .product-title {
+    font-size: 1.02rem !important;
+    line-height: 1.28 !important;
+    margin-bottom: 0.4rem !important;
+  }
+
+  .product-color {
+    font-size: 0.86rem !important;
+    line-height: 1.38 !important;
+    margin-bottom: 0.55rem !important;
+  }
+
+  .product-rating.mb-15 {
+    margin-bottom: 0.55rem !important;
+  }
+
+  .product-price {
+    font-size: 1.05rem !important;
+  }
+
+  .primary-button.border.cart-button {
+    min-height: 36px !important;
+    padding: 0.45rem 1rem !important;
+    border-radius: 999px !important;
+  }
+
+  .primary-button.border.cart-button .button-color.color-black {
+    font-size: 0.74rem !important;
+    line-height: 1 !important;
+  }
+
+  .product-thumbnail-wrap .product-wishlist,
+  .product-tab-thumbnail-wrap .product-wishlist {
+    width: 32px !important;
+    height: 32px !important;
+    top: 12px !important;
+    right: 12px !important;
+  }
+
+  .product-thumbnail-wrap .product-wishlist::before,
+  .product-tab-thumbnail-wrap .product-wishlist::before {
+    width: 16px !important;
+    height: 16px !important;
+    background-size: 16px 16px !important;
+  }
+}
+
+
+/* Final enforced structure match (same colors, keep heart) */
+@media screen and (min-width: 768px) {
+  .product-outer-wrap.swiper-container .swiper-slide.product-single-item,
+  .product-tab-item-wrap .product-single-item,
+  .product-single-item {
+    border-radius: 22px !important;
+    padding: 0.95rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-thumbnail-wrap,
+  .product-tab-item-wrap .product-thumbnail-wrap,
+  .product-tab-item-wrap .product-tab-thumbnail-wrap,
+  .product-thumbnail-wrap,
+  .product-tab-thumbnail-wrap {
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 20px !important;
+    margin-bottom: 0.95rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-content,
+  .product-tab-item-wrap .product-content,
+  .product-content {
+    padding: 0 0.28rem 54px !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-title,
+  .product-tab-item-wrap .product-title,
+  .product-single-item .product-title,
+  .product-title {
+    display: block !important;
+    min-height: 0 !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    overflow: visible !important;
+    font-size: 0.98rem !important;
+    line-height: 1.26 !important;
+    margin: 0 0 0.3rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-color,
+  .product-tab-item-wrap .product-color,
+  .product-single-item .product-color,
+  .product-color {
+    font-size: 0.82rem !important;
+    line-height: 1.34 !important;
+    margin: 0 0 0.34rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-rating.mb-15,
+  .product-tab-item-wrap .product-rating.mb-15,
+  .product-single-item .product-rating.mb-15,
+  .product-rating.mb-15 {
+    margin-bottom: 0.34rem !important;
+    gap: 5px !important;
+  }
+
+  .product-outer-wrap.swiper-container .product-price,
+  .product-tab-item-wrap .product-price,
+  .product-single-item .product-price,
+  .product-price {
+    font-size: 1.02rem !important;
+    bottom: 2px !important;
+  }
+
+  .product-outer-wrap.swiper-container .primary-button.border.cart-button,
+  .product-tab-item-wrap .primary-button.border.cart-button,
+  .product-single-item .primary-button.border.cart-button,
+  .primary-button.border.cart-button {
+    min-height: 36px !important;
+    padding: 0.42rem 1rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .primary-button.border.cart-button .button-color.color-black,
+  .product-tab-item-wrap .primary-button.border.cart-button .button-color.color-black,
+  .product-single-item .primary-button.border.cart-button .button-color.color-black,
+  .primary-button.border.cart-button .button-color.color-black {
+    font-size: 0.76rem !important;
+  }
+
+  /* Slider cards only: slightly larger CTA for proportional balance */
+  .product-outer-wrap.swiper-container .primary-button.border.cart-button {
+    min-height: 38px !important;
+    padding: 0.5rem 1.1rem !important;
+  }
+
+  .product-outer-wrap.swiper-container .primary-button.border.cart-button .button-color.color-black {
+    font-size: 0.8rem !important;
+  }
+}
+
+/* Final hero copy styling: project theme colors + balanced sizing */
+.banner-area .banner-content {
+  max-width: 640px;
+}
+
+.banner-area .banner-title {
+  color: transparent !important;
+  background-image: linear-gradient(120deg, #1e40af 0%, #2f6fe4 52%, #0ea5a4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(2rem, 4.2vw, 3.5rem) !important;
+  line-height: 1.16 !important;
+  padding-bottom: 0.06em;
+  display: inline-block;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.banner-area .banner-paragraph {
+  color: #486d9d !important;
+  font-size: clamp(1rem, 1.4vw, 1.2rem) !important;
+  line-height: 1.55 !important;
+  max-width: 560px !important;
+  margin-bottom: 1.2rem !important;
+}
+
+@media screen and (max-width: 767px) {
+  .banner-area .banner-title {
+    color: transparent !important;
+    background-image: linear-gradient(120deg, #1e40af 0%, #2f6fe4 52%, #0ea5a4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: clamp(1.9rem, 10vw, 2.5rem) !important;
+    line-height: 1.18 !important;
+    padding-bottom: 0.08em;
+    display: inline-block;
+  }
+
+  .banner-area .banner-paragraph {
+    color: #486d9d !important;
+    font-size: 0.96rem !important;
+    line-height: 1.5 !important;
+    max-width: 320px !important;
+    margin-bottom: 1rem !important;
+  }
+}
+
+/* Final tablet+mobile nav responsiveness fix (menu icon + open state + menu content) */
+@media screen and (max-width: 991px) {
+  .navbar-logo-left .nav-right-content {
+    display: none !important;
+  }
+
+  .navbar-logo-left .nav-actions {
+    gap: 10px;
+  }
+
+  .navbar-logo-left .nav-search-button {
+    display: flex !important;
+  }
+
+  .navbar-logo-left .search {
+    display: none !important;
+  }
+
+  .navbar-logo-left .menu-button.w-nav-button {
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    border-radius: 0;
+    background: #aeb9c8;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-logo-left .menu-button .w-icon-nav-menu {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    background: #fff;
+    border-radius: 2px;
+    display: block;
+  }
+
+  .navbar-logo-left .menu-button .w-icon-nav-menu::before,
+  .navbar-logo-left .menu-button .w-icon-nav-menu::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+  }
+
+  .navbar-logo-left .menu-button .w-icon-nav-menu::before {
+    top: -6px;
+  }
+
+  .navbar-logo-left .menu-button .w-icon-nav-menu::after {
+    top: 6px;
+  }
+
+  .navbar-logo-left .menu-button.w--open {
+    background: #aeb9c8 !important;
+  }
+
+  .navbar-logo-left .w-nav-overlay {
+    top: 100% !important;
+  }
+
+  .navbar-logo-left .w-nav-overlay [data-nav-menu-open] {
+    background: transparent !important;
+    padding-top: 8px;
+  }
+
+  .navbar-logo-left .nav-menu-wrapper {
+    background: transparent !important;
+  }
+
+  .navbar-logo-left .nav-menu-two {
+    background: #fff !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px;
+  }
+
+  .navbar-logo-left .link-list-dropdown-wrapper,
+  .navbar-logo-left .link-list-dropdown-toggle {
+    width: 100%;
+  }
+
+  .navbar-logo-left .nav-link,
+  .navbar-logo-left .text-block-7,
+  .navbar-logo-left .link-list-dropdown-toggle {
+    color: #1f2937 !important;
+  }
+
+  .navbar-logo-left .navmenu-dropdown {
+    position: relative !important;
+    top: 0 !important;
+  }
+
+  .navbar-logo-left .paila-search-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 80;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, max-height 0.25s ease, visibility 0.2s ease;
+  }
+
+  .navbar-logo-left .paila-search-panel.is-open {
+    max-height: 70vh;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .navbar-logo-left .paila-search-panel-inner {
+    max-height: 70vh;
+    overflow: auto;
+  }
+
+  .navbar-logo-left .paila-search-results {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .navbar-logo-left .paila-search-result {
+    width: 100%;
+    border: 0;
+    background: #f8fafc;
+    text-align: left;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    color: #231f1e;
+    cursor: pointer;
+  }
+
+  .navbar-logo-left .paila-search-left {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .navbar-logo-left .paila-search-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #fff;
+    flex: 0 0 auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-logo-left .paila-search-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .navbar-logo-left .paila-search-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .navbar-logo-left .paila-search-mid,
+  .navbar-logo-left .paila-search-price {
+    font-size: 12px;
+  }
+
+  .navbar-logo-left .paila-mobile-search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    display: none;
+    background: linear-gradient(180deg, rgba(245, 248, 252, 0.98), rgba(255, 255, 255, 0.98));
+    backdrop-filter: blur(10px);
+  }
+
+  .navbar-logo-left .paila-mobile-search-overlay.is-open {
+    display: block;
+  }
+
+  .navbar-logo-left .paila-mobile-search-shell {
+    padding: max(12px, env(safe-area-inset-top)) 16px 16px;
+  }
+
+  .navbar-logo-left .paila-mobile-search-body {
+    max-height: calc(100vh - 120px);
+  }
+}
+
+/* Product details + checkout pages (scoped) */
+.paila-product-page .paila-page-main,
+.paila-checkout-page .paila-page-main {
+  padding: 26px 0 90px;
+}
+
+.paila-product-page .paila-breadcrumb,
+.paila-checkout-page .paila-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.6);
+  margin: 10px 0 22px;
+}
+
+.paila-product-page .paila-breadcrumb a,
+.paila-checkout-page .paila-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.paila-product-page .paila-breadcrumb a:hover,
+.paila-checkout-page .paila-breadcrumb a:hover {
+  color: #4353ff;
+  text-decoration: underline;
+}
+
+.paila-product-page .paila-product-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 54px;
+  align-items: start;
+}
+
+.paila-product-page .paila-product-image-card {
+  background: var(--white-smoke);
+  border-radius: 12px;
+  padding: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  border: 1px solid rgba(35, 31, 30, 0.08);
+  overflow: hidden;
+}
+
+.paila-product-page .paila-product-image-card img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.paila-product-page .paila-product-thumbs {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.paila-product-page .paila-thumb {
+  width: 96px;
+  height: 76px;
+  border-radius: 10px;
+  border: 1px solid rgba(35, 31, 30, 0.08);
+  background: var(--white-smoke);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.paila-product-page .paila-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.paila-product-page .paila-thumb.is-active {
+  border-color: rgba(0, 61, 41, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 61, 41, 0.12);
+  background: #ffffff;
+}
+
+.paila-product-page .paila-product-details h1 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-product-desc {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(35, 31, 30, 0.62);
+  max-width: 52ch;
+}
+
+.paila-product-page .paila-rating {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.paila-product-page .paila-stars {
+  color: #16a34a;
+  letter-spacing: 0.08em;
+}
+
+.paila-product-page .paila-divider {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid rgba(35, 31, 30, 0.12);
+}
+
+.paila-product-page .paila-price-line {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-price-line .paila-price-alt {
+  font-weight: 700;
+  color: rgba(35, 31, 30, 0.85);
+}
+
+.paila-product-page .paila-price-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.55);
+}
+
+.paila-product-page .paila-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(35, 31, 30, 0.75);
+  margin-bottom: 10px;
+  text-transform: none;
+}
+
+.paila-product-page .paila-swatches {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.paila-product-page .paila-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 30, 0.22);
+  background: var(--swatch, #ddd);
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+
+.paila-product-page .paila-swatch.is-active {
+  border-color: rgba(0, 61, 41, 0.7);
+  box-shadow: 0 0 0 3px rgba(0, 61, 41, 0.14);
+}
+
+.paila-product-page .paila-qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.paila-product-page .paila-qty {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--white-smoke);
+  border: 1px solid rgba(35, 31, 30, 0.08);
+  border-radius: 999px;
+  padding: 10px 16px;
+  min-width: 170px;
+  justify-content: center;
+}
+
+.paila-product-page .paila-qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: rgba(35, 31, 30, 0.8);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.paila-product-page .paila-qty-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.paila-product-page .paila-qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-stock {
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.68);
+  text-align: right;
+}
+
+.paila-product-page .paila-stock strong {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+.paila-product-page .paila-stock-note {
+  margin-top: 2px;
+  color: rgba(35, 31, 30, 0.52);
+}
+
+.paila-product-page .paila-cta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.paila-product-page .paila-btn {
+  height: 44px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+}
+
+.paila-product-page .paila-btn-primary {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.paila-product-page .paila-btn-primary:hover {
+  filter: brightness(1.03);
+}
+
+.paila-product-page .paila-btn-outline {
+  background: transparent;
+  border: 1px solid rgba(0, 61, 41, 0.45);
+  color: var(--primary-color);
+}
+
+.paila-product-page .paila-btn-outline:hover {
+  background: rgba(0, 61, 41, 0.06);
+}
+
+.paila-product-page .paila-meta {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.paila-product-page .paila-meta-card {
+  border: 1px solid rgba(35, 31, 30, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 14px;
+}
+
+.paila-product-page .paila-meta-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-meta-title svg {
+  width: 16px;
+  height: 16px;
+  color: #ff7a00;
+}
+
+.paila-product-page .paila-meta-body {
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.62);
+}
+
+.paila-product-page .paila-meta-body a {
+  color: rgba(35, 31, 30, 0.72);
+  text-decoration: underline;
+}
+
+.paila-product-page .paila-meta-input {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.paila-product-page .paila-meta-input input {
+  flex: 1 1 auto;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 30, 0.14);
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.paila-product-page .paila-meta-input button {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(0, 61, 41, 0.1);
+  color: var(--primary-color);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.paila-product-page .paila-section-title {
+  margin-top: 56px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-spec-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.paila-product-page .paila-spec-card {
+  background: var(--white-smoke);
+  border: 1px solid rgba(35, 31, 30, 0.08);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.paila-product-page .paila-spec-card h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-product-page .paila-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.paila-product-page .paila-spec-table td {
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.paila-product-page .paila-spec-table tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.paila-product-page .paila-spec-table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.paila-product-page .paila-spec-table td:first-child {
+  width: 42%;
+  font-weight: 700;
+  color: rgba(35, 31, 30, 0.82);
+}
+
+.paila-product-page .paila-similar-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.paila-checkout-page .paila-checkout-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.paila-checkout-page .paila-card {
+  background: #ffffff;
+  border: 1px solid rgba(35, 31, 30, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  padding: 20px;
+}
+
+.paila-checkout-page .paila-card h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.paila-checkout-page .paila-review-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.paila-checkout-page .paila-review-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  background: var(--white-smoke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.paila-checkout-page .paila-review-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.paila-checkout-page .paila-review-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-review-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.62);
+}
+
+.paila-checkout-page .paila-review-right {
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.paila-checkout-page .paila-review-right .paila-review-price {
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-review-right .paila-review-qty {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.62);
+}
+
+.paila-checkout-page .paila-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 2px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.7);
+}
+
+.paila-checkout-page .paila-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.paila-checkout-page .paila-card-header h2 {
+  margin: 0;
+}
+
+.paila-checkout-page .paila-chip-btn {
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(35, 31, 30, 0.08);
+  color: rgba(35, 31, 30, 0.75);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.paila-checkout-page .paila-form {
+  display: grid;
+  gap: 14px;
+}
+
+.paila-checkout-page .paila-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.paila-checkout-page .paila-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(35, 31, 30, 0.72);
+  margin-bottom: 8px;
+}
+
+.paila-checkout-page .paila-field input {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(35, 31, 30, 0.12);
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.paila-checkout-page .paila-field input::placeholder {
+  color: rgba(35, 31, 30, 0.35);
+}
+
+.paila-checkout-page .paila-hidden {
+  display: none !important;
+}
+
+.paila-checkout-page .paila-saved-info {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(35, 31, 30, 0.7);
+}
+
+.paila-checkout-page .paila-coupon-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.paila-checkout-page .paila-coupon-row input {
+  flex: 1 1 auto;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(35, 31, 30, 0.12);
+  padding: 0 14px;
+  font-size: 13px;
+  background: var(--white-smoke);
+}
+
+.paila-checkout-page .paila-coupon-row button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.paila-checkout-page .paila-subtitle {
+  margin: 18px 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-pay-options {
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(35, 31, 30, 0.78);
+  margin-bottom: 12px;
+}
+
+.paila-checkout-page .paila-pay-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paila-checkout-page .paila-totals {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  color: rgba(35, 31, 30, 0.78);
+}
+
+.paila-checkout-page .paila-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.paila-checkout-page .paila-total-final {
+  padding-top: 12px;
+  border-top: 1px solid rgba(35, 31, 30, 0.12);
+  font-weight: 900;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-pay-btn {
+  margin-top: 18px;
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.paila-checkout-page .paila-pay-btn:hover {
+  filter: brightness(1.03);
+}
+
+.paila-checkout-page .paila-pay-logos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.paila-checkout-page .paila-pay-logos img {
+  height: 22px;
+  width: auto;
+  display: block;
+  opacity: 0.95;
+}
+
+.paila-checkout-page .paila-promo-card {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(35, 31, 30, 0.12);
+  background: var(--white-smoke);
+}
+
+.paila-checkout-page .paila-promo-thumb {
+  width: 76px;
+  height: 48px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(35, 31, 30, 0.08);
+  object-fit: cover;
+  display: block;
+}
+
+.paila-checkout-page .paila-promo-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--heading-color);
+}
+
+.paila-checkout-page .paila-promo-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(35, 31, 30, 0.7);
+  text-decoration: underline;
+}
+
+.paila-checkout-page .paila-promo-link:hover {
+  color: #4353ff;
+}
+
+@media screen and (max-width: 991px) {
+  .paila-product-page .paila-product-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .paila-product-page .paila-product-image-card {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 24px;
+  }
+
+  .paila-product-page .paila-spec-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .paila-product-page .paila-similar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paila-checkout-page .paila-checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .paila-product-page .paila-product-image-card {
+    padding: 18px;
+  }
+
+  .paila-product-page .paila-cta-row {
+    grid-template-columns: 1fr;
+  }
+
+  .paila-checkout-page .paila-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Final hamburger button polish: no gray, navbar-matching tone, white lines */
+@media screen and (max-width: 991px) {
+  .navbar-logo-left .menu-button.w-nav-button {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(14, 165, 164, 0.26)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
+    box-shadow: 0 4px 10px rgba(12, 52, 122, 0.25) !important;
+  }
+
+  .navbar-logo-left .menu-button.w--open {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(14, 165, 164, 0.3)) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+  }
+
+  .navbar-logo-left .menu-button .w-icon-nav-menu,
+  .navbar-logo-left .menu-button .w-icon-nav-menu::before,
+  .navbar-logo-left .menu-button .w-icon-nav-menu::after {
+    background: #ffffff !important;
+  }
+}
+
+/* Final button hierarchy: gradient only for primary CTAs */
+:root {
+  --paila-btn-mix: linear-gradient(120deg, #1e40af 0%, #2f6fe4 58%, #0ea5a4 100%);
+}
+
+/* Primary conversion CTAs (hero + promo banners) */
+.banner-area .primary-button.bg-main,
+.discount-banner .primary-button.bg-main,
+.discount-banner-two .primary-button.bg-main {
+  background-image: var(--paila-btn-mix) !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: 0 10px 24px rgba(30, 64, 175, 0.22), 0 0 0 1px rgba(245, 158, 11, 0.22) inset;
+}
+
+.banner-area .primary-button.bg-main .button-color,
+.discount-banner .primary-button.bg-main .button-color,
+.discount-banner-two .primary-button.bg-main .button-color {
+  color: #ffffff !important;
+}
+
+.banner-area .primary-button.bg-main:hover,
+.discount-banner .primary-button.bg-main:hover,
+.discount-banner-two .primary-button.bg-main:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 12px 28px rgba(30, 64, 175, 0.26), 0 0 0 1px rgba(245, 158, 11, 0.34) inset;
+}
+
+/* Discount banner image stack */
+/* =========================================================
+   PAILA DISCOUNT BANNER TWO - SHRUNK COMPACT LAYOUT
+   ========================================================= */
+
+/* 1. Main Banner Background Wrapper */
+.discount-banner-two {
+  padding-top: 0px;
+  padding-bottom: 0px;
+  background-color: rgb(255, 230, 204); /* Light peach theme color */
+}
+
+/* 2. Scoped Container (Safely isolates your global container class) */
+.discount-banner-two .container {
+  overflow: hidden;
+  width: 100%;
+  max-width: 1360px;
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: 40px;
+  padding-left: 40px;
+}
+
+/* 3. Banner Content Layout (Paddings shrunk to reduce overall section height) */
+.discount-banner-two .discount-banner-content-two {
+  padding: 40px 80px 20px; /* 👈 Shrunk from 60px 80px 30px */
+  text-align: left;
+}
+
+.discount-banner-two .discount-banner-content-two.d-flex {
+  display: flex;
+  padding-top: 25px;    /* 👈 Shrunk from 45px to shave off vertical height */
+  padding-bottom: 25px; /* 👈 Shrunk from 45px to shave off vertical height */
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 4. Right Side Card Workspace Wrapper (Adjusted margin to balance the shorter banner) */
+.discount-banner-two .discount-card-thumbnail-wrap {
+  position: relative;
+  z-index: 1;
+  margin-top: 35px; /* 👈 Balanced down from 55px to match the shorter layout */
+  width: 300px;     
+  height: 250px;    
+}
+
+/* Shared structural rules for card container elements */
+.discount-banner-two .discount-card-thumbnail-wrap > div {
+  position: absolute;
+  border-radius: 14px; 
+  overflow: hidden;
+  transition: transform 0.3s ease, inset 0.3s ease;
+  box-shadow: none !important;
+  width: 330px;        /* 👈 Maintained your preferred 330px size */
+  aspect-ratio: 1.2 / 0.78; 
+}
+
+/* 5. Individual Card Positions & Rotations (Kept safely lower down) */
+
+/* --- CARD 1 (Top / Front Layer) --- */
+.discount-banner-two .discount-card-thumbnail-wrap .card1 {
+  inset: -20px auto auto -15px; 
+  z-index: 3;
+  transform: rotate(-30.6deg);
+}
+
+/* --- CARD 2 (Middle Layer) --- */
+.discount-banner-two .discount-card-thumbnail-wrap .card2 {
+  inset: -5px auto auto -5px;  
+  z-index: 2;
+  transform: rotate(-21.6deg);
+}
+
+/* --- CARD 3 (Back Layer Anchor) --- */
+.discount-banner-two .discount-card-thumbnail-wrap .card3 {
+  inset: 10px auto auto 5px;   
+  z-index: 1;
+  transform: rotate(-15deg);
+}
+
+/* 6. Card Images Control */
+.discount-banner-two .card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+/* =========================================================
+   7. RESPONSIVE BREAKPOINTS (MEDIA QUERIES)
+   ========================================================= */
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .container {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding-right: 40px;
+    padding-left: 40px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  /* Scale adjustments for tablet devices */
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    margin-top: 20px;
+    width: 230px;
+    height: 180px;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap > div {
+    width: 250px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .container {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    display: block;
+  }
+  /* Desktop card fan wrapper hides cleanly on mobile devices */
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding-right: 10px;
+    padding-left: 20px;
+  }
+}
+
+/* Utility/neutral buttons stay clean (avoid gradient noise) */
+.btn-primary,
+.primary-button.black {
+  background: #1e40af !important;
+  border: none !important;
+}
+
+.btn-primary .button-color,
+.primary-button.black .button-color {
+  color: #ffffff !important;
+}
+
+/* Product cart buttons: clear outline + solid hover */
+.primary-button.border.cart-button {
+  background: transparent !important;
+  border: 1.5px solid #2f6fe4 !important;
+}
+
+.primary-button.border.cart-button .button-color.color-black {
+  color: #2f6fe4 !important;
+}
+
+.primary-button.border.cart-button:hover,
+.primary-button.border.cart-button.added {
+  background: #2f6fe4 !important;
+  border-color: #2f6fe4 !important;
+}
+
+.primary-button.border.cart-button:hover .button-color.color-black,
+.primary-button.border.cart-button.added .button-color.color-black {
+  color: #ffffff !important;
+}
+
+/* Logo accent color presence: subtle and intentional */
+.primary-button:focus-visible {
+  outline: 2px solid rgba(245, 158, 11, 0.75) !important;
+  outline-offset: 2px;
+}
+
+/* Final navbar text colors: clean and theme-appropriate */
+.navbar-logo-left .nav-link,
+.navbar-logo-left .link-list-dropdown-toggle,
+.navbar-logo-left .text-block-7,
+.navbar-logo-left .nav-right-link,
+.navbar-logo-left .nav-right-link div {
+  transition: color 0.2s ease;
+}
+
+@media screen and (min-width: 768px) {
+  .navbar-logo-left .nav-link,
+  .navbar-logo-left .link-list-dropdown-toggle,
+  .navbar-logo-left .text-block-7,
+  .navbar-logo-left .nav-right-link,
+  .navbar-logo-left .nav-right-link div {
+    color: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  .navbar-logo-left .nav-link:hover,
+  .navbar-logo-left .link-list-dropdown-toggle:hover,
+  .navbar-logo-left .nav-right-link:hover,
+  .navbar-logo-left .nav-right-link:hover div {
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(14, 165, 164, 0.45);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-logo-left .nav-menu-two .nav-link,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle,
+  .navbar-logo-left .nav-menu-two .text-block-7 {
+    color: #23324d !important;
+  }
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
+  .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
+    color: #23324d !important;
+  }
+}
+
+/* Final menu-button behavior: box only when active, tiny radius */
+.navbar-logo-left .menu-button.w-nav-button {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.navbar-logo-left .menu-button.w-nav-button.w--open {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(14, 165, 164, 0.28)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow: 0 4px 10px rgba(12, 52, 122, 0.22) !important;
+  border-radius: 6px !important;
+}
+
+/* iPad + mobile opened menu text visibility */
+@media screen and (max-width: 991px) {
+  .navbar-logo-left .nav-menu-two .nav-link,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle,
+  .navbar-logo-left .nav-menu-two .text-block-7,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-icon {
+    color: #23324d !important;
+  }
+
+  .navbar-logo-left .nav-menu-two {
+    background: linear-gradient(140deg, #ecf5ff 0%, #e2f6f6 100%) !important;
+    border: 1px solid rgba(46, 96, 190, 0.16) !important;
+  }
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
+  .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
+    color: #1e40af !important;
+  }
+}
+
+/* Final fix: mobile/iPad navbar + opened menu consistency */
+@media screen and (max-width: 991px) {
+  /* show original navbar theme color on top strip */
+  .navbar-logo-left .navbar-logo-left-container {
+    background: linear-gradient(135deg, var(--paila-primary) 0%, #2b56d0 55%, var(--paila-secondary) 100%) !important;
+  }
+
+  /* consistent opened panel */
+  .navbar-logo-left .nav-menu-two {
+    background: linear-gradient(140deg, #ecf5ff 0%, #e2f6f6 100%) !important;
+    border: 1px solid rgba(46, 96, 190, 0.16) !important;
+    border-radius: 14px !important;
+  }
+
+  /* remove white box/chip behind Category row */
+  .navbar-logo-left .link-list-dropdown-wrapper,
+  .navbar-logo-left .link-list-dropdown-toggle,
+  .navbar-logo-left .dropdown-toggle {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .navbar-logo-left .nav-menu-two .nav-link,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle,
+  .navbar-logo-left .nav-menu-two .text-block-7 {
+    color: #23324d !important;
+  }
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
+  .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
+    color: #23324d !important;
+  }
+}
+
+
+
+
+/* ================================================================
+   STAGE 2E — SWIPER SLIDE MEASUREMENT STABILITY
+   Keep the slide itself flexible while Swiper owns its exact width.
+   This prevents a carousel from collapsing to a single full-width card.
+   ================================================================ */
+.product-outer-wrap.swiper-container {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+
+.product-outer-wrap.swiper-container > .swiper-wrapper {
+  display: flex !important;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.product-outer-wrap.swiper-container > .swiper-wrapper > .swiper-slide {
+  flex-shrink: 0 !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Unlock Exclusive Deals artwork zoom: owned entirely by
+   paila-stage2m-refinement.js's continuous scroll handler further below
+   (--paila-deal-scroll-scale), which is !important and always wins for
+   transform. A one-shot "entrance" rule used to sit here too (scale
+   0.98→1 via .paila-banner-visible) — its transform half was dead on
+   arrival (silently overridden by the !important rule below) and its
+   opacity half just produced an uncoordinated pop on top of the real
+   continuous zoom. Removed; nothing else styles this element's
+   transform/opacity now.
+   Original Webflow IX2 entrance still animates the text/button — see
+   assets/js/paila-scroll-animations.js. */
+
+/* ================================================================
+   STAGE 2C — MATCH ORIGINAL IMAGE-ONLY HOVER INTERACTIONS
+   The card itself stays completely still. Only the image inside
+   the card scales, matching the original Webflow interaction.
+   ================================================================ */
+
+/* Shop categories: hover the category item, zoom ONLY its image. */
+.shop-category-single-item {
+  transform: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.shop-category-single-item .category-image {
+  display: block;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 250ms ease;
+  will-change: transform;
+}
+
+.shop-category-single-item:hover .category-image {
+  transform: scale(1.2);
+}
+
+/* Get Up To 70% Off: only the photograph zooms. */
+.get-discount-single-item {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.get-discount-single-item .get-discount-thumbnail-wrap {
+  overflow: hidden;
+}
+
+.get-discount-single-item .discount-image {
+  display: block;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 300ms ease;
+  will-change: transform;
+}
+
+.get-discount-single-item:hover .discount-image {
+  transform: scale(1.2);
+}
+
+/* Trending Now: only the image zooms; card/text never move. */
+.trending-single-item {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.trending-single-item .trending-thumbnail-wrap {
+  overflow: hidden;
+}
+
+.trending-single-item .trending-image {
+  display: block;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 250ms ease;
+  will-change: transform;
+}
+
+.trending-single-item:hover .trending-image {
+  transform: scale(1.2);
+}
+
+/* Do not alter the centralized Best Selling Store interaction here. */
+
+/* Stage 2D: refine image-only hover timing and restore promo/banner image zooms. */
+.shop-category-single-item .category-image {
+  transition: transform 300ms ease !important;
+}
+
+.shop-category-single-item:hover .category-image {
+  transform: scale(1.2) !important;
+}
+
+.get-discount-single-item .discount-image,
+.trending-single-item .trending-image {
+  transition: transform 300ms ease !important;
+}
+
+.get-discount-single-item:hover .discount-image,
+.trending-single-item:hover .trending-image {
+  transform: scale(1.2) !important;
+}
+
+/* Unlock Exclusive Deals: zoom the card artwork only, never the whole banner/card stack. */
+.discount-banner-two .discount-card-thumbnail-wrap {
+  overflow: visible;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 300ms ease;
+  will-change: transform;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap > div:hover .card-image {
+  transform: scale(1.08);
+}
+
+/* Keep the banner/card stack itself stationary while its image is hovered. */
+.discount-banner-two .discount-card-thumbnail-wrap > div:hover {
+  box-shadow: none !important;
+}
+
+/* ================================================================
+   STAGE 2F — SERVICES IMAGE-ONLY HOVER
+   Keep the service card and text fixed; zoom only the photograph.
+   ================================================================ */
+.services-help-single-item {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.services-help-single-item .service-help-thumbnail-wrap {
+  overflow: hidden !important;
+}
+
+.services-help-single-item .service-help-image {
+  display: block;
+  width: 100%;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 300ms ease !important;
+  will-change: transform;
+}
+
+.services-help-single-item:hover .service-help-image {
+  transform: scale(1.2) !important;
+}
+
+/* ================================================================
+   STAGE 2F — ORIGINAL DISCOUNT BANNER BACKGROUND PREPARATION
+   JS drives the continuous 1 -> 1.2 -> 1 scroll scale.
+   ================================================================ */
+.discount-banner {
+  overflow: hidden;
+}
+
+.discount-banner-bg-image {
+  transform: scale(1);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+
+/* ================================================================
+   STAGE 2G — FINAL FRONTEND POLISH
+   Unlock Exclusive Deals: keep the content block aligned like the
+   reference while using PAILA copy.
+   ================================================================ */
+.discount-banner .container {
+  position: relative;
+  z-index: 2;
+}
+
+.discount-banner .discount-banner-content {
+  max-width: 520px;
+  box-sizing: border-box;
+}
+
+.discount-banner .banner-discount-paragraph {
+  max-width: 390px;
+}
+
+/* New Arrivals category controls should always look interactive. */
+.product-tabs-menu .product-tab-link {
+  cursor: pointer !important;
+}
+
+.product-tabs-menu .product-tab-link .tab-menu {
+  cursor: pointer !important;
+}
+
+/* Swiper owns positioning; never let the product card's base width force
+   the carousel into a single full-width slide. */
+.product-outer-wrap.swiper-container > .swiper-wrapper > .swiper-slide {
+  max-width: none !important;
+}
+
+
+/* ================================================================
+   STAGE 2H — Unlock Exclusive Deals content alignment
+   Restore the original Webflow content spacing while keeping the
+   PAILA card artwork replacement.
+   ================================================================ */
+.discount-banner-two .discount-banner-content-two.d-flex {
+  padding-top: 62px !important;
+  padding-bottom: 62px !important;
+  padding-left: 120px !important;
+  padding-right: 120px !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+
+.discount-banner-two .discount-banner-content-inner {
+  text-align: left !important;
+}
+
+.discount-banner-two .discount-title.mw100 {
+  margin-bottom: 18px !important;
+}
+
+.discount-banner-two .banner-discount-paragraph.mb-30 {
+  margin-bottom: 30px !important;
+  max-width: 385px !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    padding-top: 40px !important;
+    padding-bottom: 40px !important;
+  }
+}
+
+
+/* ================================================================
+   STAGE 2I — final discount banner alignment
+   Keep the original compact banner size. Text remains on the left,
+   vertically centered, with the PAILA card artwork on the right.
+   On small screens, text stays above the artwork.
+   ================================================================ */
+.discount-banner-two .discount-banner-content-two.d-flex {
+  padding: 40px 50px !important;
+  min-height: 360px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 30px !important;
+}
+
+.discount-banner-two .discount-banner-content-inner {
+  order: 1 !important;
+  flex: 0 1 46% !important;
+  text-align: left !important;
+  align-self: center !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap {
+  order: 2 !important;
+  flex: 0 0 46% !important;
+  position: relative !important;
+  align-self: center !important;
+}
+
+.discount-banner-two .discount-title.mw100,
+.discount-banner-two .banner-discount-paragraph.mb-30 {
+  text-align: left !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding: 35px 35px !important;
+    min-height: 340px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 35px 20px !important;
+    min-height: 0 !important;
+    gap: 20px !important;
+  }
+
+  .discount-banner-two .discount-banner-content-inner {
+    order: 1 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* ================================================================
+   STAGE 2J — ORIGINAL-BASED PRODUCT CONTENT + DISCOUNT BANNER
+   ================================================================ */
+
+/* Product cards: content is part of the normal card, not hover-only. */
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item,
+.product-tab-item-wrap > .product-single-item {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-content,
+.product-tab-item-wrap > .product-single-item .product-content {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 2 !important;
+  transform: none !important;
+  height: auto !important;
+  min-height: 105px !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+}
+
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-title-wrap,
+.product-tab-item-wrap > .product-single-item .product-title-wrap,
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-title,
+.product-tab-item-wrap > .product-single-item .product-title,
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-price,
+.product-tab-item-wrap > .product-single-item .product-price,
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-color,
+.product-tab-item-wrap > .product-single-item .product-color,
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-rating,
+.product-tab-item-wrap > .product-single-item .product-rating,
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .cart-button,
+.product-tab-item-wrap > .product-single-item .cart-button {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Keep the image as the visual focal point without covering the details. */
+.product-outer-wrap.swiper-container > .swiper-wrapper > .product-single-item .product-thumbnail-wrap,
+.product-tab-item-wrap > .product-single-item .product-thumbnail-wrap,
+.product-tab-item-wrap > .product-single-item .product-tab-thumbnail-wrap {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Original Webflow discount-banner-two geometry: compact banner,
+   62px vertical padding, 120px horizontal padding, centered two-column layout. */
+.discount-banner-two .discount-banner-content-two.d-flex {
+  padding: 62px 120px !important;
+  min-height: 0 !important;
+  gap: 20px !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+
+.discount-banner-two .discount-banner-content-inner {
+  flex: 0 0 44% !important;
+  width: 44% !important;
+  max-width: 44% !important;
+  text-align: left !important;
+  align-self: center !important;
+}
+
+/* The original heading is a single visual line on desktop. */
+.discount-banner-two .discount-title.mw100 {
+  max-width: none !important;
+  width: max-content !important;
+  white-space: nowrap !important;
+  margin: 0 0 18px !important;
+}
+
+.discount-banner-two .banner-discount-paragraph.mb-30 {
+  max-width: 385px !important;
+  margin: 0 0 30px !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap {
+  flex: 0 0 48% !important;
+  width: 48% !important;
+  max-width: 48% !important;
+  height: 270px !important;
+  margin-top: 40px !important;
+  position: relative !important;
+  align-self: center !important;
+}
+
+/* Match original card-stack anchors: card 1 at -37/-22,
+   card 2 at -18/-6, card 3 as the base. */
+.discount-banner-two .discount-card-thumbnail-wrap .card1 {
+  inset: -37px auto auto -22px !important;
+  z-index: 2 !important;
+  transform: rotate(-30.6deg) !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card2 {
+  inset: -18px auto auto -6px !important;
+  z-index: 1 !important;
+  transform: rotate(-21.6deg) !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card3 {
+  inset: 0 auto auto 0 !important;
+  z-index: 0 !important;
+  transform: rotate(-15deg) !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding: 50px 40px !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    flex-basis: 45% !important;
+    width: 45% !important;
+    max-width: 45% !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    flex-basis: 48% !important;
+    width: 48% !important;
+    max-width: 48% !important;
+    height: 230px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    padding: 40px 20px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  .discount-banner-two .discount-title.mw100 {
+    width: auto !important;
+    white-space: normal !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    height: 230px !important;
+    margin-top: 20px !important;
+  }
+}
+
+/* ================================================================
+   STAGE 2K — product sections + Unlock Exclusive Deals final polish
+   - Product card details are visible by default (not hover-only)
+   - Keep 3 complete cards visible on desktop, with responsive sizing
+   - Prevent Swiper from clipping card content below the image
+   - Keep Unlock Exclusive Deals copy left and the PAILA card artwork right
+   - The PAILA card artwork does NOT hover/zoom
+   ================================================================ */
+
+/* Product cards: content is part of the card, never a hover-only layer. */
+.product-outer-wrap.swiper-container,
+.product-outer-wrap.swiper-container .swiper-wrapper {
+  overflow: visible !important;
+}
+
+.product-outer-wrap.swiper-container {
+  overflow: hidden !important;
+  padding-top: 8px !important;
+  padding-bottom: 0 !important;
+}
+
+.product-outer-wrap.swiper-container .swiper-wrapper {
+  align-items: stretch !important;
+  height: auto !important;
+}
+
+.product-outer-wrap.swiper-container .swiper-slide.product-single-item {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.product-outer-wrap.swiper-container .product-content,
+.product-outer-wrap.swiper-container .product-content * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.product-outer-wrap.swiper-container .product-content {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  transform: none !important;
+  position: relative !important;
+}
+
+.product-outer-wrap.swiper-container .product-title-wrap {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+
+.product-outer-wrap.swiper-container .product-title,
+.product-outer-wrap.swiper-container .product-color,
+.product-outer-wrap.swiper-container .product-rating,
+.product-outer-wrap.swiper-container .product-price,
+.product-outer-wrap.swiper-container .product-content .is-magnetic {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+/* The image is the only product-card image that should zoom. */
+.product-outer-wrap.swiper-container .product-thumbnail-wrap {
+  overflow: hidden !important;
+}
+
+.product-outer-wrap.swiper-container .deal-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transform: scale(1) !important;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.product-outer-wrap.swiper-container .product-thumbnail-wrap:hover .deal-image {
+  transform: scale(1.16) !important;
+}
+
+
+/* Unlock Exclusive Deals — compact, original-style two-column composition. */
+.discount-banner-two .discount-banner-content-two.d-flex {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 48px !important;
+  padding: 34px 80px !important;
+  min-height: 250px !important;
+  box-sizing: border-box !important;
+}
+
+.discount-banner-two .discount-banner-content-inner {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: left !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+
+.discount-banner-two .discount-title.mw100 {
+  max-width: none !important;
+  white-space: nowrap !important;
+  margin: 0 0 10px !important;
+  font-size: clamp(2rem, 3.1vw, 3rem) !important;
+  line-height: 1.08 !important;
+}
+
+.discount-banner-two .banner-discount-paragraph {
+  margin: 0 0 22px !important;
+  max-width: 520px !important;
+  line-height: 1.45 !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap {
+  flex: 0 0 330px !important;
+  width: 330px !important;
+  height: 220px !important;
+  margin: 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* PAILA card stack is decorative only: no hover transform/zoom. */
+.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transition: none !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card1 {
+  transform: rotate(-30.6deg) !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card2 {
+  transform: rotate(-21.6deg) !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card3 {
+  transform: rotate(-15deg) !important;
+}
+
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transform: rotate(-30.6deg) !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover {
+  transform: rotate(-21.6deg) !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transform: rotate(-15deg) !important;
+}
+
+.discount-banner-two .card-image {
+  transform: none !important;
+  transition: none !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    gap: 24px !important;
+    padding: 28px 40px !important;
+  }
+
+  .discount-banner-two .discount-title.mw100 {
+    white-space: normal !important;
+    font-size: clamp(1.8rem, 4vw, 2.5rem) !important;
+  }
+
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    flex-basis: 250px !important;
+    width: 250px !important;
+    height: 175px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    display: block !important;
+    padding: 30px 24px !important;
+    min-height: 0 !important;
+  }
+
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    display: none !important;
+  }
+}
+
+/* ================================================================
+   STAGE 2L — product carousel interaction + original banner geometry
+   ================================================================ */
+
+/* Swiper cards: visible separation while retaining 3-card desktop layout. */
+.product-outer-wrap.swiper-container {
+  overflow: hidden !important;
+  position: relative !important;
+}
+.product-outer-wrap.swiper-container > .swiper-wrapper {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important; /* Swiper supplies the actual gap with slide margins. */
+}
+.product-outer-wrap.swiper-container > .swiper-wrapper > .swiper-slide.product-single-item {
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* The controls must remain outside the clipped Swiper viewport. */
+.product-outer-wrap.swiper-container + .paila-swiper-controls,
+.paila-swiper-controls {
+  position: relative !important;
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  margin: 24px auto 0 !important;
+  width: max-content !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.paila-swiper-btn {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #b7d4f3 !important;
+  border-radius: 50% !important;
+  background: #f7fbff !important;
+  color: #2f6fe4 !important;
+  cursor: pointer !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.paila-swiper-btn.swiper-button-disabled {
+  opacity: .38 !important;
+  pointer-events: none !important;
+}
+
+/* Unlock Exclusive Deals — match the taller/original composition.
+   The card stack remains decorative and has no hover transform. */
+.discount-banner-two {
+  overflow: hidden !important;
+}
+.discount-banner-two .discount-banner-content-two.d-flex {
+  min-height: 508px !important;
+  box-sizing: border-box !important;
+  padding: 62px 120px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 48px !important;
+}
+.discount-banner-two .discount-banner-content-inner {
+  flex: 0 0 46% !important;
+  width: 46% !important;
+  max-width: 46% !important;
+  text-align: left !important;
+}
+.discount-banner-two .discount-title.mw100 {
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: none !important;
+  margin: 0 0 18px !important;
+}
+.discount-banner-two .banner-discount-paragraph.mb-30 {
+  max-width: 385px !important;
+  margin: 0 0 30px !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap {
+  flex: 0 0 400px !important;
+  width: 400px !important;
+  max-width: 400px !important;
+  height: 300px !important;
+  margin: 0 !important;
+  position: relative !important;
+  transform-origin: 50% 50% !important;
+  z-index: 1 !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transition: none !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card1 {
+  transform: rotate(-30.6deg) !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card2 {
+  transform: rotate(-21.6deg) !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card3 {
+  transform: rotate(-15deg) !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transform: inherit !important;
+}
+.discount-banner-two .card-image {
+  transition: none !important;
+  transform: none !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    min-height: 420px !important;
+    padding: 50px 40px !important;
+    gap: 24px !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    flex-basis: 46% !important;
+    width: 46% !important;
+    max-width: 46% !important;
+  }
+  .discount-banner-two .discount-title.mw100 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem) !important;
+    white-space: normal !important;
+    width: auto !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    flex-basis: 330px !important;
+    width: 330px !important;
+    max-width: 330px !important;
+    height: 250px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    min-height: 0 !important;
+    padding: 40px 20px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    width: 300px !important;
+    max-width: 300px !important;
+    height: 210px !important;
+    flex: 0 0 auto !important;
+    align-self: center !important;
+  }
+}
+
+
+/* ================================================================
+   STAGE 2M — clean Swiper ownership + exact Unlock banner geometry
+   Swiper owns slide width and inter-card spacing. Do not force widths or
+   margins here; this keeps desktop/tablet/mobile spacing and dragging native.
+   ================================================================ */
+.product-outer-wrap.swiper-container > .swiper-wrapper {
+  display: flex !important;
+  gap: 0 !important;
+}
+.product-outer-wrap.swiper-container > .swiper-wrapper > .swiper-slide.product-single-item {
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Controls are intentionally outside the clipped Swiper viewport. */
+.paila-swiper-controls {
+  position: relative !important;
+  z-index: 30 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: max-content !important;
+  margin: 18px auto 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.paila-swiper-btn {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  padding: 0 !important;
+  border: 1px solid #b7d4f3 !important;
+  border-radius: 50% !important;
+  background: #f7fbff !important;
+  color: #2f6fe4 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.paila-swiper-btn.swiper-button-disabled {
+  opacity: .38 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+/* Exact compact desktop composition from the reference screenshot. */
+.discount-banner-two {
+  overflow: hidden !important;
+  background-color: #ffe6cc !important;
+}
+.discount-banner-two .discount-banner-content-two.d-flex {
+  min-height: 420px !important;
+  box-sizing: border-box !important;
+  padding: 62px 120px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 28px !important;
+}
+.discount-banner-two .discount-banner-content-inner {
+  flex: 0 0 50% !important;
+  width: 50% !important;
+  max-width: 50% !important;
+  text-align: left !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+.discount-banner-two .discount-title.mw100 {
+  width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  margin: 0 0 18px !important;
+  line-height: 1.08 !important;
+}
+.discount-banner-two .banner-discount-paragraph.mb-30 {
+  max-width: 385px !important;
+  margin: 0 0 30px !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap {
+  flex: 0 0 400px !important;
+  width: 400px !important;
+  max-width: 400px !important;
+  height: 300px !important;
+  margin: 40px 0 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+  transform: none !important;
+}
+
+/* PAILA card stack is decorative: never animate on hover. */
+.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transition: none !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card1,
+.discount-banner-two .discount-card-thumbnail-wrap .card1:hover {
+  transform: rotate(-30.6deg) !important;
+  inset: -37px auto auto -22px !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card2,
+.discount-banner-two .discount-card-thumbnail-wrap .card2:hover {
+  transform: rotate(-21.6deg) !important;
+  inset: -18px auto auto -6px !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card3,
+.discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
+  transform: rotate(-15deg) !important;
+  inset: 0 auto auto 0 !important;
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card-image,
+.discount-banner-two .discount-card-thumbnail-wrap .card-image:hover {
+  transform: none !important;
+  transition: none !important;
+}
+
+@media screen and (max-width: 991px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    min-height: 380px !important;
+    padding: 50px 40px !important;
+    gap: 24px !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    flex-basis: 48% !important;
+    width: 48% !important;
+    max-width: 48% !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    flex-basis: 330px !important;
+    width: 330px !important;
+    max-width: 330px !important;
+    height: 250px !important;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    min-height: 0 !important;
+    padding: 40px 20px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .discount-banner-two .discount-banner-content-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    width: 300px !important;
+    max-width: 300px !important;
+    height: 210px !important;
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    margin-top: 20px !important;
+  }
+}
+
+
+/* ================================================================
+   STAGE 2M FINAL PATCH — product carousels only
+   Swiper owns slide sizing, spacing and dragging. Product cards retain
+   their hover lift, but their images remain completely static.
+   ================================================================ */
+.product-outer-wrap.swiper-container > .swiper-wrapper {
+  gap: 0 !important;
+}
+.product-outer-wrap.swiper-container > .swiper-wrapper > .swiper-slide.product-single-item {
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+.product-outer-wrap.swiper-container .deal-image,
+.product-outer-wrap.swiper-container .product-thumbnail-wrap:hover .deal-image,
+.product-outer-wrap.swiper-container .product-thumbnail-wrap:hover img.deal-image {
+  transform: none !important;
+  transition: none !important;
+}
+.product-outer-wrap.swiper-container .product-single-item:hover .deal-image {
+  transform: none !important;
+}
+
+/* ================================================================
+   STAGE 2M FINAL — carousel spacing and exclusive-deals reference fit
+   ================================================================ */
+/* Keep the reference banner compact. The left copy is raised slightly while
+   the existing PAILA card stack remains on the right. */
+@media screen and (min-width: 992px) {
+  .discount-banner-two .discount-banner-content-two.d-flex {
+    min-height: 300px !important;
+    padding: 32px 80px !important;
+    gap: 32px !important;
+  }
+
+  .discount-banner-two .discount-banner-content-inner {
+    transform: translateY(22px);
+  }
+
+  .discount-banner-two .discount-card-thumbnail-wrap {
+    flex-basis: 330px !important;
+    width: 330px !important;
+    max-width: 330px !important;
+    height: 250px !important;
+    margin: 25px 0 0 !important;
+  }
+}
+
+/* The promotional stack follows scroll position only. Child rotations and
+   the existing no-hover rules remain untouched. */
+.discount-banner-two .discount-card-thumbnail-wrap {
+  --paila-deal-scroll-scale: 1;
+  transform: translate3d(50px, 44px, 0) scale(var(--paila-deal-scroll-scale)) !important;
+  transform-origin: 50% 50% !important;
+  /* The stack is static after its one-time section reveal. Reserving a GPU
+     layer permanently was causing unnecessary compositing while scrolling. */
+  will-change: auto;
+}
+
+/* Only the copy receives this layer hint. The hero background and product
+   artwork retain their pre-existing animation and are deliberately not
+   selected anywhere in this correction. */
+.banner-title,
+.banner-paragraph,
+.banner-button .primary-button {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ======================================================================
+   HERO COPY ENTRANCE — deliberately excludes the existing image/stage
+   animation. Only the three text elements are given a dedicated compositor
+   transition; the image continues to use the already-approved behavior.
+   ====================================================================== */
+.banner-area .banner-title,
+.banner-area .banner-paragraph {
+  transform: translate3d(0, 32px, 0) !important;
+  opacity: 0;
+  transition: transform 480ms cubic-bezier(.22, .61, .36, 1), opacity 340ms ease-out !important;
+}
+
+.banner-area.paila-hero-text-is-visible .banner-title,
+.banner-area.paila-hero-text-is-visible .banner-paragraph {
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1;
+}
+
+/* The text sequence complements rather than controls the image slide. */
+.banner-area .banner-content > .overflow-hidden:nth-child(1) .banner-title { transition-delay: 70ms !important; }
+.banner-area .banner-content > .overflow-hidden:nth-child(2) .banner-title { transition-delay: 140ms !important; }
+.banner-area .banner-content > .overflow-hidden:nth-child(3) .banner-paragraph { transition-delay: 210ms !important; }
+
+/* One stable paint/compositing context for the deals block. Without this,
+   the three rotated images can be independently repainted while its copy is
+   being revealed, which was most visible during slow wheel scrolling. */
+.discount-banner-two {
+  isolation: isolate;
+}
+
+.discount-banner-two .discount-banner-content-two {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-area .banner-title,
+  .banner-area .banner-paragraph {
+    transition: none !important;
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAILA — Wishlist nav item + Logged-in Account dropdown
+   Additive only. Does not modify any existing search/nav rule.
+══════════════════════════════════════════════════════════════ */
+
+/* ── Badge (shared by Wishlist + Cart) ─────────────────────── */
+.paila-badge-anchor { position: relative; }
+.paila-nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.9);
+}
+.paila-nav-badge[hidden] { display: none; }
+
+/* ── Logged-in Account trigger (avatar + name + chevron) ──── */
+.paila-account-area { position: relative; display: flex; align-items: center; }
+
+.paila-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: opacity .2s ease;
+  white-space: nowrap;
+}
+.paila-account-trigger:hover { opacity: .85; }
+
+.paila-account-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255,255,255,.25);
+  border: 1.5px solid rgba(255,255,255,.5);
+}
+
+.paila-account-chevron {
+  width: 10px;
+  height: 10px;
+  transition: transform .2s ease;
+  flex-shrink: 0;
+}
+.paila-account-area.is-open .paila-account-chevron { transform: rotate(180deg); }
+
+/* ── Dropdown panel ─────────────────────────────────────────── */
+.paila-account-dropdown {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 268px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  padding: 8px 0;
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(.98);
+  transform-origin: top right;
+  transition: opacity .18s ease, transform .18s cubic-bezier(0.22,1,0.36,1), visibility .18s;
+}
+.paila-account-area.is-open .paila-account-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.paila-dd-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 12px;
+}
+.paila-dd-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0; background: #e5e7eb;
+}
+.paila-dd-name { font-size: 14px; font-weight: 700; color: #111827; line-height: 1.3; }
+.paila-dd-email { font-size: 12px; color: #6b7280; line-height: 1.3; margin-top: 1px; }
+/* A long email or unbroken name widened the whole page, even with the menu closed. */
+.paila-dd-name, .paila-dd-email { overflow-wrap: anywhere; }
+.paila-dd-view-profile {
+  font-size: 12px; font-weight: 600; color: #1565c0;
+  text-decoration: none; display: inline-block; margin-top: 3px;
+}
+.paila-dd-view-profile:hover { text-decoration: underline; }
+
+.paila-dd-divider { height: 1px; background: #eef0f4; margin: 6px 0; }
+
+.paila-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1f2937;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.paila-dd-item:hover { background: #f5f7fb; }
+.paila-dd-item svg { width: 17px; height: 17px; flex-shrink: 0; color: #4b5563; }
+
+.paila-dd-item.paila-dd-logout { color: #dc2626; cursor: pointer; }
+.paila-dd-item.paila-dd-logout svg { color: #dc2626; }
+.paila-dd-item.paila-dd-logout:hover { background: #fef2f2; }
+
+/* ── Mobile: compact wishlist + cart + avatar cluster ──────── */
+.paila-mobile-nav-icons {
+  display: none;
+  align-items: center;
+  gap: 16px;
+}
+.paila-mobile-nav-icons .paila-badge-anchor { display: flex; }
+.paila-mobile-nav-icons img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
+.paila-mobile-nav-icons .paila-account-avatar { width: 28px; height: 28px; }
+
+@media screen and (max-width: 479px) {
+  .paila-mobile-nav-icons { display: flex; }
+  /* Give the account dropdown room on very small screens */
+  .paila-account-dropdown { right: -8px; width: 260px; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAILA — Deliver To selector (replaces the old static "Delivery"
+   nav-link). Reuses the same panel treatment as .paila-search-panel
+   (8px radius, same border/shadow) and --paila-primary for the
+   selected state, per the site's existing dropdown language.
+══════════════════════════════════════════════════════════════ */
+.paila-deliver-to { position: relative; }
+.navbar-logo-left .paila-deliver-to-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.paila-deliver-to-trigger svg { flex-shrink: 0; }
+.paila-deliver-to-trigger .paila-deliver-to-chevron {
+  transition: transform 0.15s ease;
+}
+.paila-deliver-to-trigger[aria-expanded="true"] .paila-deliver-to-chevron {
+  transform: rotate(180deg);
+}
+.paila-deliver-to-name { font-weight: 700; }
+
+.paila-deliver-to-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 10px;
+  width: 220px;
+  background: #fff;
+  border: 1px solid rgba(35, 31, 30, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+  padding: 6px;
+  z-index: 70;
+}
+.paila-deliver-to-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--heading-color);
+  text-align: left;
+  cursor: pointer;
+}
+.paila-deliver-to-option:hover { background: rgba(30, 64, 175, 0.06); }
+.paila-deliver-to-option svg { flex-shrink: 0; color: #94A3B8; }
+.paila-deliver-to-option.is-selected {
+  background: rgba(30, 64, 175, 0.08);
+  color: var(--paila-primary);
+  font-weight: 600;
+}
+.paila-deliver-to-option.is-selected svg { color: var(--paila-primary); }
+.paila-deliver-to-empty { padding: 10px; font-size: 13px; color: #94A3B8; }
+
+/* Content shift left (task: wider control needs room; move gently, don't
+   shrink the logo or compress unnaturally). */
+.navbar-logo-left .container.overflow-visible { padding-left: 6px; padding-right: 6px; }
+.navbar-logo-left .search { margin-left: 8px; }
+.navbar-logo-left .paila-deliver-to-trigger { gap: 4px; }
+
+/* ══════════════════════════════════════════════════════════════
+   PAILA — Even spacing fix for Wishlist / Cart / Account cluster
+   The old .mr-45 (35px) only ever sat before ONE item. With three
+   items now in the row, that left uneven/cramped gaps. This gives
+   consistent breathing room between all three without touching
+   .mr-45 or .nav-right-link themselves.
+══════════════════════════════════════════════════════════════ */
+/* Small secondary logo added to this cluster — sized to the row's
+   20px icon baseline, not a second full-height brand mark. */
+.navbar-logo-left .nav-right-content {
+  align-items: center;
+  gap: 30px;
+  padding-right: 4px;
+  /* Gap between the search box and Wishlist (first item in this
+     cluster). .search itself has a fixed base width in the flex
+     layout — only its child .search-form expands via absolute
+     positioning — so this margin has zero effect on the search
+     expansion animation. */
+  margin-left: 30px;
+}
+
+/* .mr-45's own 35px padding-left would now stack on top of the
+   30px gap above — neutralise it so spacing stays even, not lopsided. */
+.navbar-logo-left .nav-right-content .mr-45 {
+  padding-left: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAILA — Navbar breathing-room fix at tight (tablet/laptop)
+   viewport widths.
+
+   Root cause: .navbar-wrapper and .nav-menu-two both use
+   `justify-content: space-between` with no minimum gap. When
+   total content (logo + nav links + search + wishlist/cart/
+   account) exceeds available width, space-between has nothing
+   left to distribute — items collide with zero gap ("PAILA" ↔
+   "Category") and text wraps mid-word ("What's" / "New").
+
+   Fix: add a MINIMUM `gap` alongside the existing space-between.
+   On wide screens this changes nothing (space-between still
+   governs the extra room). On tighter screens it guarantees a
+   floor so items never touch or wrap. Does not touch the
+   Wishlist/Cart/Account gap (30px, set separately) at all.
+══════════════════════════════════════════════════════════════ */
+
+.navbar-logo-left .navbar-wrapper {
+  gap: 8px;
+}
+
+.navbar-logo-left ul.nav-menu-two {
+  gap: 2px;
+}
+.navbar-logo-left .paila-deliver-to-trigger .paila-deliver-to-name { margin-left: 1px; }
+
+.navbar-logo-left ul.nav-menu-two .nav-link,
+.navbar-logo-left ul.nav-menu-two .text-block-7,
+.navbar-logo-left ul.nav-menu-two .link-list-dropdown-toggle {
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PAILA — Navbar icon visibility fix
+   icon-product.svg (heart), shopping-cart-add.png, and user.png
+   are all near-black — correct for their original use on white
+   product-card backgrounds, but invisible on the navbar's dark
+   blue/teal gradient. Force them white here ONLY inside the
+   navbar (product-card wishlist hearts are untouched).
+══════════════════════════════════════════════════════════════ */
+.navbar-logo-left .nav-right-link .nav-icon img,
+.paila-mobile-nav-icons img {
+  filter: brightness(0) invert(1);
+}
+
+/* Nav icons were collapsing to 0×0: flex-shrink was squeezing the icon
+   to zero while the text label kept its min-content size. Give the icon
+   a fixed box and stop it shrinking. */
+.navbar-logo-left .nav-right-link .nav-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+.navbar-logo-left .nav-right-link .nav-icon img {
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* Badge sits on top of the icon — keep it fully opaque/crisp,
+   not affected by the icon's own filter (badge is a separate
+   <span>, so this is just a safety reset, no visual change). */
+.paila-nav-badge { filter: none; }
+
+/* ──────────────────────────────────────────────────────────────
+   Long first names in "Hi, <name>" — cap the label so it is
+   clipped with an ellipsis instead of pushing the account menu
+   (or the whole cluster) past the right edge of the navbar.
+   The full name is still shown in the dropdown.
+   ────────────────────────────────────────────────────────────── */
+.paila-account-area { flex-shrink: 0; min-width: 0; }
+.paila-account-trigger { max-width: 170px; min-width: 0; }
+.paila-account-trigger > span {
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.navbar-logo-left .nav-right-content { padding-right: 16px; }
+@media (max-width: 1200px) {
+  .paila-account-trigger { max-width: 130px; }
+  .paila-account-trigger > span { max-width: 84px; }
+}
+
+/* The original header is about 1520px wide, so narrower screens clipped the search and account icons. */
+@media (min-width: 992px) and (max-width: 1535px) {
+  .navbar-logo-left-container .nav-menu-wrapper { flex: 1 1 0; min-width: 0; }
+  .navbar-logo-left-container .nav-menu-wrapper .search { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: 320px !important; }
+  .navbar-logo-left-container .search:not(:focus-within):not(.search-expanded) .search-form { width: 100% !important; min-width: 0 !important; }
+  .navbar-logo-left-container .search-input { min-width: 0; }
+  .navbar-logo-left-container .nav-menu-two { flex: none; }
+  .navbar-logo-left-container .nav-right-content { flex: none; column-gap: 16px; margin-left: 12px; padding-right: 8px; }
+  .navbar-logo-left-container .paila-account-area { margin-right: 0; }
+}
+@media (min-width: 992px) and (max-width: 1279px) {
+  .navbar-logo-left-container .navbar-brand { margin-right: 4px; }
+  .navbar-logo-left-container .logo-iimage { width: 128px; }
+  .navbar-logo-left-container .nav-menu-two,
+  .navbar-logo-left-container .nav-menu-two * { font-size: 14px; }
+  /* Icons only; labels stay readable by screen readers. */
+  .navbar-logo-left-container .nav-right-link > div:not(.nav-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 992px) and (max-width: 1099px) {
+  .navbar-logo-left-container .paila-deliver-to { min-width: 0 !important; }
+  .navbar-logo-left-container .nav-menu-two .paila-deliver-to-trigger,
+  .navbar-logo-left-container .nav-menu-two .paila-deliver-to-label { font-size: 0; }
+  .navbar-logo-left-container .nav-menu-two .paila-deliver-to-name { font-size: 14px; }
+  .navbar-logo-left-container .nav-menu-two .nav-link { padding-left: 6px; padding-right: 6px; margin-left: 2px; margin-right: 2px; }
+}
+/* Signed in, 1536-1679px: the name button needs about 60px more than "Account", so only the search box gives it up. */
+@media (min-width: 1536px) and (max-width: 1679px) {
+  .navbar-logo-left-container:has(.paila-account-trigger) .nav-menu-wrapper .search { flex-basis: 240px !important; max-width: 240px !important; min-width: 0 !important; }
+  .navbar-logo-left-container:has(.paila-account-trigger) .search .search-form { width: 100% !important; min-width: 0 !important; }
+}
+/* Signed in: the "Hi, name" button is wider than the Account link. */
+@media (min-width: 992px) {
+  .navbar-logo-left-container .paila-account-trigger > span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 992px) and (max-width: 1279px) {
+  .navbar-logo-left-container .paila-account-trigger > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
+
+/* Footer links */
+.footer-menu-list .list-item a { color: inherit; text-decoration: none; }
+.footer-menu-list .list-item.is-static:hover { color: #000; transform: none; }
