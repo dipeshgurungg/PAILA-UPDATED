@@ -8,8 +8,8 @@ function paila_money(float $v): string { return 'Rs. ' . number_format($v, fmod(
 
 /** Category page for a database category name (the six static category pages). */
 function paila_category_href(?string $name): string {
-    $map = ['furniture' => 'furniture-category.html', 'books' => 'books-category.html', 'bags' => 'bags-category.html',
-            'tech' => 'tech-category.html', 'footwear' => 'footwear-category.html', 'travel' => 'travel-category.html'];
+    $map = ['furniture' => 'furniture-category.php', 'books' => 'books-category.php', 'bags' => 'bags-category.php',
+            'tech' => 'tech-category.php', 'footwear' => 'footwear-category.php', 'travel' => 'travel-category.php'];
     return $map[strtolower(trim((string) $name))] ?? 'category.php';
 }
 

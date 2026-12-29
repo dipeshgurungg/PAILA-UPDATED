@@ -228,7 +228,7 @@ $dashboardData = [
      product card on the site, not a dashboard-only look-alike. -->
 <link rel="stylesheet" href="../assets/css/webflow.css" />
 <link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20261230" />
-<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20261223" />
+<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20261230" />
 
 <!--
   ============================================================================

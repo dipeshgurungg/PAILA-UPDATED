@@ -651,7 +651,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;margin:0 auto;
   }
 </style>
-<link href="assets/css/paila-customer-mobile.css?v=20261223" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
 </head>
 <body>
 
@@ -1119,8 +1119,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
         <div class="feature">
           <span class="feature-icon blue"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5Z"/><path d="m9 12.3 2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div>
-            <div class="feature-title">Live Rider Tracking</div>
-            <div class="feature-sub">Track your rider in real-time from store to your door.</div>
+            <div class="feature-title">Live Order Tracking</div>
+            <div class="feature-sub">Track your order in real-time from store to your door.</div>
           </div>
         </div>
         <div class="feature">

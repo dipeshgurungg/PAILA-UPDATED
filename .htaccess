@@ -1,0 +1,6 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Old bookmarks: send the replaced .html pages to their PHP versions, wherever the project folder lives.
+RewriteCond %{REQUEST_URI} ^(.*/)[^/]*$
+RewriteRule ^((?:furniture|books|fashion|gadgets)-deals|(?:tech|footwear|bags|travel|books|furniture)-category|category|checkout)\.html$ %1$1.php [R=302,L]
+</IfModule>

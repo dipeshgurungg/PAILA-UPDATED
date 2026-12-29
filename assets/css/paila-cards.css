@@ -1,5 +1,5 @@
 /* PAILA shared product cards + grids.
-   Used by: homepage carousels, homepage/mobile New Arrivals, new-arrivals.php, the six *-category.html pages.
+   Used by: homepage carousels, homepage/mobile New Arrivals, new-arrivals.php, the six *-category.php pages.
    Mobile compaction is scoped to <=767px so the original desktop look is untouched. */
 :root{--pc-ink:#0a1b45;--pc-blue:#0b47f5;--pc-soft:#eef3ff;--pc-line:#e3eaf8;--pc-muted:#5f6c8c}
 html{-webkit-tap-highlight-color:transparent}

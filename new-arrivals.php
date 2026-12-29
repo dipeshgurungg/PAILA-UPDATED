@@ -17,7 +17,7 @@ $n = count($items);
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New Arrivals | PAILA</title>
 <link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
-<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20261223">
+<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20261230">
 <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223">
 </head>
 <body class="pa-page">
@@ -41,5 +41,5 @@ $n = count($items);
 <script src="assets/js/paila-shop.js?v=20261221"></script>
 <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
 <script src="assets/js/paila-demo-seed.js"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261229"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20261230"></script></body>
 </html>

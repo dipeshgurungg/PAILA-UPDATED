@@ -50,7 +50,7 @@
     var off = Object.keys(TAX.meta || {}).filter(function (c) { return meta(c).active === false; });
     Object.keys(PAGE_CAT).forEach(function (k) {
       var hide = off.indexOf(PAGE_CAT[k]) > -1;
-      document.querySelectorAll('a[href="' + k + '-category.html"]').forEach(function (a) { if (a.classList.contains('shop-category-single-item')) return; /* the six homepage tiles always show */
+      document.querySelectorAll('a[href="' + k + '-category.php"]').forEach(function (a) { if (a.classList.contains('shop-category-single-item')) return; /* the six homepage tiles always show */
         (a.closest('.swiper-slide') || a).style.display = hide ? 'none' : ''; });
     });
   }
@@ -59,7 +59,7 @@
   function banners() {
     var pages = ['furniture', 'books', 'fashion', 'gadgets'];
     document.querySelectorAll('.get-discount-single-item').forEach(function (b, n) {
-      var go = function () { location.href = pages[n] + '-deals.html'; };
+      var go = function () { location.href = pages[n] + '-deals.php'; };
       b.style.cursor = 'pointer'; b.setAttribute('role', 'link'); b.tabIndex = 0;
       var h = q('[data-deal]', b);
       if (h) {
@@ -137,7 +137,7 @@
     if (!d.specs.length) d.specs = (p.spec || []).filter(function (r) { return r[0] && r[1]; });
     if (!d.sizes.length) d.sizes = (p.sizes || []).slice().sort(function (a, b) { return a - b; }).map(function (v) { return { id: null, value: String(v) }; });
     var cols = p.vcol || [];
-    d.category = p.cat; d.categoryHref = PAGE_CAT[p.cat.toLowerCase()] ? p.cat.toLowerCase() + '-category.html' : 'category.php';
+    d.category = p.cat; d.categoryHref = PAGE_CAT[p.cat.toLowerCase()] ? p.cat.toLowerCase() + '-category.php' : 'category.php';
     d.variants = (cols.length ? cols : ['']).map(function (c, i) {
       var stock = p.inv && p.inv[i] ? p.inv[i].reduce(function (a, b) { return a + b; }, 0) : p.stock;
       var images = uniq([(p.vimg || [])[i]].concat(i ? [] : [p.img], p.imgs || []));

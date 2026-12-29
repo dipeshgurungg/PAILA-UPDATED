@@ -15,7 +15,7 @@
       type="text/css"
     />
     <link href="assets/css/paila-overrides.css?v=20261231" rel="stylesheet" type="text/css" />
-    <link href="assets/css/paila-customer-mobile.css?v=20261223" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
     <style>
       @media (min-width: 992px) {
         html.w-mod-js:not(.w-mod-ix)
@@ -1378,22 +1378,22 @@
           <?php include __DIR__ . '/includes/home-deals.php'; ?>
         </div>
         <div class="paila-m-deals">
-          <a class="paila-m-deal" href="furniture-category.html">
+          <a class="paila-m-deal" href="furniture-category.php">
             <img src="assets/images/categories/cutouts/furniture.png" alt="" loading="lazy" width="50" height="50" />
             <span class="paila-m-deal-name">Furniture Deals</span>
             <span class="paila-m-deal-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
           </a>
-          <a class="paila-m-deal" href="books-category.html">
+          <a class="paila-m-deal" href="books-category.php">
             <img src="assets/images/categories/cutouts/books.png" alt="" loading="lazy" width="50" height="50" />
             <span class="paila-m-deal-name">Books Deals</span>
             <span class="paila-m-deal-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
           </a>
-          <a class="paila-m-deal" href="bags-category.html">
+          <a class="paila-m-deal" href="bags-category.php">
             <img src="assets/images/categories/cutouts/handbag.png" alt="" loading="lazy" width="50" height="50" />
             <span class="paila-m-deal-name">Hand Bag Deals</span>
             <span class="paila-m-deal-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
           </a>
-          <a class="paila-m-deal" href="tech-category.html">
+          <a class="paila-m-deal" href="tech-category.php">
             <img src="assets/images/categories/cutouts/tech.png" alt="" loading="lazy" width="50" height="50" />
             <span class="paila-m-deal-name">Tech Deals</span>
             <span class="paila-m-deal-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
@@ -8199,12 +8199,12 @@
             >
               <h2 class="footer-menu-title">Department</h2>
               <ul role="list" class="footer-menu-list w-list-unstyled">
-                <li class="list-item"><a href="furniture-category.html">Furniture</a></li>
-                <li class="list-item"><a href="bags-category.html">Hand Bag</a></li>
-                <li class="list-item"><a href="books-category.html">Books</a></li>
-                <li class="list-item"><a href="tech-category.html">Tech</a></li>
-                <li class="list-item"><a href="footwear-category.html">Sneakers</a></li>
-                <li class="list-item"><a href="travel-category.html">Travel</a></li>
+                <li class="list-item"><a href="furniture-category.php">Furniture</a></li>
+                <li class="list-item"><a href="bags-category.php">Hand Bag</a></li>
+                <li class="list-item"><a href="books-category.php">Books</a></li>
+                <li class="list-item"><a href="tech-category.php">Tech</a></li>
+                <li class="list-item"><a href="footwear-category.php">Sneakers</a></li>
+                <li class="list-item"><a href="travel-category.php">Travel</a></li>
               </ul>
             </div>
             <div
@@ -9868,5 +9868,5 @@
     <script src="assets/js/paila-new-arrivals.js?v=20261221" defer></script>
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
   <script src="assets/js/paila-demo-seed.js"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261229"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20261230"></script></body>
 </html>

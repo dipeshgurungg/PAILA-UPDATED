@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- The four deals pages and six category pages are now PHP, organised under `app/`. Old `.html` addresses redirect.
+- Removed superseded pages, unused JS/CSS, development notes and screenshots. Images, icons, fonts and the SQL backup are retained.
+
 ## [1.0.0] — 2025-07-28
 
 ### Added

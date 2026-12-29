@@ -1,11 +1,11 @@
 <?php
 $items = [
-  ['href' => 'furniture-category.html', 'label' => 'Browse Furniture', 'image' => 'assets/images/categories/cat-furniture.png', 'name' => 'Furniture'],
-  ['href' => 'bags-category.html', 'label' => 'Browse Hand Bag', 'image' => 'assets/images/categories/cat-handbags.png', 'name' => 'Hand Bag'],
-  ['href' => 'books-category.html', 'label' => 'Browse Books', 'image' => 'assets/images/categories/cat-books.png', 'name' => 'Books'],
-  ['href' => 'tech-category.html', 'label' => 'Browse Tech', 'image' => 'assets/images/categories/cat-tech.png', 'name' => 'Tech'],
-  ['href' => 'footwear-category.html', 'label' => 'Browse Sneakers', 'image' => 'assets/images/categories/cat-sneakers.png', 'name' => 'Sneakers'],
-  ['href' => 'travel-category.html', 'label' => 'Browse Travel', 'image' => 'assets/images/categories/cat-travel.png', 'name' => 'Travel'],
+  ['href' => 'furniture-category.php', 'label' => 'Browse Furniture', 'image' => 'assets/images/categories/cat-furniture.png', 'name' => 'Furniture'],
+  ['href' => 'bags-category.php', 'label' => 'Browse Hand Bag', 'image' => 'assets/images/categories/cat-handbags.png', 'name' => 'Hand Bag'],
+  ['href' => 'books-category.php', 'label' => 'Browse Books', 'image' => 'assets/images/categories/cat-books.png', 'name' => 'Books'],
+  ['href' => 'tech-category.php', 'label' => 'Browse Tech', 'image' => 'assets/images/categories/cat-tech.png', 'name' => 'Tech'],
+  ['href' => 'footwear-category.php', 'label' => 'Browse Sneakers', 'image' => 'assets/images/categories/cat-sneakers.png', 'name' => 'Sneakers'],
+  ['href' => 'travel-category.php', 'label' => 'Browse Travel', 'image' => 'assets/images/categories/cat-travel.png', 'name' => 'Travel'],
 ];
 foreach ($items as $i): ?>
           <a

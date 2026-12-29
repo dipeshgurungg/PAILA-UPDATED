@@ -41,75 +41,25 @@ PAILA is a client-side e-commerce platform where users can browse products acros
 ## Folder Structure
 
 ```
-FinalPaila/
-├── index.html
-├── product-detail.html
-├── checkout.html
-├── checkout.php
-│
-├── assets/
-│   ├── css/
-│   │   ├── webflow.css
-│   │   └── paila-overrides.css
-│   ├── vendor/
-│   │   ├── jquery.min.js
-│   │   ├── swiper-bundle.min.js
-│   │   ├── swiper-bundle.min.css
-│   │   ├── webflow.js
-│   │   ├── webfont.js
-│   │   └── jetboost.js
-│   ├── fonts/
-│   ├── icons/
-│   ├── js/
-│   ├── videos/
-│   └── images/
-│       ├── hero/
-│       ├── banners/
-│       ├── logos/
-│       ├── categories/
-│       ├── checkout/
-│       ├── users/
-│       ├── misc/
-│       └── products/
-│           ├── electronics/
-│           ├── fashion/
-│           ├── accessories/
-│           ├── beauty/
-│           ├── sports/
-│           ├── books/
-│           └── home-kitchen/
-│
-├── admin/
-├── rider/
-├── user/
-├── config/
-├── database/
-├── includes/
-├── uploads/
-│   ├── profile/
-│   ├── houses/
-│   └── temp/
-└── docs/
-    ├── ERD/
-    ├── DFD/
-    ├── UML/
-    ├── Presentation/
-    ├── UI/
-    └── Screenshots/
+Paila/
+├── index.php, cart.php, checkout.php, search.php, ...   storefront pages
+├── furniture-deals.php, tech-category.php, ...          entry files (routes) for the ten deals/category pages
+├── app/                  MVC code for those ten pages (not web-accessible)
+│   ├── controllers/      DealsController, CategoryController
+│   ├── models/           Product (database reads, not called yet)
+│   ├── views/            layouts/ (navbar + its scripts), partials/, categories/, deals/
+│   └── data/             the sample products each page displays
+├── assets/               css, js, fonts, icons, images, vendor
+├── admin/  rider/  user/  auth/  login/  register/  payment/
+├── config/  includes/  database/  tests/  uploads/  docs/
 ```
 
 ---
 
 ## Installation
 
-```bash
-# Open directly in browser
-open index.html
-
-# Or with PHP server
-php -S localhost:8000
-# Visit http://localhost:8000
-```
+Copy the project to `htdocs/Paila` in XAMPP, start Apache and MySQL, and open `http://localhost/Paila/`.
+See `docs/MYSQLI_MIGRATION_NOTES.md` for database setup.
 
 ---
 

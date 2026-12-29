@@ -61,12 +61,12 @@ a.shop-category-single-item{display:block;color:inherit;text-decoration:none}.pa
   a.shop-category-single-item:active{background:#e3eafb!important}
   a.shop-category-single-item .category-image{display:none!important}   /* desktop scene photo stays; phones show the product cut-out below */
   a.shop-category-single-item::before{content:"";flex:none;width:calc(100% - 12px);height:50px;background:var(--cut) center/contain no-repeat}
-  a[href="furniture-category.html"]{--cut:url(../images/categories/cutouts/furniture.png)}
-  a[href="books-category.html"]{--cut:url(../images/categories/cutouts/books.png)}
-  a[href="bags-category.html"]{--cut:url(../images/categories/cutouts/handbag.png)}
-  a[href="tech-category.html"]{--cut:url(../images/categories/cutouts/tech.png)}
-  a[href="footwear-category.html"]{--cut:url(../images/categories/cutouts/sneakers.png)}
-  a[href="travel-category.html"]{--cut:url(../images/categories/cutouts/travel.png)}
+  a[href="furniture-category.php"]{--cut:url(../images/categories/cutouts/furniture.png)}
+  a[href="books-category.php"]{--cut:url(../images/categories/cutouts/books.png)}
+  a[href="bags-category.php"]{--cut:url(../images/categories/cutouts/handbag.png)}
+  a[href="tech-category.php"]{--cut:url(../images/categories/cutouts/tech.png)}
+  a[href="footwear-category.php"]{--cut:url(../images/categories/cutouts/sneakers.png)}
+  a[href="travel-category.php"]{--cut:url(../images/categories/cutouts/travel.png)}
   a.shop-category-single-item .category-title{position:static!important;width:100%!important;padding:0!important;color:#0a1b45!important;font-size:11px!important;font-weight:700!important;line-height:13px!important;text-align:center;text-transform:none;margin:0!important}
   /* ===== Get Up to 70% Off: one rounded blue panel, 2-column tile grid ===== */
   .get-discount-area{padding:11px 0 24px!important}
