@@ -215,7 +215,7 @@
         hideDecimalForWholeNumbers: false,
       };
     </script>
-  <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223">
+  <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261232">
 </head>
   <body>
     <div class="w-embed">
@@ -9869,5 +9869,5 @@
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
   <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261231"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20261232"></script></body>
 </html>

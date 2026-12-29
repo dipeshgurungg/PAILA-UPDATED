@@ -10,15 +10,18 @@
   (window.PAILA_DB || []).forEach(function (r) {
     var p = P.filter(function (x) { return x.pid === r.pid; })[0];
     if (!p) { if (r.name) P.push(Object.assign({ i: 'db' + r.pid, sub: '', disc: 0 }, r)); return; }
-    if (r.edited) { var sub = p.sub, deal = p.dsc && p.dsc.cat; Object.assign(p, r); p.del = 0; p.sub = sub; p.dsc = deal ? { cat: deal } : null; }
-    else if (r.thumb) { p.vcol = r.vcol; p.vimg = r.vimg; p.img = r.img; p.imgs = r.imgs; p.thumb = r.thumb; }
+    if (r.edited) { var sub = p.sub; Object.assign(p, r); p.del = 0; p.sub = sub; }
+    else {
+      if (r.thumb) { p.vcol = r.vcol; p.vimg = r.vimg; p.img = r.img; p.imgs = r.imgs; p.thumb = r.thumb; }
+      p.disc = Number(r.disc) || 0; p.dsc = r.dsc || null;
+    }
   });
-  var NOW = new Date(2025, 4, 31, 12, 0); /* same fixed "today" as the Admin demo; use server time with real data */
+  var NOW = new Date();
   var TAX = {}; try { TAX = JSON.parse(localStorage.getItem('paila.taxonomy')) || {}; } catch (e) {}
   var meta = function (c) { return (TAX.meta || {})[c] || {}; };
   var sale = function (p) {
     var d = p.dsc;
-    if (!(p.disc > 0)) return p.price;
+    if (!(p.disc >= 5)) return p.price;
     if (d && (d.on === false || d.start && new Date(d.start) > NOW || d.end && new Date(d.end) < NOW)) return p.price;
     if (d && d.type === 'fixed' && Math.max(1, Math.round(d.value / p.price * 100)) === p.disc) /* same rule as Admin Discounts */ return Math.max(0, p.price - d.value);
     return Math.max(0, Math.round(p.price * (1 - p.disc / 100)));
@@ -44,7 +47,8 @@
       return list.map(function (p) {
         var u = img(p), s = subs.filter(function (x) { return x.id === p.sub || slug(name + ' ' + x.name) === p.sub; })[0];
         IMG[u] = u;
-        return [p.name, p.desc || '', sale(p), u, s ? s.name : '', 0, p.brand || '', p.stock <= 0];
+        var discountPct = p.price > 0 && p.disc >= 5 ? (p.price - sale(p)) / p.price * 100 : 0;
+        return [p.name, p.desc || '', sale(p), u, s ? s.name : '', 0, p.brand || '', p.stock <= 0, discountPct];
       });
     },
     deals: function (g, sample, IMG) {
@@ -90,12 +94,17 @@
   function card(c, p) {
     var box = c.classList.contains('paila-card') || c.classList.contains('product-single-item');
     if (!box) return;
-    var hide = off(p) ? 'none' : '';
+    var hide = off(p) || (c.closest('.headphones-showcase') && !onDeal(p)) ? 'none' : '';
     if (c.style.display !== hide) { c.style.display = hide; var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update(); }
     set(q('.pc-name a', c) || q('.product-title', c), p.name);
     price(q('.pc-price', c) || q('.product-price', c), p);
     set(q('.product-color', c), p.desc || '');
     src(q('.pc-media img', c) || q('img.deal-image', c), img(p));
+    var media = q('.product-thumbnail-wrap, .product-tab-thumbnail-wrap', c), badge = media && q('.paila-discount-badge', media), pct = p.price > 0 ? Math.round((p.price - sale(p)) / p.price * 100) : 0;
+    if (media && pct >= 5) {
+      if (!badge) { badge = document.createElement('span'); badge.className = 'paila-discount-badge'; media.insertBefore(badge, media.firstChild); }
+      set(badge, pct + '% OFF');
+    } else if (badge) badge.remove();
     Array.prototype.forEach.call(c.querySelectorAll('.pc-name a, .pc-media a'), function (a) { if (a.getAttribute('href') !== url(p)) a.setAttribute('href', url(p)); });
     var btn = q('.cart-button', c);
     if (btn) {
@@ -105,22 +114,47 @@
     }
   }
 
+  function onDeal(p) { return shown(p) && sale(p) < p.price && !(p.dsc && p.dsc.vis === false); }
+  function prepend(template, p) {
+    var list = template.parentNode;
+    if (q('[data-product-id="' + key(p) + '"]', list)) return;
+    var c = template.cloneNode(true);
+    c.setAttribute('data-product-id', key(p)); c.removeAttribute('data-paila-url'); c.removeAttribute('data-db'); c.removeAttribute('style');
+    Array.prototype.forEach.call(c.querySelectorAll('.product-rating, .pc-badge' + (p.pid ? '' : ', .product-wishlist')), function (x) { x.remove(); });
+    list.insertBefore(c, list.firstChild);
+    card(c, p);
+    var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update();
+  }
+
   /* products added in Admin go to the front of the New Arrivals lists */
   function added() {
-    var anchors = [q('.paila-na-track > [data-product-id]'), q('.product-single-item[data-product-id="19"]'), q('.paila-card[data-product-id]')];
-    anchors.forEach(function (a, n) {
-      if (!a || anchors.indexOf(a) !== n || a.closest('.paila-similar-grid, .paila-similar-m')) return;
-      P.forEach(function (p) {
-        if (p.pid || off(p) || q('[data-product-id="' + key(p) + '"]', a.parentNode)) return;
-        var c = a.cloneNode(true);
-        c.setAttribute('data-product-id', key(p)); c.removeAttribute('data-paila-url'); c.removeAttribute('data-db'); c.removeAttribute('style');
-        var extra = c.querySelectorAll('.product-rating, .pc-badge, .product-wishlist');
-        Array.prototype.forEach.call(extra, function (x) { x.remove(); });
-        a.parentNode.insertBefore(c, a.parentNode.firstChild);
-        card(c, p);
-        var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update();
-      });
+    var demo = P.filter(function (p) { return !p.pid && !off(p); });
+    /* seeded products share one created_at, so anything later was added in Admin */
+    var db = (window.PAILA_DB || []).filter(function (r) { return r.created; });
+    var seeded = db.map(function (r) { return r.created; }).sort()[0];
+    var fresh = db.filter(function (r) { return r.created > seeded; })
+      .sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.pid - b.pid; })
+      .map(function (r) { return find(r.pid); }).filter(function (p) { return p && !off(p); });
+    /* the homepage track and new-arrivals.php already render database products newest first */
+    [[q('.paila-na-track > [data-product-id]'), demo], [q('.w-tab-pane[data-w-tab="Sneakers"] .product-single-item[data-product-id]'), demo.concat(fresh)], [q('.paila-card[data-product-id]'), demo]].forEach(function (x, n, all) {
+      var a = x[0];
+      if (!a || all.some(function (y, m) { return m < n && y[0] === a; }) || a.closest('.paila-similar-grid, .paila-similar-m')) return;
+      x[1].forEach(function (p) { prepend(a, p); });
     });
+  }
+
+  /* Today's Best Deals: discounted products only */
+  function bestDeals() {
+    var area = q('.headphones-showcase'), first = area && q('.product-single-item[data-product-id]', area);
+    if (!first) return;
+    var deals = P.filter(onDeal);
+    deals.forEach(function (p) { prepend(first, p); });
+    Array.prototype.forEach.call(area.querySelectorAll('.product-single-item[data-product-id]'), function (c) {
+      var p = find(c.getAttribute('data-product-id'));
+      if (p) card(c, p); else if (c.style.display !== 'none') c.style.display = 'none';
+    });
+    var hide = deals.length ? '' : 'none';
+    if (area.style.display !== hide) area.style.display = hide;
   }
 
   /* Product page: lay the Admin demo's values over the server data. null = not available. */
@@ -151,7 +185,7 @@
       return { id: null, name: c, hex: hex(c), stock: stock, images: images.length ? images : uniq([img(p)]) };
     });
     d.similar = P.filter(function (x) { return x !== p && x.cat === p.cat && shown(x); }).slice(0, 4).map(function (x) {
-      return { url: url(x), id: key(x), name: x.name, desc: x.desc || '', price: sale(x), image: img(x), reviews: 0 };
+      return { url: url(x), id: key(x), name: x.name, desc: x.desc || '', price: sale(x), list: x.price, disc: x.disc >= 5 ? x.disc : 0, image: img(x), reviews: 0 };
     });
     return d;
   };
@@ -159,6 +193,7 @@
   function apply() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-product-id]'), function (c) { var p = !c.hasAttribute('data-db') && find(c.getAttribute('data-product-id')); if (p) card(c, p); });
     added();
+    bestDeals();
     /* grid pages render their own cards: match them by name */
     document.querySelectorAll('#g .product-single-item').forEach(function (c) { var p = named(c); if (p) price(q('.product-price', c) || q('.pc-price', c), p); });
   }

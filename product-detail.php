@@ -19,8 +19,8 @@ if ($demo === null) {
         'similar' => array_map(fn($r) => [
             'id' => (int) $r['product_id'], 'url' => 'product.php?id=' . (int) $r['product_id'], 'name' => $r['product_name'],
             'desc' => (string) $r['description'], 'image' => $r['image_url'] ?: 'assets/images/logos/paila-mark.png',
-            'price' => (float) $r['price'] * (1 - (float) $r['discount_percentage'] / 100),
-            'list' => (float) $r['price'], 'disc' => (float) $r['discount_percentage'],
+            'price' => (float) $r['price'] * (1 - ((float)$r['discount_percentage'] >= 5 ? (float)$r['discount_percentage'] : 0) / 100),
+            'list' => (float) $r['price'], 'disc' => (float)$r['discount_percentage'] >= 5 ? (float)$r['discount_percentage'] : 0,
             'reviews' => $r['reviews'], 'rating' => $r['rating']], $d['similar']),
     ];
 }
@@ -65,6 +65,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
       rel="stylesheet"
       href="assets/vendor/swiper-bundle.min.css"
     />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <!-- Phones only: the homepage product card for "You May Also Like". Desktop and tablet never load these rules. -->
     <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223" media="(max-width: 767px)" />
     <style>
@@ -248,6 +249,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .pmx-price-emi { font-size: 14px; color: var(--pmx-ink); margin-top: 0; font-weight: 600; }
 .pmx-price-emi .pmx-emi-unit { color: var(--pmx-muted); font-weight: 400; }
 .pmx-price-note { font-size: 13px; color: var(--pmx-muted); margin-top: 9px; }
+#paila-similar .paila-discount-badge{position:absolute;top:12px;left:12px;z-index:3;padding:5px 11px;border-radius:999px;background:#EF4444;color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em;line-height:16px;box-shadow:0 4px 10px rgba(239,68,68,.3)}
 
 .paila-section-label { font-weight: 700; font-size: 14px; color: var(--pmx-ink); margin-bottom: 14px; }
 
@@ -474,6 +476,29 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
    card and are gone). */
 .paila-similar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 64px; }
 .paila-similar-m { display: none; margin: 18px 0 64px; }
+/* Same card as the category pages (app/views/partials/base-styles.php). Tablet and desktop; phones use .paila-card. */
+@media (min-width: 768px) {
+#paila-similar .product-single-item{position:relative;display:flex;flex-direction:column;box-sizing:border-box;min-width:0;margin:0;padding:15px!important;background:#F1F5F9!important;border:1px solid rgba(203,213,225,.4)!important;border-radius:22px!important;box-shadow:0 10px 30px rgba(0,0,0,.03);transition:all .3s}
+#paila-similar .product-single-item:hover{transform:translateY(-8px);border-color:#3B5BDB!important;box-shadow:0 20px 40px rgba(0,0,0,.06)}
+#paila-similar .product-thumbnail-wrap{position:relative;width:100%;height:auto!important;aspect-ratio:1/1;margin:0 0 15px!important;padding:0!important;background:#E2E8F0!important;border-radius:20px!important;overflow:hidden}
+#paila-similar .deal-image{display:block;width:100%!important;height:100%!important;max-width:none;object-fit:contain;padding:8%;box-sizing:border-box}
+#paila-similar .product-content{position:relative;display:flex;flex-direction:column;flex:1;padding:0 4px 54px!important;text-align:left}
+#paila-similar .product-title-wrap{display:block}
+#paila-similar .product-title{margin:0 0 5px!important;font-size:16px!important;font-weight:700;line-height:20px!important;color:#1F2937}
+#paila-similar .product-price{position:absolute;left:4px;bottom:0;margin:0!important;font-size:16px!important;font-weight:800;line-height:20px;color:#1F2937;white-space:nowrap}
+#paila-similar .product-single-item,#paila-similar .product-single-item *{font-family:Inter,system-ui,sans-serif!important}
+#paila-similar .product-price{font-size:16.32px!important;letter-spacing:-.1632px}
+#paila-similar .product-price del{display:block;font-size:12.5px!important;font-weight:500;line-height:15px;letter-spacing:0;color:#94a3b8;opacity:1!important}
+#paila-similar .product-color{margin:0 0 6px;min-height:35px;overflow:hidden;font-size:13px;line-height:18px;color:#6B7280}
+#paila-similar .product-rating{display:flex;align-items:center;gap:5px;margin:0!important}
+#paila-similar .product-star{width:12px;height:12px}
+#paila-similar .total-rating{font-size:14px;color:#6B7280}
+#paila-similar .is-magnetic{position:absolute;right:0;bottom:0}
+#paila-similar .cart-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 18px!important;background:transparent;border:1px solid #2f6fe4!important;border-radius:999px!important}
+#paila-similar .cart-button:hover{background:#2f6fe4}
+#paila-similar .button-color{color:#2f6fe4!important;font-size:13px;font-weight:700}
+#paila-similar .cart-button:hover .button-color{color:#fff!important}
+}
 @media (max-width: 767px) { .paila-product-page #paila-similar { display: none; } .paila-similar-m { display: grid; } }
 @media (max-width: 900px) { .paila-similar-grid { grid-template-columns: repeat(2, 1fr); } }
 
@@ -1060,7 +1085,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     <script src="assets/js/paila-demo-seed.js"></script>
     <script src="catalog-data.php"></script>
 <script src="assets/js/paila-demo-catalog.js?v=20261231"></script>
-    <script src="assets/js/paila-product-detail.js?v=20261231"></script>
+    <script src="assets/js/paila-product-detail.js?v=20261229"></script>
 
     <script
       src="assets/vendor/jquery.min.js"

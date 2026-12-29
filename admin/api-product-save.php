@@ -54,11 +54,12 @@ try {
     $pid = (int) ($in['pid'] ?? 0);
     $name = text($in['name'] ?? '', 200);
     $price = is_numeric($in['price'] ?? null) ? round((float) $in['price'], 2) : -1.0;
-    $disc = max(0.0, min(100.0, (float) ($in['disc'] ?? 0)));
+    $disc = max(0.0, min(90.0, (float) ($in['disc'] ?? 0)));
     $active = ($in['status'] ?? '') === 'inactive' ? 0 : 1;
     $category = text($in['category'] ?? '', 100);
     $categoryId = (int) db_val('SELECT category_id FROM categories WHERE category_name = ?', [$category]);
     if ($name === '' || $price < 0 || $price > 99999999) fail('Enter a product name and a valid price.');
+    if ($disc > 0 && $disc < 5) fail('Discount must be 0% or at least 5%.');
     if (!$categoryId) fail('Category "' . $category . '" does not exist in the database.');
 
     $useColors = !empty($in['useVar']);

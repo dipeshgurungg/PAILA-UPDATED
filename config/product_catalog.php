@@ -8,7 +8,13 @@ const PAILA_SHARED_ORDER = 100;
 /** $prefix is put before relative image paths ('../' for pages inside admin/). */
 function paila_catalog(string $prefix = ''): array
 {
-    $url = fn(string $p) => preg_match('#^(https?:|data:|/)#i', $p) ? $p : $prefix . preg_replace('#^(\.\./|\./)+#', '', $p);
+    $url = function (string $p) use ($prefix): string {
+        if (preg_match('#^(https?:|data:|/)#i', $p)) return $p;
+        $relative = preg_replace('#^(\.\./|\./)+#', '', $p);
+        // A deleted upload must not be emitted as a broken image URL.
+        if (!is_file(__DIR__ . '/../' . $relative)) return '';
+        return $prefix . $relative;
+    };
     $clean = fn($v) => str_replace(['<', '>'], '', (string) $v);
     $group = function (array $rows, string $key): array { $out = []; foreach ($rows as $r) $out[$r[$key]][] = $r; return $out; };
 
@@ -20,6 +26,14 @@ function paila_catalog(string $prefix = ''): array
     foreach (db_all('SELECT v.variant_id, s.city_name, v.stock_quantity q FROM variant_location_stock v JOIN service_areas s USING(service_area_id)') as $r)
         $stock[$r['variant_id']][$r['city_name']] = (int) $r['q'];
     $cities = paila_cities();
+    $dealRows = db_all('SELECT d.product_id,d.discount_type,d.discount_value,d.starts_at,d.ends_at,d.show_on_homepage,d.is_enabled,c.category_name FROM product_deals d JOIN categories c ON c.category_id=d.category_id');
+    $deals = [];
+    foreach ($dealRows as $d) {
+        $group = match ($d['category_name']) { 'Furniture' => 'Furniture Deals', 'Books' => 'Books Deals', 'Tech' => 'Gadgets Deals', default => 'Fashion Deals' };
+        $deals[(int)$d['product_id']] = ['cat'=>$group,'type'=>$d['discount_type']==='fixed'?'fixed':'pct','value'=>(float)$d['discount_value'],
+            'start'=>$d['starts_at']?str_replace(' ','T',$d['starts_at']):'','end'=>$d['ends_at']?str_replace(' ','T',$d['ends_at']):'',
+            'vis'=>(bool)$d['show_on_homepage'],'on'=>(bool)$d['is_enabled']];
+    }
 
     $out = [];
     foreach (db_all('SELECT p.*, c.category_name FROM products p JOIN categories c ON c.category_id = p.category_id
@@ -56,9 +70,11 @@ function paila_catalog(string $prefix = ''): array
         $total = array_sum(array_map('array_sum', $inv));
         $first = $colored ? (array_values(array_filter($vimg))[0] ?? ($shared[0] ?? '')) : $img;
 
+        $discount = (float) $p['discount_percentage'];
+        if ($discount > 0 && $discount < 5) $discount = 0;
         $out[] = [
             'pid' => $id, 'name' => $clean($p['product_name']), 'cat' => $p['category_name'], 'desc' => $clean($p['description']),
-            'price' => (float) $p['price'], 'disc' => (float) $p['discount_percentage'],
+            'price' => (float) $p['price'], 'disc' => $discount, 'dsc' => $deals[$id] ?? null,
             'status' => $p['is_active'] ? 'active' : 'inactive', 'brand' => $brand,
             'sku' => $clean($vs[0]['sku'] ?? '') ?: 'PID-' . $id,
             'vid' => $vid, 'vcol' => $vcol, 'vhex' => $vhex, 'vimg' => $vimg, 'vgal' => $vgal, 'img' => $img, 'imgs' => $shared,

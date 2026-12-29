@@ -626,7 +626,7 @@ select option::checkmark{display:none}}</style></head>
       <div class="fm-fld full"><label for="dfQ">1. Product *</label><div id="dfPicked"></div><div id="dfPickBox"><input id="dfQ" placeholder="Search product name or ID" autocomplete="off"><div class="dlist" id="dfList"></div></div><span class="fm-err"></span></div>
       <div class="fm-fld full"><label for="dfCat">2. Deals Category *</label><select id="dfCat"></select><span class="fm-err"></span></div>
       <div class="fm-fld"><label for="dfType">3. Discount Type</label><select id="dfType"><option value="pct">Percentage (%)</option><option value="fixed">Fixed amount (Rs.)</option></select></div>
-      <div class="fm-fld"><label for="dfVal" id="dfValL">Discount Value (%) *</label><input id="dfVal" type="number" inputmode="numeric" min="1" step="1"><span class="fm-err"></span></div>
+      <div class="fm-fld"><label for="dfVal" id="dfValL">Discount Value (%) *</label><input id="dfVal" type="number" inputmode="numeric" min="5" step="1"><span class="fm-err"></span></div>
       <div class="dsum full" id="dfSum"></div>
       <div class="fm-fld"><label for="dfStart">4. Start (optional)</label><input id="dfStart" type="datetime-local"><span class="fm-err"></span></div>
       <div class="fm-fld"><label for="dfEnd">End (optional)</label><input id="dfEnd" type="datetime-local"><span class="fm-err"></span></div>
@@ -768,9 +768,9 @@ function toast(m,t){return window.__T(m,t)} function __o_toast(m){ var k=/delet|
    the form has no room for: deals category, fixed-amount type, schedule, homepage visibility, on/off).
    Everything is saved into the same 'paila.products.v2' records the Products page uses.                                  */
 var DEALS=['Furniture Deals','Books Deals','Fashion Deals','Gadgets Deals'];
-var DEAL_OF={Furniture:'Furniture Deals',Books:'Books Deals',Footwear:'Fashion Deals',Bags:'Fashion Deals',Travel:'Fashion Deals',Tech:'Gadgets Deals'};
+var DEAL_OF={furniture:'Furniture Deals',books:'Books Deals',footwear:'Fashion Deals',bags:'Fashion Deals',travel:'Fashion Deals',tech:'Gadgets Deals'};
 var NOW=new Date(2025,4,31,12,0);   /* shortcut: the same fixed "today" Orders/Customers use; switch to new Date() with real data */
-function dealOf(p){ return DEAL_OF[p.cat]||'Fashion Deals'; }
+function dealOf(p){ return DEAL_OF[String(p.cat||'').trim().toLowerCase()]||'Fashion Deals'; }
 function hasD(p){ return !p.del&&!!p.dsc; }
 function dpct(p){ var d=p.dsc; return d.type==='fixed'?d.value/p.price*100:d.value; }
 function sale(p){ var d=p.dsc; return d.type==='fixed'?Math.max(0,p.price-d.value):Math.round(p.price*(1-d.value/100)); }
@@ -967,8 +967,8 @@ function dfList(){ var q=$('dfQ').value.toLowerCase().trim(), L=D.filter(functio
   $('dfList').innerHTML=L.length?L.map(function(p){ return '<button type="button" class="dli" data-i="'+p.i+'"><div class="dth">'+art(p,0)+'</div><div style="min-width:0"><b class="cname">'+esc(p.name)+'</b><div class="cphone">'+esc(p.sku)+' &middot; '+esc(p.cat)+' &middot; '+money(p.price)+'</div></div></button>'; }).join(''):'<div class="dnone">No products without a discount match.</div>'; }
 function dfPick(p){ DF.p=p; $('dfPicked').innerHTML=p?dfProd(p):''; $('dfPickBox').hidden=!!p; if(p&&!DF.edit) $('dfCat').value=dealOf(p); dfCalc(); }
 function dfVal(){ var v=$('dfVal').value.trim(); return v===''?NaN:Number(v); }
-function dfCalc(){ var p=DF.p, t=$('dfType').value, v=dfVal(), ok=p&&isFinite(v)&&v>0&&(t==='pct'?v<=90:v<=p.price*.9);
-  $('dfValL').textContent=t==='pct'?'Discount Value (%) *':'Discount Amount (Rs.) *'; $('dfVal').max=t==='pct'?90:'';
+function dfCalc(){ var p=DF.p, t=$('dfType').value, v=dfVal(), min=t==='pct'?5:(p?Math.ceil(p.price*.05):1), max=t==='pct'?90:(p?p.price*.9:0), ok=p&&isFinite(v)&&v>=min&&(t==='pct'?v<=90:v<=max);
+  $('dfValL').textContent=t==='pct'?'Discount Value (%) *':'Discount Amount (Rs.) *'; $('dfVal').min=min; $('dfVal').max=t==='pct'?90:(p?Math.floor(max):'');
   var s=ok?(t==='pct'?Math.round(p.price*(1-v/100)):Math.max(0,p.price-v)):null;
   $('dfSum').innerHTML='<div><small>Original</small><b>'+(p?money(p.price):'—')+'</b></div><div><small>Discounted</small><b>'+(s!==null?money(s):'—')+'</b></div><div><small>You save</small><b>'+(s!==null?money(p.price-s):'—')+'</b></div>';
   $('dfPrev').innerHTML=p?'<small>Homepage preview &middot; '+$('dfCat').value+'</small><div class="dpv"><div class="dth big">'+art(p,0)+'</div><div style="min-width:0"><b class="cname">'+esc(p.name)+'</b><div class="dpr"><b>'+money(s!==null?s:p.price)+'</b>'+(s!==null?'<s>'+money(p.price)+'</s><span class="dbadge">'+(t==='pct'?v+'% off':'Rs. '+v.toLocaleString('en-US')+' off')+'</span>':'')+'</div></div></div>':'<small>Homepage preview</small><div class="dnone">Pick a product to see how it will look.</div>'; }
@@ -987,7 +987,8 @@ $('addBtn').addEventListener('click',function(){ openForm(null); });
 $('dfForm').addEventListener('submit',function(e){
   e.preventDefault(); dfClear(); var p=DF.p, t=$('dfType').value, v=dfVal(), s=$('dfStart').value, en=$('dfEnd').value, bad=false;
   if(!p){ dfErr('dfQ','Choose a product'); bad=true; }
-  if(!isFinite(v)||v<=0||v!==Math.floor(v)){ dfErr('dfVal','Enter a whole number greater than 0'); bad=true; }
+  var min=t==='pct'?5:Math.ceil((p?p.price:0)*.05);
+  if(!isFinite(v)||v<min||v!==Math.floor(v)){ dfErr('dfVal',t==='pct'?'Discount must be at least 5%':'Discount must be at least 5% of the product price'); bad=true; }
   else if(p&&t==='pct'&&v>90){ dfErr('dfVal','Percentage can be at most 90'); bad=true; }
   else if(p&&t==='fixed'&&v>p.price*.9){ dfErr('dfVal','Amount can be at most 90% of the price ('+money(Math.floor(p.price*.9))+')'); bad=true; }
   if(s&&en&&en<=s){ dfErr('dfEnd','End must be after the start'); bad=true; }

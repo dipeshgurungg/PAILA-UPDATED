@@ -53,6 +53,7 @@ function paila_pd_load(int $id, int $viewerId = 0): ?array {
     $count = count($reviews);
 
     $disc  = (float) $p['discount_percentage'];
+    if ($disc > 0 && $disc < 5) $disc = 0;
     $price = (float) $p['price'];
     $sale  = $disc > 0 ? round($price * (1 - $disc / 100), 2) : $price;
 

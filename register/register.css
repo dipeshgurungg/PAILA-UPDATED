@@ -72,3 +72,9 @@
 }
 @media (max-width: 900px) { .login-right { padding: 24px 28px; } }
 @media (max-width: 640px) { .login-page { height: auto; } .login-right { padding: 0; } }
+
+/* Phones: no menu, language or cart in the top bar */
+@media (max-width: 640px) {
+  .mobile-nav { justify-content: center; }
+  .mobile-nav .hamburger, .mobile-nav .mobile-right, .lang-select { display: none !important; }
+}

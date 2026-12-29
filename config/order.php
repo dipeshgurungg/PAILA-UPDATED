@@ -16,6 +16,7 @@ final class PailaOrderError extends RuntimeException
 /** The price the customer pays for one unit, as the product page shows it. */
 function paila_sale_price(float $price, float $discountPercent): float
 {
+    if ($discountPercent > 0 && $discountPercent < 5) $discountPercent = 0;
     return round($price * (1 - max(0.0, min(100.0, $discountPercent)) / 100), 2);
 }
 

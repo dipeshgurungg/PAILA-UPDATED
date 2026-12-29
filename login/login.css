@@ -185,3 +185,9 @@ body {
 
   .login-form-wrap { max-width: 100%; padding: 28px 24px 40px; }
 }
+
+/* Phones: no menu, language or cart in the top bar */
+@media (max-width: 640px) {
+  .mobile-nav { justify-content: center; }
+  .mobile-nav .hamburger, .mobile-nav .mobile-right, .lang-select { display: none !important; }
+}

@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> — PAILA</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="assets/css/webflow.css" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css">
 <?php require __DIR__ . '/../partials/base-styles.php'; ?>
 </style><style>
 h1{color:#231f1e;font-size:38px;letter-spacing:-.02em}
@@ -19,20 +22,25 @@ h1{color:#231f1e;font-size:38px;letter-spacing:-.02em}
 <style>
 <?php require __DIR__ . '/../partials/card-styles.php'; ?>
 
-.rh{display:inline-flex;align-items:center;min-height:40px;color:#4a6fa5;font-weight:600;font-size:14px}.rh:hover{color:#1E40AF}
+.rh{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;margin:0 0 16px;border:1px solid #d7e2f0;border-radius:12px;background:#fff;color:#1E40AF;font-weight:650;font-size:15px;box-shadow:0 3px 12px rgba(15,23,42,.06);transition:background .18s,border-color .18s,transform .18s}.rh:hover{background:#eef4ff;border-color:#b8cdf4;color:#1E40AF;transform:translateY(-1px)}.rh svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :root{--pt-top:16px}
+.navbar-logo-left{zoom:1.22}
 .pills{scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
 .pt-wrap{zoom:1.22}
 .grid{zoom:1!important;transition:opacity .15s cubic-bezier(.23,1,.32,1)}.grid.out{opacity:0}
 .grid>.product-single-item{zoom:1.22;min-width:0;animation:up .3s cubic-bezier(.23,1,.32,1) backwards;animation-delay:var(--d,0s)}
 .grid .product-wishlist{width:32px;height:32px}.grid .product-wishlist svg{width:14px;height:14px}
+.grid .product-wishlist svg{display:none}
 .grid .product-rating{display:flex;align-items:center;gap:6px}
 .grid .product-price .was{text-decoration:line-through}
 .pill,.pills{animation:none!important}
 button,.cart-button,.product-wishlist{touch-action:manipulation}
 @media(hover:none){.grid .product-single-item:hover{transform:none}}
 .promo .end{white-space:normal}
-@media(max-width:767px){h1{font-size:28px}.pills{flex-wrap:nowrap;overflow-x:auto}.pill{flex:none}.promo .end{margin-left:0}}
+@media(max-width:767px){h1{font-size:28px}.pills{flex-wrap:nowrap;overflow-x:auto}.pill{flex:none}.promo .end{margin-left:0}.rh{min-height:44px;padding:0 16px;font-size:14px}}
+@media(min-width:1200px) and (max-width:1459px){.navbar-logo-left{zoom:1.08}}
+@media(min-width:992px) and (max-width:1023px){.navbar-logo-left{zoom:.75}}
+@media(min-width:1024px) and (max-width:1199px){.navbar-logo-left{zoom:.82}}
 @media(min-width:768px) and (max-width:1023px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:1024px) and (max-width:1199px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){.grid,.grid>.product-single-item{animation:none;transition:none}}
@@ -43,9 +51,9 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 </style>
 </head>
 <body>
-
+<?php require __DIR__ . '/../layouts/header.php'; ?>
 <main class="wrap">
-<a class="rh" href="index.html">← Return Home</a>
+<a class="rh" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg><span>Back to Home</span></a>
 <h1 id="h1"></h1><div class="sub" id="hsub"></div>
 <div class="promo" id="promo"></div>
 <div class="pills" id="chips"></div>
@@ -116,4 +124,5 @@ else if(/wishlist/.test(m))PailaToast.show({type:"success",title:m,message:n+" h
 else PailaToast.show({type:"success",title:m,message:n+" has been moved to your cart.",action:{label:"View Cart",href:"cart.php"}})};
 
 </script>
+<?php require __DIR__ . '/../layouts/scripts.php'; ?>
 </body></html>
