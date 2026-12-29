@@ -58,9 +58,16 @@ $orderRows = db_all(
 );
 $lines = [];
 foreach (db_all('SELECT oi.order_id, oi.product_name, oi.quantity, oi.unit_price,
-        (SELECT pi.image_url FROM product_images pi WHERE pi.variant_id = oi.variant_id ORDER BY pi.is_primary DESC, pi.display_order LIMIT 1) AS image_url
-    FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.user_id = ? ORDER BY oi.order_item_id', [$userId]) as $l) {
-    $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 0), 'image' => $l['image_url'] ? '../' . $l['image_url'] : ''];
+        COALESCE(
+          (SELECT pi.image_url FROM product_images pi WHERE pi.variant_id = oi.variant_id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1),
+          (SELECT pi.image_url FROM product_variants pv JOIN product_images pi ON pi.variant_id=pv.variant_id
+             WHERE pv.product_id=ov.product_id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1)
+        ) AS image_url
+    FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN product_variants ov ON ov.variant_id=oi.variant_id
+    WHERE o.user_id = ? ORDER BY oi.order_item_id', [$userId]) as $l) {
+    $img = trim((string)($l['image_url'] ?? ''));
+    if ($img !== '' && !preg_match('#^(?:https?://|data:|/)#i', $img)) $img = '../' . ltrim($img, './');
+    $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 0), 'image' => $img ?: '../assets/images/misc/card1.png'];
 }
 $snaps = paila_snapshots(array_column($orderRows, 'order_id'));
 $orders = array_map(function ($o) use ($statusMap, $lines, $snaps) {
@@ -1156,7 +1163,7 @@ $dashboardData = [
     }).join("");
   }
 
-  function thumb(l) { return l.image ? '<img src="' + esc(l.image).replace(/"/g, "&quot;") + '" alt="">' : ""; }
+  function thumb(l) { return '<img src="' + esc(l.image || "../assets/images/misc/card1.png").replace(/"/g, "&quot;") + '" alt="" onerror="this.onerror=null;this.src=\'../assets/images/misc/card1.png\'">'; }
   function findOrder(id) { return ORDERS.find(function (o) { return o.order_id === Number(id); }); }
 
   var VIEWING = null;

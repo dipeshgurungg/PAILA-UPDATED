@@ -6,6 +6,15 @@ require_once __DIR__ . '/reviews.php';
 
 function paila_money(float $v): string { return 'Rs. ' . number_format($v, fmod($v, 1) == 0.0 ? 0 : 2); }
 
+/** Product image paths in older rows may contain admin-relative ../ prefixes. Public pages are rooted at the shop folder. */
+function paila_public_image_url(?string $value): string {
+    $path = trim(str_replace('\\', '/', (string)$value));
+    if ($path === '') return 'assets/images/logos/paila-mark.png';
+    if (preg_match('#^(?:https?:)?//#i', $path) || stripos($path, 'data:image/') === 0) return $path;
+    $path = preg_replace('#^(?:(?:\.\./)|(?:\./))+#', '', $path);
+    return ltrim($path, '/');
+}
+
 /** Category page for a database category name (the six static category pages). */
 function paila_category_href(?string $name): string {
     $map = ['furniture' => 'furniture-category.php', 'books' => 'books-category.php', 'bags' => 'bags-category.php',
@@ -22,8 +31,8 @@ function paila_pd_load(int $id, int $viewerId = 0): ?array {
     $variants = db_all('SELECT variant_id, color_name, color_code, stock_quantity FROM product_variants
                          WHERE product_id = ? AND is_active = 1 ORDER BY variant_id', [$id]);
     foreach ($variants as &$v) {
-        $v['images'] = array_column(db_all('SELECT image_url FROM product_images WHERE variant_id = ?
-                                            ORDER BY is_primary DESC, display_order ASC', [$v['variant_id']]), 'image_url');
+        $v['images'] = array_map('paila_public_image_url', array_column(db_all('SELECT image_url FROM product_images WHERE variant_id = ?
+                                            ORDER BY is_primary DESC, display_order ASC', [$v['variant_id']]), 'image_url'));
         if (!$v['images']) $v['images'] = ['assets/images/logos/paila-mark.png'];
     }
     unset($v);
@@ -55,6 +64,7 @@ function paila_pd_load(int $id, int $viewerId = 0): ?array {
                       [$id, (int) $p['category_id']]);
 
     foreach ($similar as &$s) {
+        $s['image_url'] = paila_public_image_url($s['image_url'] ?? null);
         $r = paila_reviews_ready() ? db_row("SELECT COUNT(*) n, AVG(rating) a FROM reviews WHERE product_id = ? AND status = 'published'", [$s['product_id']]) : null;
         $s['reviews'] = (int) ($r['n'] ?? 0); $s['rating'] = (float) ($r['a'] ?? 0);
     }

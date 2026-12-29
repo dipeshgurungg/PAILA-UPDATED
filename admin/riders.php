@@ -12,8 +12,9 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, dat
     $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
     $hubs=[];foreach(db_all('SELECT service_area_id,city_name,status FROM service_areas ORDER BY city_name') as $h)$hubs[]=['id'=>'h'.$h['service_area_id'],'name'=>$clean($h['city_name']),'active'=>$h['status']==='active'];
     $riders=[];$by=[];
-    foreach(db_all("SELECT r.*,u.full_name,u.email,u.status,u.phone uphone,u.date_joined FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' ORDER BY r.rider_id") as $r){
-        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>'online','photo'=>'','email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>'','address'=>'','model'=>'','created'=>str_replace(' ','T',$r['date_joined'])];
+    foreach(db_all("SELECT r.*,u.full_name,u.email,u.status,u.profile_image,u.phone uphone,u.date_joined FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' ORDER BY r.rider_id") as $r){
+        $photo=(string)($r['profile_image']??'');
+        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>'online','photo'=>$photo,'email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>'','address'=>'','model'=>'','created'=>str_replace(' ','T',$r['date_joined'])];
         $riders[]=$x;$by[$r['rider_id']]=$x;
     }
     $orders=[];
@@ -22,7 +23,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, dat
         $orders[]=['id'=>'ORD-'.$o['order_id'],'customer'=>$clean($o['full_name']),'phone'=>$clean($o['phone']),'email'=>'','city'=>$clean($o['city']),'address'=>$clean($o['city']),'payment'=>$o['payment_method']==='cod'?'Cash on Delivery':'eSewa','date'=>str_replace(' ','T',$o['placed_at']),'deliveredAt'=>$o['delivered_at']?str_replace(' ','T',$o['delivered_at']):null,'status'=>$o['order_status'],'rating'=>0,'items'=>[['name'=>'Order total','variant'=>'','qty'=>1,'price'=>(float)$o['total_amount']]],'rider'=>['name'=>$x['name'],'phone'=>$x['phone'],'plate'=>$x['plate'],'vehicle'=>$x['vehicle']]];
     }
     $json=fn($v)=>json_encode($v,JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE);
-    $pre='lsSet(HKEY,'.$json($hubs).'); var RR='.$json($riders).', RO='.$json($orders).', PS={}; RR.forEach(function(r){PS[r.id]=r.account;}); lsSet(RKEY,RR); var HUBS=loadHubs(), RD=RR,';
+    $pre='lsSet(HKEY,'.$json($hubs).'); var RIDER_CSRF='.$json(admin_csrf_token()).', RR='.$json($riders).', RO='.$json($orders).', PS={}; RR.forEach(function(r){PS[r.id]=r.account;}); lsSet(RKEY,RR); var HUBS=loadHubs(), RD=RR,';
     $save='function saveR(){ RD.forEach(function(r){ if(!(r.id in PS)||PS[r.id]===r.account)return; PS[r.id]=r.account; fetch("riders.php",{method:"POST",body:new URLSearchParams({id:r.id.slice(4),set_status:r.account==="active"?"active":"inactive",csrf_token:'.$json(admin_csrf_token()).'})}).then(function(x){if(x.status!==204)throw 0;}).catch(function(){alert("Status was not saved. Refresh and try again.");});});';
     $html=file_get_contents(__DIR__.'/ui/riders.html');
     foreach(['var HUBS=loadHubs(), RD=loadRiders(),'=>$pre,'function saveR(){'=>$save] as $from=>$to){if(substr_count($html,$from)!==1){http_response_code(500);exit('Riders page template changed; data not connected.');}$html=str_replace($from,$to,$html);}

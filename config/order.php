@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/discounts.php';
 /**
  * PAILA — customer order rules and order placement.
  * Uses the db_* helpers from config/db.php, which the caller loads (tests supply fakes).

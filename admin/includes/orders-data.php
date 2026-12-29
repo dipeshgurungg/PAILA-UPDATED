@@ -75,6 +75,8 @@ function paila_admin_orders(): array {
         'discount' => (float) $o['automatic_discount_amount'] + (float) $o['coupon_discount_amount'],
         'rider' => $o['rider_name'] ? ['name' => paila_ui_text($o['rider_name']), 'phone' => paila_ui_text($o['rider_phone']), 'plate' => '', 'vehicle' => ''] : null,
         'notes' => paila_ui_text($o['delivery_note'] ?? ''), 'photo' => !empty($o['landmark_photo']),
+        'dnote' => paila_ui_text($o['delivery_note'] ?? ''),
+        'dphoto' => !empty($o['landmark_photo']) ? 'landmark-photo.php?order=' . (int)$o['order_id'] : null,
     ], $rows);
 }
 

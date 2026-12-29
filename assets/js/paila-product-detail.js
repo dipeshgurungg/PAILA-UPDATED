@@ -62,7 +62,15 @@
   var addBtn = $("paila-add-to-cart"), buyBtn = $("paila-buy-now"), addHtml = addBtn.innerHTML;
   var colourName = function (v) { return v.name ? d.name + " " + v.name : d.name; };
 
-  function showMain(src) { mainImg.src = src; mainImg.alt = colourName(variant); }
+  function fallbackImage(v) {
+    if (Number(d.id) === 1 || /airpods max/i.test(d.name || "")) {
+      var colour = String(v && v.name || "").toLowerCase();
+      var colours = { black: "black", white: "silver", silver: "silver", blue: "blue", pink: "pink" };
+      return colours[colour] ? "assets/images/products/electronics/airpod-max-" + colours[colour] + ".png" : "assets/images/products/electronics/airpod-max.png";
+    }
+    return "assets/images/logos/paila-mark.png";
+  }
+  function showMain(src) { mainImg.onerror = function () { this.onerror = null; this.src = fallbackImage(variant); }; mainImg.src = src; mainImg.alt = colourName(variant); }
 
   /* One thumbnail per colour, as the original page; a colour with several photos shows its own photos. */
   function thumbs() {
@@ -71,7 +79,7 @@
                         : d.variants.map(function (v) { return { v: v, src: v.images[0] }; });
     $("paila-thumbs").innerHTML = list.map(function (t) {
       var on = perImage ? t.src === shownImage : t.v === variant;
-      return '<button type="button" class="paila-thumb' + (on ? " is-active" : "") + '" data-v="' + d.variants.indexOf(t.v) + '" data-src="' + esc(t.src) + '" aria-label="' + esc(t.v.name || d.name) + '"><img src="' + esc(t.src) + '" alt="' + esc(colourName(t.v)) + '"></button>';
+      return '<button type="button" class="paila-thumb' + (on ? " is-active" : "") + '" data-v="' + d.variants.indexOf(t.v) + '" data-src="' + esc(t.src) + '" aria-label="' + esc(t.v.name || d.name) + '"><img src="' + esc(t.src) + '" alt="' + esc(colourName(t.v)) + '" onerror="this.onerror=null;this.src=\'' + fallbackImage(t.v) + '\'"></button>';
     }).join("");
   }
 
@@ -167,7 +175,7 @@
   var db = d.demo == null ? " data-db" : ""; /* keeps the demo catalogue off database cards */
   $("paila-similar").innerHTML = d.similar.map(function (p) {
     return '<div class="product-single-item"' + db + ' data-paila-url="' + esc(p.url) + '" data-product-id="' + esc(p.id) + '">' +
-      '<div class="product-thumbnail-wrap cursor-off"><img src="' + esc(p.image) + '" loading="lazy" alt="' + esc(p.name) + '" class="deal-image">' +
+      '<div class="product-thumbnail-wrap cursor-off"><img src="' + esc(p.image) + '" loading="lazy" alt="' + esc(p.name) + '" class="deal-image" onerror="this.onerror=null;this.src=\'assets/images/logos/paila-mark.png\'">' +
       '<div class="product-wishlist"><img src="assets/icons/icon-product.svg" loading="lazy" alt=""></div></div>' +
       '<div class="product-content"><div class="product-title-wrap"><h3 class="product-title">' + esc(p.name) + '</h3><div class="product-price">' + rs(p.price) + '</div></div>' +
       '<div class="product-color">' + esc(p.desc) + "</div>" +
@@ -180,7 +188,7 @@
   phone.className = "paila-grid paila-similar-m";
   phone.innerHTML = d.similar.map(function (p) {
     var link = esc(p.url);
-    return '<div class="paila-card"' + db + ' data-product-id="' + esc(p.id) + '"><div class="pc-media"><a href="' + link + '" aria-label="' + esc(p.name) + '"><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"></a>' +
+    return '<div class="paila-card"' + db + ' data-product-id="' + esc(p.id) + '"><div class="pc-media"><a href="' + link + '" aria-label="' + esc(p.name) + '"><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/logos/paila-mark.png\'"></a>' +
       (p.disc > 0 ? '<span class="pc-badge">-' + Number(p.disc) + "%</span>" : "") +
       '<div class="product-wishlist" role="button" tabindex="0" aria-label="Add to wishlist"><img src="assets/icons/icon-product.svg" alt=""></div></div>' +
       '<h3 class="pc-name"><a href="' + link + '">' + esc(p.name) + '</a></h3><div class="pc-price">' +

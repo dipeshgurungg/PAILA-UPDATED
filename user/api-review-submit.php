@@ -19,12 +19,20 @@ if ($title === '' || mb_strlen($title) > 100)            $fail(422, 'Please add 
 if (mb_strlen($body) < 10 || mb_strlen($body) > 1000)    $fail(422, 'Your review should be between 10 and 1000 characters.');
 if (!db_row('SELECT product_id FROM products WHERE product_id = ? AND is_active = 1', [$productId])) $fail(404, 'Product not found.');
 
+$moderation = paila_review_settings();
+if (!$moderation['enabled']) $fail(403, 'Reviews are currently disabled.');
+$reviewText = mb_strtolower($title . "\n" . $body);
+foreach ($moderation['blocked'] as $word) {
+    if ($word !== '' && mb_strpos($reviewText, $word) !== false) $fail(422, 'Your review contains a blocked word. Please edit it and try again.');
+}
+
 try {
     paila_ensure_review_tables();
     if (db_row('SELECT review_id FROM reviews WHERE product_id = ? AND user_id = ?', [$productId, $userId])) {
         $fail(409, 'You have already reviewed this product.');
     }
-    db_exec('INSERT INTO reviews (product_id, user_id, rating, title, body) VALUES (?, ?, ?, ?, ?)', [$productId, $userId, $rating, $title, $body]);
+    $status = $moderation['autoApprove'] ? 'published' : 'hidden';
+    db_exec('INSERT INTO reviews (product_id, user_id, rating, title, body, status) VALUES (?, ?, ?, ?, ?, ?)', [$productId, $userId, $rating, $title, $body, $status]);
     echo json_encode(['ok' => true, 'review_id' => db_insert_id()]);
 } catch (Throwable $e) {
     db_log('review-submit', $e);

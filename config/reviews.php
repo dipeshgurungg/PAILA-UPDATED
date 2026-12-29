@@ -16,6 +16,19 @@ function paila_reviews_ready(): bool {
     return db_row("SHOW TABLES LIKE 'reviews'") && db_row("SHOW TABLES LIKE 'review_reports'");
 }
 
+/** Review moderation values saved by Admin > Settings. */
+function paila_review_settings(): array {
+    $raw = db_val("SELECT setting_value FROM app_settings WHERE setting_key='review_moderation'");
+    $saved = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($saved)) $saved = [];
+    $blocked = array_values(array_unique(array_filter(array_map(
+        fn($v) => mb_strtolower(trim((string)$v)),
+        is_array($saved['blocked'] ?? null) ? $saved['blocked'] : []
+    ), fn($v) => $v !== '')));
+    return ['enabled' => array_key_exists('enabled', $saved) ? (bool)$saved['enabled'] : true,
+            'autoApprove' => (bool)($saved['autoApprove'] ?? false), 'blocked' => $blocked];
+}
+
 /** Published reviews for a product, newest first. "Verified" = the reviewer has an order containing this product. */
 function paila_reviews(int $productId, int $viewerId = 0): array {
     if (!paila_reviews_ready()) return [];
