@@ -41,5 +41,6 @@ $n = count($items);
 <script src="assets/js/paila-shop.js?v=20261221"></script>
 <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
 <script src="assets/js/paila-demo-seed.js"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261230"></script></body>
+<script src="catalog-data.php"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261231"></script></body>
 </html>

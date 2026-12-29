@@ -189,7 +189,8 @@
 <div class="grid" id="g"></div>
 </main><div class="toast" id="t"></div>
 <script src="assets/js/paila-demo-seed.js"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261230"></script>
+<script src="catalog-data.php"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261231"></script>
 <script>
 var so="pop",OI=function(p,f){return'<svg class="oi'+(f?' f':'')+'" viewBox="0 0 24 24">'+p+'</svg>'},
 SO=[["pop","Popularity",OI('<path d="M12 2c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9.5z"/>',1)],["new","Newest First",OI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],["lo","Price: Low to High",OI('<path d="M12 20V5M6 11l6-6 6 6"/>')],["hi","Price: High to Low",OI('<path d="M12 4v15M6 13l6 6 6-6"/>')],["rate","Highest Rated",OI('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',1)],["disc","Most Discount",OI('<circle cx="12" cy="12" r="10"/><path d="M8.5 15.5l7-7"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/>')]];

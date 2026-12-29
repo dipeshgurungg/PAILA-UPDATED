@@ -54,7 +54,8 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 <div class="grid" id="g"></div>
 </main><div class="toast" id="t"></div>
 <script src="assets/js/paila-demo-seed.js"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261230"></script>
+<script src="catalog-data.php"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261231"></script>
 <script>
 var C=<?= $catalog ?>,IMG=<?= $images ?>;
 

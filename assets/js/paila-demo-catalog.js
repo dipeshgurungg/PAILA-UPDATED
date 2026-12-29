@@ -6,6 +6,13 @@
     catch (e) { return null; }
   }
   var P = load() || [];
+  /* Database products (catalog-data.php) win over the browser demo copy: photos always, other details once edited in Admin. */
+  (window.PAILA_DB || []).forEach(function (r) {
+    var p = P.filter(function (x) { return x.pid === r.pid; })[0];
+    if (!p) { if (r.name) P.push(Object.assign({ i: 'db' + r.pid, sub: '', disc: 0 }, r)); return; }
+    if (r.edited) { var sub = p.sub, deal = p.dsc && p.dsc.cat; Object.assign(p, r); p.del = 0; p.sub = sub; p.dsc = deal ? { cat: deal } : null; }
+    else if (r.thumb) { p.vcol = r.vcol; p.vimg = r.vimg; p.img = r.img; p.imgs = r.imgs; p.thumb = r.thumb; }
+  });
   var NOW = new Date(2025, 4, 31, 12, 0); /* same fixed "today" as the Admin demo; use server time with real data */
   var TAX = {}; try { TAX = JSON.parse(localStorage.getItem('paila.taxonomy')) || {}; } catch (e) {}
   var meta = function (c) { return (TAX.meta || {})[c] || {}; };
@@ -76,7 +83,7 @@
   var money = function (p) { return rs(sale(p)); };
   function price(el, p) { if (!el) return; var h = money(p) + (sale(p) < p.price ? ' <del style="opacity:.55;font-size:.8em">' + rs(p.price) + '</del>' : ''); if (el.dataset.pa !== h) { el.dataset.pa = h; el.innerHTML = h; } }
   var url = function (p) { return p.pid ? 'product.php?id=' + p.pid : 'product.php?demo=' + p.i; };
-  var img = function (p) { return ((p.vimg || []).filter(Boolean)[0] || (p.imgs || [])[0] || p.thumb || '').replace(/^\.\.\//, ''); };
+  var img = function (p) { return ((p.vimg || []).filter(Boolean)[0] || p.img || p.thumb || (p.imgs || [])[0] || '').replace(/^\.\.\//, ''); };
   function set(el, v) { if (el && el.textContent !== v) el.textContent = v; }
   function src(el, v) { if (el && v && el.getAttribute('src') !== v) el.setAttribute('src', v); }
 

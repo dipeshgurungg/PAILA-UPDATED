@@ -89,9 +89,9 @@ $orders = array_map(function ($o) use ($statusMap, $lines, $snaps) {
 // ── Wishlist (real PAILA product card data) ──────────────────────
 $wishRows = db_all(
     'SELECT p.product_id, p.product_name, p.price, v.variant_id,
-            (SELECT pi.image_url FROM product_images pi
-              WHERE pi.variant_id = v.variant_id
-              ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
+            (SELECT pi.image_url FROM product_variants pv JOIN product_images pi ON pi.variant_id = pv.variant_id
+              WHERE pv.product_id = p.product_id
+              ORDER BY pv.is_active DESC, pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
      FROM wishlist_items wi
      JOIN wishlists w      ON w.wishlist_id = wi.wishlist_id
      JOIN products p       ON p.product_id  = wi.product_id
