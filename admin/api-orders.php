@@ -21,6 +21,19 @@ try {
             paila_confirm_order((int) ($b['order_id'] ?? 0), (int) $u['user_id']);
             reply(['ok' => true]);
         }
+        if (in_array($b['action'] ?? '', ['assign', 'status'], true)) {
+            getDB()->begin_transaction();
+            try {
+                paila_admin_change_order((int) ($b['order_id'] ?? 0), $b['action'], $b, (int) $u['user_id']);
+                getDB()->commit();
+            } catch (Throwable $e) {
+                getDB()->rollback();
+                // Rule messages are safe to show; database errors are not.
+                if ($e instanceof RuntimeException && !$e instanceof mysqli_sql_exception) reply(['ok' => false, 'error' => $e->getMessage()], 409);
+                throw $e;
+            }
+            reply(['ok' => true]);
+        }
         if (($b['action'] ?? '') === 'read') {
             foreach (array_slice((array) ($b['ids'] ?? []), 0, 200) as $id) {
                 db_exec("UPDATE admin_notifications SET is_read=1 WHERE notification_id=? AND notification_type IN ('new_order','refund_due')", [(int) $id]);
@@ -29,7 +42,7 @@ try {
         }
         reply(['ok' => false, 'error' => 'Unknown action.'], 400);
     }
-    reply(['ok' => true, 'csrf' => admin_csrf_token()] + (isset($_GET['notes']) ? ['notes' => paila_admin_notes()] : ['orders' => paila_admin_orders()]));
+    reply(['ok' => true, 'csrf' => admin_csrf_token()] + (isset($_GET['notes']) ? ['notes' => paila_admin_notes()] : ['orders' => paila_admin_orders(), 'riders' => paila_admin_riders()]));
 } catch (PailaOrderError $e) {
     reply(['ok' => false, 'error' => $e->getMessage()], $e->status);
 } catch (Throwable $e) {

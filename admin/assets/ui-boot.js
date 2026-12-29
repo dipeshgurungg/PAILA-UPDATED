@@ -3,3 +3,13 @@
 try{if(sessionStorage.getItem('paila.booted'))window.__booted=true;else sessionStorage.setItem('paila.booted','1')}catch(e){}
 // signing out ends the session, so the next sign-in shows it once again
 document.addEventListener('click',function(e){if(e.target.closest('a[href="logout.php"]'))try{sessionStorage.removeItem('paila.booted')}catch(x){}},true);
+// Records never touch browser storage: paila.* keys live in memory, except display preferences.
+// Old browser values stay untouched and unread, so export-browser-data.php can still export them.
+(function(){
+  var P=window.Storage&&Storage.prototype; if(!P) return;
+  var mem=new Map(), get=P.getItem, set=P.setItem, del=P.removeItem;
+  function held(s,k){ try{ return s===window.localStorage && /^paila\./.test(k) && !/^paila\.(theme|navTop|motion)$/.test(k); }catch(e){ return false; } }
+  P.getItem=function(k){ return held(this,k) ? (mem.has(String(k))?mem.get(String(k)):null) : get.call(this,k); };
+  P.setItem=function(k,v){ if(held(this,k)) mem.set(String(k),String(v)); else set.call(this,k,v); };
+  P.removeItem=function(k){ if(held(this,k)) mem.delete(String(k)); else del.call(this,k); };
+})();

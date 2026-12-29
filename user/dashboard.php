@@ -39,8 +39,8 @@ $avatarInitial = mb_strtoupper(mb_substr($firstName, 0, 1));
 
 // ── Orders (+ item count, + rider if assigned) ───────────────────
 // DB status vocabulary -> dashboard UI status vocabulary.
-// (placed/assigned/accepted/out_for_delivery/delivered/cancelled)
-//  -> (placed/confirmed/packed/outfordelivery/delivered/cancelled)
+// (placed/confirmed/assigned/accepted/out_for_delivery/delivered/cancelled)
+//  the dashboard uses the same keys.
 $statusMap = PAILA_CUSTOMER_STATUS;
 
 $orderRows = db_all(
@@ -289,7 +289,11 @@ $dashboardData = [
     --status-closed-bg: #f1f5f9;  --status-closed-fg: #64748b;
     --status-delivered-bg: #dcfce7; --status-delivered-fg: #15803d;
     --status-shipped-bg: #dbeafe;   --status-shipped-fg: #1d4ed8;
-    --status-outfordelivery-bg: #ffedd5; --status-outfordelivery-fg: #c2410c;
+    --status-out_for_delivery-bg: #ffedd5; --status-out_for_delivery-fg: #c2410c;
+    --status-placed-bg: #ffedd5; --status-placed-fg: #c2410c;
+    --status-confirmed-bg: #ede9fe; --status-confirmed-fg: #6d28d9;
+    --status-assigned-bg: #dbeafe; --status-assigned-fg: #1d4ed8;
+    --status-accepted-bg: #dbeafe; --status-accepted-fg: #1d4ed8;
     --status-cancelled-bg: #fee2e2; --status-cancelled-fg: #b91c1c;
 
     --radius-lg: 14px;
@@ -919,10 +923,11 @@ $dashboardData = [
         <div class="pd-header-row"><h1 class="pd-title">My Orders</h1></div>
         <div class="pd-tabs" id="ordersTabs">
           <button class="pd-tab is-active" data-filter="all">All Orders</button>
-          <button class="pd-tab" data-filter="placed">Pending</button>
+          <button class="pd-tab" data-filter="placed">Placed</button>
           <button class="pd-tab" data-filter="confirmed">Confirmed</button>
-          <button class="pd-tab" data-filter="packed">Packed</button>
-          <button class="pd-tab" data-filter="shipped">Shipped</button>
+          <button class="pd-tab" data-filter="assigned">Assigned</button>
+          <button class="pd-tab" data-filter="accepted">Accepted</button>
+          <button class="pd-tab" data-filter="out_for_delivery">Out for Delivery</button>
           <button class="pd-tab" data-filter="delivered">Delivered</button>
           <button class="pd-tab" data-filter="cancelled">Cancelled</button>
         </div>
@@ -1058,11 +1063,11 @@ $dashboardData = [
 
   var STATUS_LABELS = {
     open: "Open", progress: "In Progress", resolved: "Resolved", closed: "Closed",
-    outfordelivery: "Out for Delivery", shipped: "Shipped", delivered: "Delivered",
-    placed: "Pending", confirmed: "Confirmed", packed: "Packed", cancelled: "Cancelled"
+    placed: "Placed", confirmed: "Confirmed", assigned: "Assigned", accepted: "Accepted",
+    out_for_delivery: "Out for Delivery", delivered: "Delivered", cancelled: "Cancelled"
   };
-  var STAGE_ORDER = ["placed", "confirmed", "packed", "shipped", "outfordelivery", "delivered"];
-  var TRACK_STAGE_LABELS = ["Placed", "Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
+  var STAGE_ORDER = ["placed", "confirmed", "assigned", "accepted", "out_for_delivery", "delivered"];
+  var TRACK_STAGE_LABELS = ["Placed", "Confirmed", "Assigned", "Accepted", "Out for Delivery", "Delivered"];
 
   function esc(s) {
     var d = document.createElement("div");

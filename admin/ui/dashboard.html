@@ -713,11 +713,11 @@ select option::checkmark{display:none}}</style></head>
     (CM.x||[]).forEach(function(x){ var d=ymd(new Date(x.joined)); if(!seen[x.k]&&d>=r[0]&&d<=r[1]&&!(CM.p&&CM.p[x.k]&&CM.p[x.k].del)) n++; }); return n; }
   function trend(el,cur,prev){ var t=el.querySelector('.trend'); if(!t) return; var svg=t.querySelector('svg'); if(prev==null){ t.style.visibility='hidden'; return; } t.style.visibility='';
     var up=cur>=prev, pc=prev?Math.abs((cur-prev)/prev*100):(cur?100:0); t.className='trend '+(up?'up':'down'); svg.innerHTML=up?'<path d="M5 15 12 8l7 7"/>':'<path d="M5 9 12 16l7-7"/>'; t.innerHTML=''; t.appendChild(svg); t.appendChild(document.createTextNode(pc.toFixed(1)+'% ')); var g=document.createElement('span'); g.className='grey'; g.textContent='vs previous period'; t.appendChild(g); }
-  var ST={delivered:['b-delivered','Delivered'],'out-for-delivery':['b-shipped','Out for Delivery'],shipped:['b-shipped','Shipped'],packed:['b-processing','Packed'],confirmed:['b-processing','Confirmed'],processing:['b-processing','Processing'],pending:['b-pending','Pending'],cancelled:['b-pending','Cancelled']};
+  var ST={placed:['b-pending','Placed'],assigned:['b-processing','Assigned'],accepted:['b-processing','Accepted'],out_for_delivery:['b-shipped','Out for Delivery'],delivered:['b-delivered','Delivered'],'out-for-delivery':['b-shipped','Out for Delivery'],shipped:['b-shipped','Shipped'],packed:['b-processing','Packed'],confirmed:['b-processing','Confirmed'],processing:['b-processing','Processing'],pending:['b-pending','Pending'],cancelled:['b-pending','Cancelled']};
   function render(){
     var O=js('paila.orders.v1',[]).filter(function(o){ return o&&o.items&&o.date; }), r=rangeOf($('dRange').value), pr=prevOf(r), L=O.filter(function(o){ return inR(o,r); }), P=pr?O.filter(function(o){ return inR(o,pr); }):null;
     $('dCust').hidden=$('dRange').value!=='custom'; $('dCust').style.display=$('dCust').hidden?'none':'flex';
-    var S=document.querySelectorAll('.stats .stat'), pend=function(A){ return A.filter(function(o){ return o.status==='pending'; }).length; };
+    var S=document.querySelectorAll('.stats .stat'), pend=function(A){ return A.filter(function(o){ return o.status==='placed'||o.status==='pending'; }).length; };
     var V=[[money(rev(L)),rev(L),P&&rev(P)],[L.length.toLocaleString('en-US'),L.length,P&&P.length],[custCount(L,r).toLocaleString('en-US'),custCount(L,r),P&&custCount(P,pr)],[pend(L).toLocaleString('en-US'),pend(L),P&&pend(P)]];
     S.forEach(function(c,i){ if(!V[i]) return; c.querySelector('.stat-value').textContent=V[i][0]; trend(c,V[i][1],V[i][2]); });
     /* sales by location: the hubs set up in Settings */

@@ -2112,7 +2112,7 @@ function wire(){if(busy)return;busy=1;try{
  kpi('orders','Completed Orders',null,f0(done.length),tr(done.length,pdone.length,true));
  kpi('orders','Cancelled Orders',null,f0(canc.length),tr(canc.length,pcan.length,false));
  kpi('orders','Avg. Delivery Time','In Progress',f0(fl.length),tr(fl.length,pfl.length,true));
- const pr=['pending','confirmed','processing','packed'],sh=['shipped','out-for-delivery'];
+ const pr=['placed','confirmed','assigned','accepted','pending','processing','packed'],sh=['out_for_delivery','shipped','out-for-delivery'];
  donut('orders',[{n:'Delivered',v:done.length},{n:'Processing',v:cur.filter(o=>pr.includes(o.status)).length},{n:'Shipped',v:cur.filter(o=>sh.includes(o.status)).length},{n:'Cancelled',v:canc.length}],[f0(cur.length),'Total orders']);
  const ms=document.querySelectorAll('#orders .mini-stat'),mk=(i,l,v)=>{if(ms[i]){ms[i].querySelector('small').textContent=l;ms[i].querySelector('strong').textContent=v}};
  mk(0,'Completion rate',cur.length-canc.length?p1(pc(done.length,cur.length-canc.length)):'—');mk(1,'Cancellation rate',cur.length?p1(pc(canc.length,cur.length)):'—');mk(2,'Awaiting dispatch',f0(cur.filter(o=>pr.includes(o.status)).length));

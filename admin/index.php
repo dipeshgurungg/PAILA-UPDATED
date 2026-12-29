@@ -1,7 +1,27 @@
 <?php
 require_once __DIR__ . '/includes/layout.php';
 admin_user();
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) { readfile(__DIR__ . '/ui/dashboard.html'); exit; } // UI stage: demo data, ?legacy=1 shows the working page
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) { 
+    // same UI, database rows instead of sample data
+    require_once __DIR__.'/includes/orders-data.php';
+    $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
+    $orders=[];
+    foreach(db_all('SELECT o.order_id,o.total_amount,o.order_status,o.payment_method,o.placed_at,u.full_name,u.phone,a.city FROM orders o JOIN users u ON u.user_id=o.user_id LEFT JOIN addresses a ON a.address_id=o.address_id') as $o)
+        $orders[]=['id'=>paila_ui_id((int)$o['order_id']),'customer'=>$clean($o['full_name']),'phone'=>$clean($o['phone']),'city'=>$clean($o['city']),'payment'=>$o['payment_method']==='esewa'?'eSewa':'Cash on Delivery','date'=>str_replace(' ','T',$o['placed_at']),'status'=>$o['order_status'],'items'=>[['qty'=>1,'price'=>(float)$o['total_amount']]]];
+    $products=[];
+    foreach(db_all('SELECT p.product_name,p.is_active,c.category_name,COALESCE(SUM(v.stock_quantity),0) stock FROM products p JOIN categories c ON c.category_id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.product_id AND v.is_active=1 GROUP BY p.product_id,p.product_name,p.is_active,c.category_name') as $p)
+        $products[]=['name'=>$clean($p['product_name']),'cat'=>$clean($p['category_name']),'stock'=>(int)$p['stock'],'status'=>$p['is_active']?'active':'inactive'];
+    $hubs=[];foreach(db_all("SELECT city_name FROM service_areas WHERE status='active' ORDER BY city_name") as $h)$hubs[]=['name'=>$clean($h['city_name'])];
+    $pre='';
+    foreach(['paila.orders.v1'=>$orders,'paila.products.v2'=>$products,'paila.hubs.v1'=>$hubs,'paila.customers.v1'=>(object)[]] as $k=>$v)
+        $pre.='localStorage.setItem('.json_encode($k).','.json_encode(json_encode($v,JSON_INVALID_UTF8_SUBSTITUTE),JSON_HEX_TAG|JSON_HEX_AMP).');';
+    $html=file_get_contents(__DIR__.'/ui/dashboard.html');
+    foreach(["<script>/* the dataset's own 'today'"=>'<script>'.$pre."</script>\n<script>/* the dataset's own 'today'","seedIf('paila.orders.v1','orders.php'); seedIf('paila.products.v2','products.php');"=>''] as $from=>$to){
+        if(substr_count($html,$from)!==1){http_response_code(500);exit('Dashboard template changed; data not connected.');}
+        $html=str_replace($from,$to,$html);
+    }
+    echo $html;exit;
+ } // UI stage: demo data, ?legacy=1 shows the working page
 $day = fn($k,$d) => preg_match('/^\d{4}-\d\d-\d\d$/', (string)($_GET[$k] ?? '')) ? $_GET[$k] : $d;
 $tabs = ['7D'=>'-6 days','30D'=>'-29 days','3M'=>'-3 months','6M'=>'-6 months'];
 $tab = isset($tabs[$_GET['range'] ?? '']) ? $_GET['range'] : (isset($_GET['from']) ? '' : '30D');

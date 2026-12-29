@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="assets/ui-boot.js"></script><script src="assets/ui-demo-data.js"></script><script src="../assets/js/paila-demo-seed.js"></script><script>window.__PG="transactions"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+<head><script src="assets/ui-boot.js"></script><script>window.__PG="transactions"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__T=function(m,type){var d=document;if(!d.body)return;m=String(m==null?'':m);type=type||(/delet|remov|cancel|inactive|deactivat|disabled/i.test(m)?'warn':/fail|error|could not|invalid|only .* allowed|larger|full|unable|not found/i.test(m)?'err':'ok');if(type!=='warn'&&type!=='err')type='ok';
 var C=d.getElementById('ptc');if(!C){C=d.createElement('div');C.id='ptc';C.setAttribute('aria-live','polite');d.body.appendChild(C);}
 var IC={ok:'<path d="m5 12 4.5 4.5L19 7"/>',warn:'<path d="M12 7v6M12 17h.01"/>',err:'<path d="m7 7 10 10M17 7 7 17"/>'};
@@ -8,7 +8,7 @@ var t=d.createElement('div');t.className='xtoast '+type;t.setAttribute('role','s
 while(C.children.length>3)C.firstChild.remove();
 var k=function(){if(!t.parentNode)return;t.classList.add('out');setTimeout(function(){t.remove()},220)},tm=setTimeout(k,3500);t.querySelector('button').addEventListener('click',function(){clearTimeout(tm);k()});
 var MOD={orders:'Orders',customers:'Customers',products:'Products',categories:'Products',discounts:'Products',riders:'Riders',reviews:'Reviews','support-tickets':'Support',settings:'Settings',analytics:'Analytics',reports:'Reports',expenses:'Expenses',suppliers:'Suppliers'}[window.__PG];
-if(MOD&&type!=='err'&&!window.__na&&!/select|nothing|skipped|coming soon|no .* (selected|match)/i.test(m)){try{var K='paila.audit.v1',a=JSON.parse(localStorage.getItem(K)||'[]');if(!(a[0]&&a[0].d===m&&Date.now()-a[0].ts<1500)){a.unshift({ts:Date.now(),mod:MOD,act:/delet|remov|cancel/i.test(m)?'Delete':/add|creat|new |placed|upload/i.test(m)?'Create':/export/i.test(m)?'Export':'Update',d:m});localStorage.setItem(K,JSON.stringify(a.slice(0,500)));}}catch(e){}}};
+if(MOD&&type!=='err'&&!window.__na&&!/select|nothing|skipped|coming soon|no .* (selected|match)/i.test(m)){}};
 (function(){var st=document.createElement('style');st.textContent='#ptc{position:fixed;top:76px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 24px));pointer-events:none}.xtoast{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px 16px 16px;border:1px solid var(--b);border-radius:12px;background:var(--bg);color:var(--c);font:500 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 12px 30px -12px rgba(16,24,54,.3);animation:ptin .42s cubic-bezier(.2,.9,.3,1.08)}.xtoast.out{opacity:0;transform:translateX(30px);transition:.22s}.xtoast::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--k);transform-origin:left;animation:ptbar 3.5s linear forwards}.xtoast .xtk{flex:0 0 28px;height:28px;border-radius:50%;background:var(--k);display:grid;place-items:center}.xtoast svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.xtoast .xtm{flex:1;min-width:0;word-break:break-word}.xtoast button{border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 2px;opacity:.8}.xtoast.ok{--b:#BFE5CB;--bg:#EAF7EE;--c:#146C37;--k:#1A9B4A}.xtoast.warn{--b:#F6D9A0;--bg:#FFF4E0;--c:#8A5200;--k:#E08A00}.xtoast.err{--b:#F5C0C0;--bg:#FDECEC;--c:#A11A1A;--k:#D93025}html.dark .xtoast.ok{--b:#245c3a;--bg:#12301f;--c:#8fe0ae}html.dark .xtoast.warn{--b:#6b4a12;--bg:#33260c;--c:#f2c673}html.dark .xtoast.err{--b:#6b2222;--bg:#331414;--c:#f4a3a3}@keyframes ptin{from{opacity:0;transform:translateX(60px)}}@keyframes ptbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}@media(max-width:640px){#ptc{top:70px;right:12px;left:12px;width:auto}}';document.head.appendChild(st);
 (function(){var x=document.createElement('style');x.textContent='@keyframes dIn{from{opacity:0;transform:translateY(12px)}}@keyframes dFade{from{opacity:0}}@keyframes dPop{from{opacity:0;transform:scale(.96)}}@media(prefers-reduced-motion:no-preference){#dv:not([hidden]),#iv:not([hidden]),#fv:not([hidden]),.cpanel,.dpage,.rmov.open .rmdl,.dov.open .dlg,.fm-ov.open .fm,.cdov.open .cdbox{animation:dIn .3s cubic-bezier(.2,.8,.3,1)}#dv:not([hidden])>*:not(:first-child),.cpanel>.cg2,.cpanel .dc{animation:dIn .38s .06s cubic-bezier(.2,.8,.3,1) both}.qv.open .qb>*{animation:dFade .3s ease-out both}.qv.open .qb>*:nth-child(2){animation-delay:.04s}.qv.open .qb>*:nth-child(3){animation-delay:.08s}.qv.open .qb>*:nth-child(4){animation-delay:.12s}}';document.head.appendChild(x)})();
 })();
@@ -744,7 +744,7 @@ window.addEventListener('load',function(){ setTimeout(function(){ document.getEl
 'use strict';
 /* Standalone module. A payment is NOT an order stage: each record keeps its own event timestamps (ev) and every
    status below is derived from them. Delivery never marks COD paid; only ev.cc (cash collected) does.
-   shortcut: localStorage stands in for the payments table, swap load()/save() for API calls when the backend exists. */
+   Data comes from api-transactions.php. */
 var KEY='paila.customer-transactions.v1', TODAY=new Date(), SIZE=10;
 var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var $=function(i){return document.getElementById(i)}, p2=function(n){return String(n).padStart(2,'0')};
@@ -798,13 +798,8 @@ function seed(){var E='eSewa',C='COD';return{v:1,tx:[
  {id:'RFD-9005',tx:'TXN-48214',amount:1499,method:'eSewa',ref:'DEMO-RFD-9005',at:ts('05-24 16:00'),status:'Completed'}]}}
 
 var DB, S={q:'',pay:'all',st:'all',range:'all',from:'',to:'',sort:'new',card:null,page:1};
-function load(){var old={},s={},o=[];try{s=JSON.parse(localStorage.getItem(KEY))||{};o=JSON.parse(localStorage.getItem('paila.orders.v1'))||[]}catch(e){}
-(s.tx||[]).forEach(function(t){if(!t.demo)old[t.orderId]=t});
-return{v:1,rf:s.real&&s.rf||[],real:true,tx:o.map(function(o){var d=new Date(o.date),at=isNaN(d)?nowIso():ymd(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())+':00',p=old[o.id],ev=p?p.ev:{pl:at};
-if(o.status==='cancelled'&&!ev.ca)ev.ca=at;if(o.status==='delivered'&&!ev.dl)ev.dl=at;
-if(o.deliveredAt)ev.dl=o.deliveredAt;if(/sewa/i.test(o.payment)){if(!ev.pc&&!ev.pf)ev.pc=ev.pl||at}else if(o.status==='delivered'&&!ev.cc)ev.cc=ev.dl=o.deliveredAt||ev.dl;
-return{rider:o.rider,id:'TXN-'+String(o.id).replace(/\D/g,''),orderId:o.id,cust:{id:'',name:o.customer||'',phone:o.phone||'',email:o.email||''},address:o.address||o.city||'',method:/sewa/i.test(o.payment)?'eSewa':'COD',amount:(o.items||[]).reduce(function(s,i){return s+i.price*i.qty},0),ev:ev}})}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Storage is full. Changes will be lost on reload.')}}
+function load(){return DB||{v:1,rf:[],tx:[]}}
+function save(){} /* read-only view of MySQL */
 
 /* ---------- derived state ---------- */
 function rfs(id){return DB.rf.filter(function(r){return r.tx===id})}
@@ -816,7 +811,7 @@ function payState(t){var e=t.ev,r=refunded(t.id);
 function orderState(t){var e=t.ev;if(e.ca)return'cancelled';if(e.df)return'deliveryFailed';if(e.dl)return'delivered';if(e.of)return'ofd';if(e.pr)return'processing';
   if(t.method==='eSewa'&&!e.pc)return e.pf?'notConfirmed':'awaitingPayment';return'placed'}
 var PS={paid:['Paid','p-delivered'],awaiting:['Awaiting Collection','p-confirmed'],collected:['Collected','p-delivered'],pending:['Pending','p-pending'],failed:['Failed','p-cancelled'],refunded:['Refunded','p-refunded'],partial:['Partially Refunded','p-partial'],na:['Not Applicable','p-na']};
-var OS={placed:['Order Placed','p-pending'],processing:['Processing','p-processing'],ofd:['Out for Delivery','p-ofd'],delivered:['Delivered','p-delivered'],cancelled:['Cancelled','p-cancelled'],deliveryFailed:['Delivery Failed','p-cancelled'],awaitingPayment:['Awaiting Payment','p-pending'],notConfirmed:['Not Confirmed','p-cancelled']};
+var OS={placed:['Order Placed','p-pending'],processing:['Accepted','p-processing'],ofd:['Out for Delivery','p-ofd'],delivered:['Delivered','p-delivered'],cancelled:['Cancelled','p-cancelled'],deliveryFailed:['Delivery Failed','p-cancelled'],awaitingPayment:['Awaiting Payment','p-pending'],notConfirmed:['Not Confirmed','p-cancelled']};
 var RS={Completed:'p-delivered',Processing:'p-processing',Pending:'p-pending',Failed:'p-cancelled'};
 var pill=function(m,k){return '<span class="pill '+m[k][1]+'"><i></i>'+m[k][0]+'</span>'};
 function D(t){var e=t.ev,es=t.method==='eSewa';return{t:t,ps:payState(t),when:es?(e.pc||e.pf||e.pl):(e.cc||e.pl),cap:es?(e.pc?'Paid':e.pf?'Failed':'Created'):(e.cc?'Collected':'Created')}}
@@ -869,25 +864,25 @@ function steps(t){var e=t.ev,cod=t.method==='COD',s=[],term=!!(e.ca||e.df||e.pf)
   add('pl','cart','Order Placed',e.pl);
   if(!cod){if(e.pf){add('pf','x','Payment Failed',e.pf,t.why,'bad');return s}
     if(!e.pc){add('pc','clock','Payment Confirmed',null,'Waiting for eSewa to confirm the payment','warn');return s}
-    add('pc','pay','Payment Confirmed',e.pc,'eSewa reference '+ref(t)+' (sample)',null,1)}
-  [['pr','box','Processing'],['of','truck','Out for Delivery'],['dl','ok','Delivered']].forEach(function(a){if(e[a[0]])add(a[0],a[1],a[2],e[a[0]],a[0]==='of'&&t.rider?'Rider: '+t.rider.name:'');else if(!term)add(a[0],a[1],a[2],null)});
+    add('pc','pay','Payment Confirmed',e.pc,'eSewa reference '+ref(t),null,1)}
+  [['pr','box','Accepted'],['of','truck','Out for Delivery'],['dl','ok','Delivered']].forEach(function(a){if(e[a[0]])add(a[0],a[1],a[2],e[a[0]],a[0]==='of'&&t.rider?'Rider: '+t.rider.name:'');else if(!term)add(a[0],a[1],a[2],null)});
   if(e.ca)add('ca','x','Cancelled',e.ca,t.why,'bad');if(e.df)add('df','x','Delivery Failed',e.df,t.why,'bad');
   if(cod&&!term){if(e.cc)add('cc','cash','Cash Collected / Payment Confirmed',e.cc,(money(t.amount))+' collected by '+esc(t.rider.name)+(t.sim?' · Simulated (demo), not a real rider confirmation':''),null,1);
     else add('cc','cash','Cash Collected / Payment Confirmed',null,e.dl?'Delivered, but the rider has not confirmed cash collection':'Collected only after delivery',e.dl?'warn':'todo')}
   if(!term){var last=-1;s.forEach(function(x,i){if(x.state==='done')last=i});if(last>-1&&last<s.length-1)s[last].state='current'}
   return s}
-var ref=function(t){return 'DEMO-ESW-'+t.id.slice(4)};
+var ref=function(t){return t.esewaRef?esc(t.esewaRef):'Not recorded'};
 var kv=function(a){return '<dl class="kv">'+a.map(function(p){return '<div'+(p[2]?' class="w"':'')+'><dt>'+p[0]+'</dt><dd>'+p[1]+'</dd></div>'}).join('')+'</dl>'};
 var back='<svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 function detail(t){var x=D(t),e=t.ev,cod=t.method==='COD',c=t.cust,rf=rfs(t.id),os=orderState(t),done=refunded(t.id),h,pay,nm=function(v){return v?esc(v):'<span class="mute">Not available</span>'};
   var dlv=e.dl?'Delivered '+fmt(e.dl).s+(t.rider?' by '+esc(t.rider.name):''):e.df?'Delivery failed '+fmt(e.df).s+(t.rider?' ('+esc(t.rider.name)+')':''):e.ca?'Not delivered, order cancelled':e.of?'Out for delivery'+(t.rider?' with '+esc(t.rider.name):''):'<span class="mute">Not delivered yet</span>';
   if(!cod){var ok=!!e.pc&&!e.pf;
-    pay='<h3>Payment Confirmation</h3>'+kv([['Confirmation status',e.pf?'Failed':ok?'Confirmed':'Pending'],ok?['Confirmed at',fmt(e.pc).d+' · '+fmt(e.pc).t]:null,['eSewa reference',ok?ref(t)+' <span class="mute">(sample reference, not verified)</span>':'<span class="mute">Not issued</span>'],ok?['Amount paid',money(t.amount)]:null].filter(Boolean))
+    pay='<h3>Payment Confirmation</h3>'+kv([['Confirmation status',e.pf?'Failed':ok?'Confirmed':'Pending'],ok?['Confirmed at',fmt(e.pc).d+' · '+fmt(e.pc).t]:null,['eSewa reference',ok?ref(t)+'':'<span class="mute">Not issued</span>'],ok?['Amount paid',money(t.amount)]:null].filter(Boolean))
       +'<div class="pnote">'+(e.pf?esc(t.why)+' This record is kept as failed and is not counted as received.':ok?(e.ca?'Order cancelled after payment. Any refund appears under Refund Information.':'Payment confirmed by eSewa.'):'Payment is not confirmed, so it is not marked as paid. '+esc(t.why||''))+'</div>'}
   else{h=e.cc?kv([['Collection status','Collected'],['Amount collected',money(t.amount)],['Collected at',fmt(e.cc).d+' · '+fmt(e.cc).t],['Responsible rider',esc(t.rider.name)],['Confirmation',t.sim?'Simulated (demo)':'Confirmed by rider']]):kv([['Collection status',x.ps==='na'?'Not Applicable':'Awaiting Collection'],[x.ps==='na'?'Amount collected':'Amount outstanding',x.ps==='na'?money(0):money(t.amount)]]);
     pay='<h3>Cash Collection</h3>'+h+'<div class="pnote">'+(e.cc?'Cash collected after delivery. This updates the existing record; no second transaction is created.':e.ca?'Order cancelled before delivery. No cash was collected and no refund is due.':e.df?'Delivery failed. No cash was collected and no refund is due.':e.dl?'Delivered '+fmt(e.dl).s+', but cash collection is not confirmed yet. Delivery is not payment.':'Cash is due when the order is delivered.')+'</div>'
-      +(e.dl&&!e.cc&&!e.ca&&!e.df&&t.rider?'<div class="demo-box"><span><b>Demo control.</b> Simulates the rider confirming cash. Real confirmations will come from the Rider Dashboard.</span><button class="btn" type="button" data-sim="'+t.id+'">Simulate cash collection</button></div>':'')}
-  var rsec=rf.length||(!cod&&e.pc&&e.ca)?'<div class="sec"><h3>Refund Information</h3>'+(rf.length?rf.map(function(r){return '<div class="rf"><div class="rf-h"><span>− '+money(r.amount)+' refund</span><span class="pill '+RS[r.status]+'"><i></i>'+r.status+'</span></div>'+kv([['Refund ID',r.id],['Refund method',esc(r.method)],['Refund reference',r.ref?r.ref+' <span class="mute">(sample)</span>':'<span class="mute">Not issued yet</span>'],['Refund date',fmt(r.at).d+' · '+fmt(r.at).t]])+'</div>'}).join('')+'<div class="rsum"><div><span>Original payment</span><span>'+money(t.amount)+' · '+(cod?'Collected':'Paid')+'</span></div><div><span>Completed refunds</span><span>− '+money(done)+'</span></div><div class="t"><span>Retained amount</span><span>'+money(t.amount-done)+'</span></div></div>':'<div class="pnote">The order was cancelled after payment, but no refund record exists yet. Refunds are handled in Returns &amp; Cancellations.</div>')+'</div>':'';
+      }
+  var rsec=rf.length||(!cod&&e.pc&&e.ca)?'<div class="sec"><h3>Refund Information</h3>'+(rf.length?rf.map(function(r){return '<div class="rf"><div class="rf-h"><span>− '+money(r.amount)+' refund</span><span class="pill '+RS[r.status]+'"><i></i>'+r.status+'</span></div>'+kv([['Refund ID',r.id],['Refund method',esc(r.method)],['Refund reference',r.ref?r.ref+'':'<span class="mute">Not issued yet</span>'],['Refund date',fmt(r.at).d+' · '+fmt(r.at).t]])+'</div>'}).join('')+'<div class="rsum"><div><span>Original payment</span><span>'+money(t.amount)+' · '+(cod?'Collected':'Paid')+'</span></div><div><span>Completed refunds</span><span>− '+money(done)+'</span></div><div class="t"><span>Retained amount</span><span>'+money(t.amount-done)+'</span></div></div>':'<div class="pnote">The order was cancelled after payment, but no refund record exists yet. Refunds are handled in Returns &amp; Cancellations.</div>')+'</div>':'';
   var tl=steps(t).map(function(s){return '<li class="'+s.state+(s.m?' m':'')+'"><div class="tn2">'+ico(s.i)+'</div><div><div class="tt2">'+s.title+'</div><div class="tm3">'+(s.at?fmt(s.at).s:s.state==='warn'?'Awaiting':'Pending')+'</div>'+(s.note?'<div class="tm3">'+s.note+'</div>':'')+'</div></li>'}).join('');
   return '<button type="button" class="dr-back" data-back>'+back+'Back to Transactions</button><div class="dr-title"><h2>'+t.id+'</h2>'+pill(PS,x.ps)+'</div><div class="dr-sub">'+mname(t.method)+' · Created '+fmt(e.pl).d+(t.demo?' · Demonstration data':'')+'</div>'
   +'<div class="txd"><div class="card"><div class="sec"><h3>Transaction Overview</h3>'+kv([['Transaction ID',t.id],['Order ID',esc(t.orderId)],['Payment method','<span class="chip">'+payIco(t.method)+mname(t.method)+'</span>'],[cod?'Order amount':'Transaction amount',money(t.amount)],['Payment status',pill(PS,x.ps)],['Transaction created',fmt(e.pl).d+' · '+fmt(e.pl).t]])+'</div>'
@@ -997,7 +992,7 @@ function docModel(t,kind){var x=D(t),e=t.ev,cod=t.method==='COD',n=t.id.slice(4)
   return{kind:kind,title:kind==='invoice'?'INVOICE':'PAYMENT RECEIPT',number:(kind==='invoice'?'INV-':'RCP-')+n,inv:'INV-'+n,txn:t.id,orderId:'#'+t.orderId,issued:f(kind==='invoice'?e.pl:at),orderDate:f(e.pl),
    customer:{name:t.cust.name,phone:t.cust.phone,email:t.cust.email,addr:t.address,city:''},items:(ITEMS[n]||[]).map(function(i){return{name:i[0],variant:i[1],qty:i[2],price:i[3],sub:i[2]*i[3]}}),
    subtotal:t.amount,total:t.amount,due:(ps==='pending'||ps==='awaiting')?t.amount:0,money:money,method:cod?'Cash on Delivery (COD)':'eSewa',status:PS[ps][0],stamp:{txt:txt,tone:tone},
-   ref:cod?'Not applicable (cash payment)':e.pc?ref(t)+' (sample)':'Not issued',paidAt:at?f(at):'',by:at&&cod?t.rider.name:'',amountReceived:at?t.amount:0}}
+   ref:cod?'Not applicable (cash payment)':e.pc?ref(t):'Not issued',paidAt:at?f(at):'',by:at&&cod?t.rider.name:'',amountReceived:at?t.amount:0}}
 function docAction(id,kind,act){var t=byId(id);if(!t)return;if(kind==='receipt'&&!recvAt(t)){toast('A receipt is available only after payment is received');return}
   var m=docModel(t,kind);if(act==='view')location.hash='txn/'+id+'/'+kind;else if(act==='print')printDoc(m);else downloadPdf(m)}
 function docView(t,kind){var a=function(k,l,c){return '<button class="btn'+c+'" type="button" data-doc="'+kind+'" data-id="'+t.id+'" data-act="'+k+'">'+l+'</button>'};
@@ -1053,7 +1048,8 @@ document.addEventListener('click',function(e){var dt=e.target.closest('.dots[dat
   else if(r)location.hash='txn/'+r.dataset.id;
   else if(p){var cur=S.page,v=p.dataset.p;S.page=v==='prev'?cur-1:v==='next'?cur+1:+v;renderTable()}});
 window.addEventListener('hashchange',function(){closeMenu();route()});window.addEventListener('resize',closeMenu);window.addEventListener('scroll',function(){if(Date.now()-mAt>250)closeMenu()},true);
-DB=load();save();syncControls();route();
+DB=load();syncControls();route();
+fetch('api-transactions.php',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);DB={v:1,tx:j.tx,rf:j.rf};route();renderAll()}).catch(function(e){toast(e.message||'Could not load transactions.')});
 })();
 </script>
 <script id="csJs">(function(){var O=null;function close(){if(O){O.m.remove();O.b.setAttribute('aria-expanded','false');O=null;}}

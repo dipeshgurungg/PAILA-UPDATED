@@ -774,6 +774,12 @@ for(var k=0;k<238;k++){
 var LABEL={pending:'Pending',confirmed:'Confirmed',processing:'Processing',packed:'Packed',shipped:'Shipped','out-for-delivery':'Out for Delivery',delivered:'Delivered',cancelled:'Cancelled'};
 var PCLS={pending:'p-pending',confirmed:'p-confirmed',processing:'p-processing',packed:'p-packed',shipped:'p-shipped','out-for-delivery':'p-ofd',delivered:'p-delivered',cancelled:'p-cancelled'};
 var RANK={pending:0,confirmed:1,processing:2,packed:2,shipped:3,'out-for-delivery':3,delivered:4,cancelled:-1};
+/* live mode: statuses are the orders.order_status values from the database */
+if(window.PAILA_LIVE){
+  LABEL={placed:'Placed',confirmed:'Confirmed',assigned:'Assigned',accepted:'Accepted',out_for_delivery:'Out for Delivery',delivered:'Delivered',cancelled:'Cancelled'};
+  PCLS={placed:'p-pending',confirmed:'p-confirmed',assigned:'p-processing',accepted:'p-packed',out_for_delivery:'p-ofd',delivered:'p-delivered',cancelled:'p-cancelled'};
+  RANK={placed:0,confirmed:1,assigned:2,accepted:2,out_for_delivery:3,delivered:4,cancelled:-1};
+}
 function total(o){ if(o.total!==undefined) return o.total; return o.items.reduce(function(s,i){ return s+i.price*i.qty; },0); }
 function money(n){ return 'Rs. '+n.toLocaleString('en-US'); }
 
@@ -802,6 +808,7 @@ function thumbKinds(o){ return o.thumbs || o.items.slice(0,2).map(function(i){ r
 var S={q:'',pay:'all',range:'all',from:'',to:'',card:null,page:1,size:10,sel:new Set()};
 /* a summary card = a group of statuses (Processing includes Packed, Out for Delivery includes Shipped) so its count always equals the rows it shows */
 var CARD_ST={pending:['pending'],confirmed:['confirmed'],processing:['processing','packed'],ofd:['out-for-delivery','shipped'],delivered:['delivered'],cancelled:['cancelled']};
+if(window.PAILA_LIVE) CARD_ST={placed:['placed'],confirmed:['confirmed'],assigned:['assigned'],accepted:['accepted'],out_for_delivery:['out_for_delivery'],delivered:['delivered'],cancelled:['cancelled']};
 function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function rangeOf(k){   /* presets count back from the dataset's "today" (May 31, 2025), the same day new orders are clamped to */
   var t=dsToday(); var d=function(n){ var x=new Date(t); x.setDate(x.getDate()+n); return ymd(x); };
@@ -836,7 +843,11 @@ var STATS=[['total','Total Orders','rgba(22,119,255,.14)','#1677FF','<ellipse cx
  ['ofd','Out for Delivery','rgba(30,136,255,.14)','#1E88FF','<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'],
  ['delivered','Delivered','rgba(34,180,90,.16)','#22B45A','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'],
  ['cancelled','Cancelled','rgba(239,68,68,.15)','#EF4444','<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>']];
+if(window.PAILA_LIVE){ var ICO={}; STATS.forEach(function(s){ ICO[s[0]]=s; });
+  var card=function(k,from){ var s=ICO[from].slice(); s[0]=k; s[1]=LABEL[k]; return s; };
+  STATS=[ICO.total,card('placed','pending'),card('confirmed','confirmed'),card('assigned','processing'),card('accepted','processing'),card('out_for_delivery','ofd'),card('delivered','delivered'),card('cancelled','cancelled')]; }
 function counts(){
+  if(window.PAILA_LIVE){ var n={total:ORDERS.length}; Object.keys(LABEL).forEach(function(k){ n[k]=0; }); ORDERS.forEach(function(o){ n[o.status]++; }); return n; }
   var c={total:ORDERS.length,pending:0,confirmed:0,processing:0,ofd:0,delivered:0,cancelled:0};
   ORDERS.forEach(function(o){ var s=o.status;
     if(s==='pending')c.pending++; else if(s==='confirmed')c.confirmed++; else if(s==='processing'||s==='packed')c.processing++;
@@ -847,7 +858,7 @@ function renderStats(){
   document.getElementById('stats').innerHTML=STATS.map(function(s){
     var on=S.card===s[0];
     return '<div class="stat'+(on?' on':'')+'" data-k="'+s[0]+'" role="button" tabindex="0" aria-pressed="'+on+'"><div class="sico" style="background:'+s[2]+';color:'+s[3]+'"><svg class="icon" viewBox="0 0 24 24">'+s[4]+'</svg></div><div><div class="slabel">'+s[1]+'</div><div class="sval">'+c[s[0]]+'</div></div></div>'; }).join('');
-  document.getElementById('ordersBadge').textContent=c.pending;
+  document.getElementById('ordersBadge').textContent=window.PAILA_LIVE?c.placed:c.pending;
   document.getElementById('chips').innerHTML=[['total','All']].concat(STATS.slice(1).map(function(s){ return [s[0],s[1]]; })).map(function(s){
     var on=s[0]==='total'?!S.card:S.card===s[0];
     return '<button class="chip'+(on?' on':'')+'" data-k="'+s[0]+'" aria-pressed="'+on+'">'+s[1]+'<small>('+c[s[0]]+')</small></button>'; }).join('');
@@ -896,13 +907,35 @@ function saveOrders(){ if(PL) return; try{ localStorage.setItem(OKEY,JSON.string
 function reloadOrders(){ if(PL) return; try{ var a=JSON.parse(localStorage.getItem(OKEY)); if(Array.isArray(a)&&a.length){ ORDERS.length=0; a.forEach(function(o){ ORDERS.push(o); }); } }catch(e){} }
 /* live mode: the database is the only source of order records */
 function liveRender(){ renderStats(); renderTable(); flashChanged(); if(QID!==null){ if(ORDERS.some(function(o){return o.id===QID})) openQuick(QID,true); else closeQuick(true); } if(dp.parentNode.classList.contains('det')&&!document.getElementById('noteTA')) route(); }
-function liveLoad(){ return fetch('api-orders.php',{credentials:'same-origin',cache:'no-store'}).then(function(r){ if(r.status===401) location.href='login.php'; return r.json(); }).then(function(d){ if(!d.ok) return; PL.csrf=d.csrf; var next=JSON.stringify(d.orders); if(next===JSON.stringify(ORDERS)) return; ORDERS.length=0; d.orders.forEach(function(o){ ORDERS.push(o); }); liveRender(); }).catch(function(){}); }
+function liveLoad(){ return fetch('api-orders.php',{credentials:'same-origin',cache:'no-store'}).then(function(r){ if(r.status===401) location.href='login.php'; return r.json(); }).then(function(d){ if(!d.ok) return; PL.csrf=d.csrf; var next=JSON.stringify(d.orders); if(next===JSON.stringify(ORDERS)) return; ORDERS.length=0; d.orders.forEach(function(o){ ORDERS.push(o); }); PL.riders=d.riders; liveRender(); }).catch(function(){}); }
 var CONFIRMING=false;
 function liveConfirm(o){ openConfirm('Confirm order #'+o.id+'?','The customer will no longer be able to cancel it.','Yes, confirm order',function(){ if(CONFIRMING) return; CONFIRMING=true;
   fetch('api-orders.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':PL.csrf},body:JSON.stringify({action:'confirm',order_id:o.dbId})})
   .then(function(r){ return r.json(); }).then(function(d){ toast(d.ok?'Order #'+o.id+' confirmed':d.error); }).catch(function(){ toast('Could not reach the server. Check the order status before retrying.'); })
   .then(function(){ CONFIRMING=false; liveLoad(); }); }); }
-function liveButton(o){ return PL&&o.status==='pending'?'<button type="button" class="btn primary" data-confirm="'+o.id+'">Confirm Order</button>':''; }
+/* what each database status can move to; the server enforces the same rules */
+function liveMenu(s){
+  var x=['cancelled','Cancel Order','danger'];
+  return ({placed:[['confirmed','Confirm Order'],x],
+    confirmed:[['assign','Assign Rider']],
+    assigned:[['accepted','Mark Accepted'],['rejected','Rider Rejected'],x],
+    accepted:[['out_for_delivery','Out for Delivery'],x],
+    out_for_delivery:[['delivered','Mark Delivered'],x]})[s]||[]; }
+function livePost(body){ return fetch('api-orders.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':PL.csrf},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+function liveSend(body,msg){ if(CONFIRMING) return; CONFIRMING=true;
+  livePost(body).then(function(d){ toast(d.ok?msg:d.error); }).catch(function(){ toast('Could not reach the server. Check the order status before retrying.'); })
+  .then(function(){ CONFIRMING=false; liveLoad(); }); }
+function liveAct(o,a){
+  if(a==='confirmed') return liveConfirm(o);
+  if(a==='assign') return openAssign(o.id);
+  var to=a==='rejected'?'confirmed':a, reason='';
+  if(a==='rejected'||(a==='cancelled'&&o.status!=='placed')){
+    reason=(window.prompt(a==='rejected'?'Why did the rider reject order #'+o.id+'?':'Why is order #'+o.id+' being cancelled?')||'').trim();
+    if(!reason) return; }
+  var send=function(){ liveSend({action:'status',order_id:o.dbId,order_status:to,reason:reason},'Order #'+o.id+': '+LABEL[to]); };
+  if(a==='rejected') return send();
+  openConfirm('Change order #'+o.id+' to '+LABEL[to]+'?',a==='cancelled'?'The order can\u2019t be restored.':'The customer will see this status.','Yes, update',send); }
+function liveButton(o){ return PL&&o.status==='placed'?'<button type="button" class="btn primary" data-confirm="'+o.id+'">Confirm Order</button>':''; }
 if(PL){ document.addEventListener('click',function(e){ var b=e.target.closest('[data-confirm]'); if(!b) return; var o=ORDERS.find(function(x){ return x.id===b.dataset.confirm; }); if(o) liveConfirm(o); });
   setInterval(function(){ if(!document.hidden&&!UI) liveLoad(); },15000);
   if(PL.error) setTimeout(function(){ toast(PL.error); },500); }
@@ -959,10 +992,11 @@ var RI={confirmed:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
 /* Which actions each order offers depends on where it is in its life-cycle:
    pending -> confirmed -> processing -> (assign rider) out for delivery -> delivered.  View is always available. */
 var ELIG={confirmed:['pending'],processing:['confirmed'],assign:['processing','packed'],cancelled:['pending','confirmed','processing','packed']};
+if(window.PAILA_LIVE) ELIG={confirmed:['placed'],assign:['confirmed'],processing:[],cancelled:['placed','assigned','accepted','out_for_delivery']};
 function canDo(o,a){ if(a==='delivered') return false; /* delivery completion comes only from the rider */ if(a==='assign'&&(o.rider||DL.live(o))) return false; return !ELIG[a]||ELIG[a].indexOf(o.status)>-1; }
 function menuFor(o){
   var s=o.status, m=[];
-  if(window.PAILA_LIVE) return s==='pending'?[['confirmed','Confirm Order']]:[];
+  if(window.PAILA_LIVE) return liveMenu(s);
   if(canDo(o,'confirmed')) m.push(['confirmed','Confirm Order']);
   if(canDo(o,'processing')) m.push(['processing','Move to Processing']);
   if(canDo(o,'assign')) m.push(['assign','Assign Rider']);
@@ -987,7 +1021,7 @@ rmenu.addEventListener('click',function(e){
   if(e.target.closest('.rm-x')){ uiClose(); return; }
   var b=e.target.closest('[data-act]'); if(!b) return;
   var o=ORDERS.find(function(x){ return x.id===b.dataset.id; }), a=b.dataset.act;
-  if(window.PAILA_LIVE){ uiClose(function(){ liveConfirm(o); }); return; }
+  if(window.PAILA_LIVE){ uiClose(function(){ liveAct(o,a); }); return; }
   if(a==='track'||a==='proof'){ uiClose(function(){ openDrawer(o.id); }); return; }
   if(a==='assign'){ uiClose(function(){ openAssign(o.id); }); return; }
   if(a==='cancelled'){ var c=true; openConfirm(c?'Cancel order #'+o.id+'?':'Mark order #'+o.id+' as delivered?',c?'This order will be cancelled and can\u2019t be restored.':'The order will be marked as delivered.',c?'Yes, cancel order':'Yes, mark delivered',function(){ if(act(o,a)) toast('Order #'+o.id+' '+TOAST[a]); refresh(); }); return; }
@@ -1041,6 +1075,8 @@ bulkMenu.addEventListener('click',function(e){
   bulkMenu.classList.remove('open');
   if(!sel.length){ toast('Select at least one order first'); return; }
   if(a==='cancelled'&&!BULK_OK){ openConfirm('Cancel '+sel.length+' order'+(sel.length>1?'s':'')+'?','Only orders that can still be cancelled will change. This can\u2019t be undone.','Yes, cancel',function(){ BULK_OK=true; b.click(); BULK_OK=false; }); return; }
+  if(window.PAILA_LIVE&&a==='confirmed'){ var todo=sel.filter(function(o){ return o.status==='placed'; }); if(!todo.length){ toast('No Placed orders selected'); return; }
+    Promise.all(todo.map(function(o){ return livePost({action:'confirm',order_id:o.dbId}).catch(function(){ return {ok:false}; }); })).then(function(res){ var k=res.filter(function(d){ return d.ok; }).length; toast(k+' of '+todo.length+' orders confirmed'); S.sel.clear(); liveLoad(); }); return; }
   if(a==='export'){ csv(sel); toast('Exported '+sel.length+' order'+(sel.length>1?'s':'')); return; }
   var done=0, skipped=0; sel.forEach(function(o){ if(act(o,a)) done++; else skipped++; });
   S.sel.clear(); refresh();
@@ -1053,6 +1089,7 @@ window.addEventListener('scroll',closeRowMenu,true);
 
 /* ---- phone selection mode: Select / long-press, Select all, bottom action bar (reuses the bulk menu handlers) ---- */
 var body=document.body, bBar=document.getElementById('bBar'), BA=[['confirmed','Confirm'],['processing','Processing'],['cancelled','Cancel']];
+if(window.PAILA_LIVE){ BA=[BA[0]]; [].forEach.call(document.querySelectorAll('#bulkMenu [data-bulk="processing"],#bulkMenu [data-bulk="cancelled"]'),function(b){ b.remove(); }); }
 function togSel(id){ if(S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); var c=tbody.querySelector('.row[data-id="'+id+'"]'); if(c) c.checked=S.sel.has(id); syncSel(); }
 function selMode(on){ body.classList.toggle('selmode',on); if(!on) S.sel.clear(); renderTable(); }
 function syncSel(){
@@ -1120,12 +1157,12 @@ var dp=document.getElementById('dpage'), qv=document.getElementById('qv'), QID=n
 var CHECK='<svg class="icon" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>';
 function stepTime(iso,addMin){ var d=new Date(new Date(iso).getTime()+addMin*60000), m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var h=d.getHours(),ap=h>=12?'PM':'AM'; h=h%12||12; return m[d.getMonth()]+' '+d.getDate()+', '+pad(h)+':'+pad(d.getMinutes())+' '+ap; }
-function assignMsg(o){ var c=DL.cur(o); if(c&&c.st==='rejected') return c.name+' rejected this order — assign another rider'; return o.status==='cancelled'?'This order was cancelled':(o.status==='pending'||o.status==='confirmed')?'Available once the order is being processed':'Assign a rider; the order goes out for delivery once the rider picks it up'; }
+function assignMsg(o){ if(window.PAILA_LIVE) return o.status==='cancelled'?'This order was cancelled':o.status==='confirmed'?'Ready for a rider':'Confirm the order first'; var c=DL.cur(o); if(c&&c.st==='rejected') return c.name+' rejected this order — assign another rider'; return o.status==='cancelled'?'This order was cancelled':(o.status==='pending'||o.status==='confirmed')?'Available once the order is being processed':'Assign a rider; the order goes out for delivery once the rider picks it up'; }
 function openDrawer(id){ go('order/'+id); }
 function go(h){ try{ history.pushState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){ try{ location.hash=h; }catch(e2){} } route(h); }   /* the full page lives at #order/<id>; Back returns to the list */
 /* ---- Assign Rider dialog: same-city riders only, unavailable ones greyed with the reason; the rules live in DL.assign ---- */
 var ASG=null;
-function openAssign(id){ if(window.PAILA_LIVE){ toast('Rider assignment: use orders.php?legacy=1'); return; } saveOrders(); var o=ORDERS.find(function(x){ return x.id===id; }); if(!o||!canDo(o,'assign')) return;
+function openAssign(id){ if(window.PAILA_LIVE){ liveAssignDialog(id); return; } saveOrders(); var o=ORDERS.find(function(x){ return x.id===id; }); if(!o||!canDo(o,'assign')) return;
   var L=DL.eligible(o), ov=document.getElementById('asgOv'), b=document.getElementById('asgB'), yes=document.getElementById('asgYes'); ASG={id:id,rid:null};
   document.getElementById('asgT').textContent='Assign Rider — #'+o.id;
   b.innerHTML='<p class="asg-h">Riders in <b>'+esc(o.city)+'</b>. Only online riders with no active delivery can be assigned.</p>'
@@ -1133,8 +1170,16 @@ function openAssign(id){ if(window.PAILA_LIVE){ toast('Rider assignment: use ord
      :'<div class="asg-e">No riders are registered for '+esc(o.city)+'. Add one under Riders — the order stays unassigned meanwhile.</div>')
    +(L.length&&!L.some(function(e){ return e.ok; })?'<div class="asg-e">No rider is available right now. The order stays unassigned; assign it when a rider comes online or finishes a delivery.</div>':'')+'<div class="asg-err" id="asgErr" role="alert"></div>';
   yes.disabled=true; ov.classList.add('open'); uiOpen('assign',function(){ ov.classList.remove('open'); ASG=null; }); }
+function liveAssignDialog(id){ var o=ORDERS.find(function(x){ return x.id===id; }); if(!o||o.status!=='confirmed') return;
+  var L=(PL.riders||[]).filter(function(r){ return r.area===o.areaId; }), yes=document.getElementById('asgYes'); ASG={id:id,rid:null};
+  document.getElementById('asgT').textContent='Assign Rider \u2014 #'+o.id;
+  document.getElementById('asgB').innerHTML='<p class="asg-h">Riders in <b>'+esc(o.city)+'</b>.</p>'
+   +(L.length?L.map(function(r){ return '<label class="asg-r"><input type="radio" name="asgR" value="'+r.id+'"><span class="asg-n"><b>'+esc(r.name)+'</b></span></label>'; }).join(''):'<div class="asg-e">No active rider serves '+esc(o.city)+'.</div>')+'<div class="asg-err" id="asgErr" role="alert"></div>';
+  yes.disabled=true; document.getElementById('asgOv').classList.add('open'); uiOpen('assign',function(){ document.getElementById('asgOv').classList.remove('open'); ASG=null; }); }
 document.getElementById('asgB').addEventListener('change',function(e){ if(e.target.name==='asgR'){ ASG.rid=e.target.value; document.getElementById('asgYes').disabled=false; } });
-document.getElementById('asgYes').onclick=function(){ if(!ASG||!ASG.rid) return; var y=this; y.disabled=true; var id=ASG.id, rid=ASG.rid, r=DL.assign(id,rid,'admin');
+document.getElementById('asgYes').onclick=function(){ if(!ASG||!ASG.rid) return;
+  if(window.PAILA_LIVE){ var lo=ORDERS.find(function(x){ return x.id===ASG.id; }), rd=+ASG.rid; uiClose(function(){ liveSend({action:'assign',order_id:lo.dbId,rider_id:rd},'Rider assigned to order #'+lo.id); }); return; }
+  var y=this; y.disabled=true; var id=ASG.id, rid=ASG.rid, r=DL.assign(id,rid,'admin');
   if(!r.ok){ document.getElementById('asgErr').textContent=r.err; reloadOrders(); return; }   /* only a backend-confirmed assignment changes the UI */
   uiClose(function(){ reloadOrders(); toast('Order #'+id+' assigned to '+r.order.asgs[r.order.asgs.length-1].name+' — waiting for the rider to accept'); renderStats(); renderTable(); route(); }); };
 document.getElementById('asgX').onclick=document.getElementById('asgNo').onclick=function(){ uiClose(); };
@@ -1148,7 +1193,7 @@ function asgInfo(o){ var a=DL.cur(o), T={assigned:'Waiting for rider to accept',
 function showDetail(o){
   var tot=total(o), rank=RANK[o.status], cancelled=o.status==='cancelled';
   var STEPS=[['Order Placed',0],['Payment Confirmed',2],['Processing',41],['Out for Delivery',226],['Delivered',300]];
-  if(o.total!==undefined) STEPS=[['Order Placed',o.date],['Confirmed',o.confirmedAt],['Processing',null],['Out for Delivery',o.ofdAt],['Delivered',o.deliveredAt]];
+  if(o.total!==undefined) STEPS=[['Order Placed',o.date],['Confirmed',o.confirmedAt],['Assigned',o.assignedAt],['Out for Delivery',o.ofdAt],['Delivered',o.deliveredAt]];
   var states=STEPS.map(function(s,i){ if(cancelled) return i===0?'done':'todo'; return i<rank?'done':(i===rank?(rank===4?'done':'current'):'todo'); });
   var tl=STEPS.map(function(s,i){ var st=states[i], linked=(states[i]==='done'&&(states[i+1]==='done'||states[i+1]==='current'));
     return '<div class="ts '+st+(linked?' linked':'')+'"><div class="tn">'+(st==='done'?CHECK:'')+'</div><div><div class="tt">'+s[0]+'</div>'+(st!=='todo'&&(o.total===undefined||s[1])?'<div class="tm2">'+(o.total===undefined?stepTime(o.date,s[1]):new Date(s[1]).toLocaleString())+'</div>':'')+'</div></div>'; }).join('')

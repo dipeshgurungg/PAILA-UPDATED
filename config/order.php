@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/discounts.php';
 /**
  * PAILA — customer order rules and order placement.
  * Uses the db_* helpers from config/db.php, which the caller loads (tests supply fakes).
@@ -251,8 +252,8 @@ function paila_place_order(int $userId, array $b): array
 }
 
 // DB order_status -> customer dashboard status. 'assigned' comes after confirmation, so it still reads Confirmed.
-const PAILA_CUSTOMER_STATUS = ['placed'=>'placed','confirmed'=>'confirmed','assigned'=>'confirmed','accepted'=>'packed',
-    'out_for_delivery'=>'outfordelivery','delivered'=>'delivered','cancelled'=>'cancelled'];
+const PAILA_CUSTOMER_STATUS = ['placed'=>'placed','confirmed'=>'confirmed','assigned'=>'assigned','accepted'=>'accepted',
+    'out_for_delivery'=>'out_for_delivery','delivered'=>'delivered','cancelled'=>'cancelled'];
 
 /** False until the add_confirmed_status migration is applied. Checked first: non-strict MariaDB would save '' for an unknown ENUM value. */
 function paila_can_confirm(): bool {

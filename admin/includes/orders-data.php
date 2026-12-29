@@ -5,9 +5,40 @@
 function paila_ui_text(?string $v): string { return strtr((string) $v, ['<' => '‹', '>' => '›', '"' => '”', "'" => '’', '`' => '’']); }
 function paila_ui_id(int $id): string { return 'PAI-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT); }
 
+/** Display text for orders.order_status. The keys are the database ENUM values. */
+function paila_status_label(string $s): string {
+    return $s === 'out_for_delivery' ? 'Out for Delivery' : ucfirst($s);
+}
+
+/** Riders the Admin can offer for an order (same service area is checked again on save). */
+function paila_admin_riders(): array {
+    return array_map(fn($r) => ['id' => (int) $r['rider_id'], 'name' => paila_ui_text($r['full_name']), 'area' => (int) $r['service_area_id']],
+        db_all("SELECT r.rider_id,u.full_name,r.service_area_id FROM riders r JOIN users u ON u.user_id=r.user_id
+                WHERE r.rider_status IN ('available','busy') AND u.status='active' ORDER BY u.full_name"));
+}
+
+/** Assign a rider, change status or check a refund. The caller owns the transaction. */
+function paila_admin_change_order(int $id, string $action, array $in, int $adminId): void {
+    $u = ['user_id' => $adminId];
+    $confirmReady = paila_can_confirm();
+    $ready = $confirmReady ? 'confirmed' : 'placed';
+    $statuses = $confirmReady ? ['placed','confirmed','assigned','accepted','out_for_delivery','delivered','cancelled']
+        : ['placed','assigned','accepted','out_for_delivery','delivered','cancelled'];
+    if($action==='assign'){$rider=(int)($in['rider_id']??0);if(!db_row("SELECT r.rider_id FROM riders r JOIN orders o ON o.order_id=? WHERE r.rider_id=? AND r.rider_status IN ('available','busy') AND r.service_area_id=o.service_area_id FOR UPDATE",[$id,$rider]))throw new RuntimeException('Choose an available rider serving this order location.');if(!in_array(esewa_gate($id),['cod','paid'],true))throw new RuntimeException('eSewa payment is not verified.');$assigned=db_exec("UPDATE orders SET rider_id=?,order_status='assigned',assigned_at=NOW() WHERE order_id=? AND order_status=?", [$rider,$id,$ready]);if($assigned!==1)throw new RuntimeException('This order can no longer be assigned.');db_exec("UPDATE riders SET rider_status='busy' WHERE rider_id=?", [$rider]);admin_log((int)$u['user_id'],'assigned rider','order',$id,"Rider #$rider");}
+elseif($action==='refund'){paila_confirm_refund($id,(int)$u['user_id']);}
+elseif($action==='status'){$status=$in['order_status']??'';if(!in_array($status,$statuses,true))throw new RuntimeException('Invalid order status.');$order=db_row('SELECT rider_id,service_area_id,stock_restored,order_status FROM orders WHERE order_id=? FOR UPDATE',[$id]);if(!$order)throw new RuntimeException('Order not found.');
+$next=['placed'=>['cancelled'],'confirmed'=>[],'assigned'=>['accepted',$ready,'cancelled'],'accepted'=>['out_for_delivery','cancelled'],'out_for_delivery'=>['delivered','cancelled']];
+$from=$order['order_status'];$reason=trim((string)($in['reason']??''));
+if(!in_array($status,$next[$from]??[],true))throw new RuntimeException('That status change is not allowed.');
+if($from!=='placed'&&($status==='cancelled'||$status===$ready)&&$reason==='')throw new RuntimeException('Enter the rider rejection or delivery failure reason.');
+if($status==='cancelled'){if(!in_array(esewa_gate($id),['cod','paid','failed','refunded'],true))throw new RuntimeException('eSewa has not confirmed this payment as unpaid.');db_exec('UPDATE orders SET cancellation_reason=? WHERE order_id=?',[mb_substr($reason,0,255),$id]);paila_flag_refund($id,(int)$u['user_id']);}
+if($status==='cancelled'&&$order['order_status']!=='cancelled'&&!$order['stock_restored']){foreach(db_all('SELECT variant_id,quantity FROM order_items WHERE order_id=?',[$id]) as $item){$old=(int)db_val('SELECT stock_quantity FROM variant_location_stock WHERE variant_id=? AND service_area_id=? FOR UPDATE',[$item['variant_id'],$order['service_area_id']]);$new=$old+(int)$item['quantity'];db_exec('UPDATE variant_location_stock SET stock_quantity=? WHERE variant_id=? AND service_area_id=?',[$new,$item['variant_id'],$order['service_area_id']]);db_exec("INSERT INTO stock_movements(variant_id,service_area_id,quantity_change,previous_quantity,new_quantity,reason,order_id,admin_user_id) VALUES(?,?,?,?,?,'order_cancelled',?,?)",[$item['variant_id'],$order['service_area_id'],$item['quantity'],$old,$new,$id,$u['user_id']]);}db_exec('UPDATE orders SET stock_restored=1 WHERE order_id=?', [$id]);}if($status===$ready){db_exec("UPDATE orders SET order_status=?,rider_id=NULL,assigned_at=NULL WHERE order_id=?",[$ready,$id]);}else{db_exec("UPDATE orders SET order_status=?,{$status}_at=NOW() WHERE order_id=?",[$status,$id]);}
+if(in_array($status,[$ready,'delivered','cancelled'],true)&&$order['rider_id']&&!db_val("SELECT COUNT(*) FROM orders WHERE rider_id=? AND order_status IN ('assigned','accepted','out_for_delivery')",[$order['rider_id']]))db_exec("UPDATE riders SET rider_status='available' WHERE rider_id=?",[$order['rider_id']]);
+admin_log((int)$u['user_id'],$status===$ready?'rider rejected':'changed status','order',$id,trim("$status rider #{$order['rider_id']} $reason"));}
+    else { throw new RuntimeException('Unknown action.'); }
+}
+
 function paila_admin_orders(): array {
-    $status = ['placed'=>'pending','confirmed'=>'confirmed','assigned'=>'confirmed','accepted'=>'processing',
-        'out_for_delivery'=>'out-for-delivery','delivered'=>'delivered','cancelled'=>'cancelled'];
     $iso = fn($v) => $v ? str_replace(' ', 'T', $v) : null;
     // shortcut: newest 500 orders in one response; paginate on the server when the shop outgrows that.
     $refundCols = paila_has_column('payments', 'refund_due_at') ? ', p.refund_due_at' : '';
@@ -37,7 +68,8 @@ function paila_admin_orders(): array {
         'payLabel' => !empty($o['refund_due_at']) && $o['payment_status'] === 'paid' ? 'Refund due' : 'Payment ' . ($o['payment_status'] ?? 'not recorded'),
         'date' => $iso($o['placed_at']), 'confirmedAt' => $iso($o['confirmed_at'] ?? null),
         'ofdAt' => $iso($o['out_for_delivery_at']), 'deliveredAt' => $iso($o['delivered_at']),
-        'status' => $status[$o['order_status']] ?? 'pending',
+        'status' => $o['order_status'], 'areaId' => (int) $o['service_area_id'],
+        'assignedAt' => $iso($o['assigned_at'] ?? null), 'acceptedAt' => $iso($o['accepted_at'] ?? null),
         'items' => $items[$o['order_id']] ?? [],
         'subtotal' => (float) $o['subtotal'], 'fee' => (float) $o['delivery_fee'], 'total' => (float) $o['total_amount'],
         'discount' => (float) $o['automatic_discount_amount'] + (float) $o['coupon_discount_amount'],

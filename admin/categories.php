@@ -1,6 +1,54 @@
 <?php
 require_once __DIR__ . '/includes/layout.php';
-if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])&&!isset($_GET['edit'])){admin_user();readfile(__DIR__.'/ui/categories.html');exit;} // UI stage: demo data, ?legacy=1 shows the working page
+if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['taxonomy'])){ // subcategory save from the approved UI
+    $uid=(int)admin_user()['user_id'];admin_require_csrf();
+    try{
+        $in=json_decode((string)$_POST['taxonomy'],true,8,JSON_THROW_ON_ERROR);
+        $ids=[];foreach(db_all('SELECT category_id,category_name FROM categories') as $c)$ids[$c['category_name']]=(int)$c['category_id'];
+        $map=[];$kept=[];
+        foreach($in['cats'] as $cat=>$subs)foreach($subs as $n=>$x){
+            $name=trim((string)$x['name']);
+            if(!isset($ids[$cat])||$name===''||mb_strlen($name)>100||preg_match('/[<>"]/',$name))throw new RuntimeException("Invalid subcategory in $cat");
+            $db=(int)($x['db']??0);$on=(int)!empty($x['active']);
+            if($db)db_exec('UPDATE subcategories SET category_id=?,name=?,is_active=?,display_order=? WHERE subcategory_id=?',[$ids[$cat],$name,$on,$n,$db]);
+            else{db_exec('INSERT INTO subcategories(category_id,name,is_active,display_order) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE subcategory_id=LAST_INSERT_ID(subcategory_id)',[$ids[$cat],$name,$on,$n]);$db=(int)db_insert_id();}
+            $map[$x['id']]=$db;$kept[]=$db;
+        }
+        // delete only rows this page had loaded and then removed, and never one that products still use
+        foreach(array_diff(array_map('intval',$in['known']),$kept) as $gone){
+            if(db_row('SELECT product_id FROM products WHERE subcategory_id=? LIMIT 1',[$gone]))throw new RuntimeException('Subcategory has products');
+            db_exec('DELETE FROM subcategories WHERE subcategory_id=?',[$gone]);
+        }
+        admin_log($uid,'updated','category',null,'subcategories');
+        header('Content-Type: application/json');echo json_encode((object)$map);
+    }catch(Throwable $e){error_log($e->getMessage());http_response_code(409);}
+    exit;
+}
+if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])&&!isset($_GET['edit'])){
+    admin_user();
+    $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
+    $tax=[];$S=[];
+    foreach(db_all('SELECT category_name FROM categories') as $c)$tax[$c['category_name']]=[];
+    foreach(['Footwear','Bags','Travel','Tech','Furniture','Books'] as $c)$tax[$c]??=[];
+    if(db_all("SHOW TABLES LIKE 'subcategories'"))foreach(db_all('SELECT s.*,c.category_name FROM subcategories s JOIN categories c ON c.category_id=s.category_id ORDER BY s.display_order,s.name') as $r){
+        $tax[$r['category_name']][]=['id'=>'s'.$r['subcategory_id'],'name'=>$clean($r['name']),'active'=>(bool)$r['is_active']];$S['s'.$r['subcategory_id']]=(int)$r['subcategory_id'];
+    }
+    $products=[];
+    foreach(db_all('SELECT p.*,c.category_name,COUNT(v.variant_id) vars,COALESCE(SUM(v.stock_quantity),0) stock FROM products p JOIN categories c ON c.category_id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.product_id GROUP BY p.product_id,c.category_name') as $n=>$p)
+        $products[]=['i'=>$n,'name'=>$clean($p['product_name']),'cat'=>$p['category_name'],'sku'=>'','price'=>(float)$p['price'],'vars'=>(int)$p['vars'],'stock'=>(int)$p['stock'],'status'=>$p['is_active']?'active':'inactive','subId'=>!empty($p['subcategory_id'])?'s'.$p['subcategory_id']:'','brand'=>$clean($p['brand']??''),'desc'=>'','upd'=>$p['updated_at'],'created'=>$p['created_at']];
+    $f=JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE;
+    $pre='<script>localStorage.setItem("paila.taxonomy",'.json_encode(json_encode(['v'=>2,'cats'=>$tax],$f),$f).');localStorage.setItem("paila.products.v2",'.json_encode(json_encode($products,$f),$f).');var SID='.json_encode((object)$S,$f).',LAST=null;'
+        .'function pailaSaveTax(t){var c={};Object.keys(t.cats).forEach(function(k){c[k]=t.cats[k].map(function(s){return{id:s.id,db:SID[s.id]||0,name:s.name,active:s.active};});});var j=JSON.stringify(c);if(j===LAST)return true;'
+        .'var x=new XMLHttpRequest();x.open("POST","categories.php",false);x.send(new URLSearchParams({taxonomy:JSON.stringify({cats:c,known:Object.values(SID)}),csrf_token:'.json_encode(admin_csrf_token(),$f).'}));'
+        .'if(x.status!==200){alert("Could not save. Refresh and try again.");return false;}SID=JSON.parse(x.responseText);LAST=null;return true;}</script>';
+    $html=file_get_contents(__DIR__.'/ui/categories.html');
+    $swap=['var TAX=(function(){'=>'var TAX=(function(){',
+        'function refreshCats(){ CATS={};'=>'function refreshCats(){ if(!pailaSaveTax(TAX)) return false; CATS={};',
+        'if(Array.isArray(a)&&a.length){ D.length=0;'=>'if(Array.isArray(a)){ D.length=0;'];
+    foreach($swap as $from=>$to){if(substr_count($html,$from)!==1){http_response_code(500);exit('Categories page template changed; data not connected.');}$html=str_replace($from,$to,$html);}
+    $at=strrpos(substr($html,0,strpos($html,'var TAX=(function(){')),'<script');
+    echo substr_replace($html,$pre,$at,0);exit;
+}
  $u=admin_user(); 
 if($_SERVER['REQUEST_METHOD']==='POST'){ admin_require_csrf(); $id=request_int('category_id'); $name=trim($_POST['category_name']??''); $slug=strtolower(trim(preg_replace('/[^a-z0-9]+/i','-',$_POST['slug']??$name),'-')); if($name===''||$slug===''){admin_flash('error','Name and slug are required.');admin_redirect('categories.php');}
 try { if(($_POST['action']??'')==='save'){ $params=[$name,$slug,trim($_POST['description']??''),trim($_POST['image_url']??''),(int)!empty($_POST['is_active']),(int)($_POST['display_order']??0)]; if($id){$params[]=$id;db_exec('UPDATE categories SET category_name=?,slug=?,description=?,image_url=?,is_active=?,display_order=? WHERE category_id=?', $params);admin_log((int)$u['user_id'],'updated','category',$id,$name);}else{db_exec('INSERT INTO categories(category_name,slug,description,image_url,is_active,display_order) VALUES(?,?,?,?,?,?)', $params);$id=(int)db_insert_id();admin_log((int)$u['user_id'],'created','category',$id,$name);} admin_flash('success','Category saved.'); }
