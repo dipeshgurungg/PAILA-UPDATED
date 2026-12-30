@@ -8304,7 +8304,7 @@
     <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
     <script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
     <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-location.js?v=20261221" type="text/javascript"></script>
+    <script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
     <script type="text/javascript">
       $(document).ready(function () {
 
@@ -9869,5 +9869,5 @@
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
   <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261232"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20261234"></script></body>
 </html>

@@ -20,7 +20,7 @@ if ($cartItemId <= 0) {
 }
 
 $row = db_row(
-    'SELECT ci.cart_item_id, pv.stock_quantity
+    'SELECT ci.cart_item_id, ' . paila_stock_sql('pv.variant_id') . '
      FROM cart_items ci
      JOIN carts c            ON c.cart_id = ci.cart_id
      JOIN product_variants pv ON pv.variant_id = ci.variant_id
@@ -36,6 +36,12 @@ if (!$row) {
 if ($qty <= 0) {
     db_exec('DELETE FROM cart_items WHERE cart_item_id = ?', [$cartItemId]);
     echo json_encode(['ok' => true, 'quantity' => 0, 'removed' => true]);
+    exit;
+}
+
+if ((int) $row['stock_quantity'] <= 0) { // keep the line; it may be in stock in another city
+    http_response_code(409);
+    echo json_encode(['ok' => false, 'error' => 'Out of stock in your delivery city.']);
     exit;
 }
 

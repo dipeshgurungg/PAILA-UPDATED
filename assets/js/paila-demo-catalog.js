@@ -1,15 +1,11 @@
 /* UI stage only: shows the Admin demo catalog on the storefront. Does nothing until the Admin demo has run in this browser. */
 (function () {
-  var KEY = 'paila.products.v2';
-  function load() {
-    try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) && a.some(function (p) { return p.pid; }) ? a : null; }
-    catch (e) { return null; }
-  }
-  var P = load() || [];
+  var P = []; // products come only from the database (catalog-data.php)
   /* Database products (catalog-data.php) win over the browser demo copy: photos always, other details once edited in Admin. */
   (window.PAILA_DB || []).forEach(function (r) {
     var p = P.filter(function (x) { return x.pid === r.pid; })[0];
     if (!p) { if (r.name) P.push(Object.assign({ i: 'db' + r.pid, sub: '', disc: 0 }, r)); return; }
+    p.stock = r.stock; // stock always comes from the database, for the chosen city
     if (r.edited) { var sub = p.sub; Object.assign(p, r); p.del = 0; p.sub = sub; }
     else {
       if (r.thumb) { p.vcol = r.vcol; p.vimg = r.vimg; p.img = r.img; p.imgs = r.imgs; p.thumb = r.thumb; }
@@ -192,5 +188,4 @@
   categories(); banners(); apply();
   var wait;
   new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(apply, 100); }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('storage', function (e) { if (e.key === KEY) location.reload(); });
 })();

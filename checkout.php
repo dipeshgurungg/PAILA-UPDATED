@@ -5,11 +5,8 @@
  *   - cart items:  cart_items/carts/product_variants/products/product_images (same query as cart.php)
  *   - addresses:   addresses table (same query as user/dashboard.php)
  *   - user info:   users table, for prefilling name/phone/email
- * Handed to the existing front-end JS via window.PAILA_DATA — the JS below
- * (unchanged) already reads its cart from localStorage("pailaCart") and its
- * saved addresses from localStorage("pailaSavedAddresses"), so this data is
- * seeded into those same keys right before that script runs. Placing an
- * order posts to user/api-order-place.php, which writes it for real.
+ * Handed to the page's JS as window.PAILA_DATA (nothing is kept in the browser). Placing an
+ * order posts to user/api-order-place.php, which writes it.
  */
 require_once __DIR__ . '/config/session.php';
 require_once __DIR__ . '/config/db.php';
@@ -53,7 +50,10 @@ $addrRows = db_all(
      FROM addresses WHERE user_id = ? ORDER BY is_default DESC, address_id DESC',
     [$userId]
 );
-$addressesForJs = array_map(function ($a) {
+$area = (string) db_val('SELECT city_name FROM service_areas WHERE service_area_id=?', [paila_area_id()]);
+$pinRule = PAILA_AREA_PINS[$area] ?? [27.7172, 85.3240, 0];
+$addressesForJs = array_map(function ($a) use ($area) {
+    $pinOk = $a['latitude'] !== null && $a['longitude'] !== null && paila_pin_in_area($area, (float) $a['latitude'], (float) $a['longitude']);
     // The stored street ends with the landmark; strip it so it is not appended twice.
     $landmark = (string) ($a['landmark'] ?? '');
     $street = $landmark !== '' && str_ends_with($a['street_address'], ", $landmark") ? substr($a['street_address'], 0, -strlen(", $landmark")) : $a['street_address'];
@@ -69,8 +69,9 @@ $addressesForJs = array_map(function ($a) {
         'ward'         => empty($a['ward_no']) ? '' : 'Ward No. ' . $a['ward_no'],
         'district'     => $a['district'] ?? $a['city'],
         'municipality' => $a['city'],
-        'lat'          => $a['latitude']  !== null ? (float) $a['latitude']  : null,
-        'lng'          => $a['longitude'] !== null ? (float) $a['longitude'] : null,
+        'area'         => paila_address_area((string) $a['city'], (string) ($a['district'] ?? '')),
+        'lat'          => $pinOk ? (float) $a['latitude']  : null,
+        'lng'          => $pinOk ? (float) $a['longitude'] : null,
         'isDefault'    => (bool) $a['is_default'],
     ];
 }, $addrRows);
@@ -944,7 +945,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
               </a>
             </div>
 
-            <div id="order-items"><!-- populated from localStorage: pailaCart / pailaCheckoutItem --></div>
+            <div id="order-items"><!-- filled from the database cart --></div>
 
             <div id="order-empty" class="order-empty paila-hidden">
               <div class="order-empty-icon icon" aria-hidden="true">
@@ -1140,36 +1141,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       'cart'      => $cartForJs,
       'addresses' => $addressesForJs,
       'user'      => $userForJs,
+      'area'      => ['name' => $area, 'lat' => $pinRule[0], 'lng' => $pinRule[1], 'km' => $pinRule[2]],
   ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
-
-  // Seed the exact localStorage keys the checkout script below already reads,
-  // so the real cart/addresses show up with zero changes to that script.
-  (function(){
-    try {
-      // Always reflect the DB's cart state — including "empty" — so stale demo/test
-      // items never linger in the order summary.
-      localStorage.setItem('pailaCart', JSON.stringify(window.PAILA_DATA.cart));
-      if (window.PAILA_DATA.cart.length) {
-        localStorage.removeItem('pailaCheckoutItem'); // a real cart takes priority over a stray "Buy Now" item
-      }
-      localStorage.setItem('pailaSavedAddresses', JSON.stringify(window.PAILA_DATA.addresses));
-    } catch (e) {}
-  })();
-
-  // This is a single-product "Buy Now" checkout (no real cart involved) when the DB
-  // cart is empty but a one-off item was handed off via pailaCheckoutItem — hide the
-  // "Cart" breadcrumb step and "Edit Cart" link since there's no cart to go to.
-  document.addEventListener('DOMContentLoaded', function(){
-    var isSingleItem = !window.PAILA_DATA.cart.length && !!localStorage.getItem('pailaCheckoutItem');
-    if (isSingleItem) {
-      var crumbCart = document.getElementById('crumb-cart');
-      var crumbCartSep = document.getElementById('crumb-cart-sep');
-      var editCartLink = document.getElementById('edit-cart-link');
-      if (crumbCart) crumbCart.remove();
-      if (crumbCartSep) crumbCartSep.remove();
-      if (editCartLink) editCartLink.remove();
-    }
-  });
 
   // Prefill contact fields for the logged-in user (simple text inputs only —
   // location fields stay blank until "Use a saved address" or the map pin sets them).
@@ -1184,11 +1157,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
 <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
 <script>
 (function(){
-  // ---------- Order Summary: read the real cart from product-details.html ----------
-  // product-details.html writes to localStorage under two keys:
-  //   "pailaCart"          — array pushed to by the "Add to Cart" button
-  //   "pailaCheckoutItem"  — single item written by the "Buy Now" button
-  // Each item looks like: { id, title, price, img, color, qty }
+  // ---------- Order Summary ----------
   function fmtRs(n){
     var v = Math.round(Number(n) || 0);
     return 'Rs. ' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -1198,20 +1167,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
     });
   }
-  function readCart(){
-    var items = [];
-    try {
-      var cart = JSON.parse(localStorage.getItem('pailaCart') || '[]');
-      if (Array.isArray(cart)) items = cart.filter(function(it){ return it && it.title; });
-    } catch(e){}
-    if (!items.length){
-      try {
-        var single = JSON.parse(localStorage.getItem('pailaCheckoutItem') || 'null');
-        if (single && single.title) items = [single];
-      } catch(e){}
-    }
-    return items;
-  }
+  function readCart(){ return window.PAILA_DATA.cart; } // straight from the database
 
   var GENERIC_ITEM_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 8H4l-1 12h18Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>';
   var currentOrderTotal = 0;
@@ -1286,12 +1242,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
 
   renderOrderSummary();
-  // Keep the summary in sync if the cart changes in another tab (e.g. product page still open).
-  window.addEventListener('storage', function(e){
-    if (e.key === 'pailaCart' || e.key === 'pailaCheckoutItem') renderOrderSummary();
-  });
 
-  var DEFAULT_CENTER = [85.3355, 27.6939]; // [lng, lat] — New Baneshwor, Kathmandu (MapLibre uses lng,lat order)
+  var DEFAULT_CENTER = [window.PAILA_DATA.area.lng, window.PAILA_DATA.area.lat]; // [lng, lat] of the Deliver-to city
   var map = null;
   var pinCard1 = document.getElementById('pin-line1');
   var pinCard2 = document.getElementById('pin-line2');
@@ -1357,13 +1309,12 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     if (!district && !city){ serviceBar.classList.remove('unavailable'); serviceMsg.textContent = SERVICE_DEFAULT_MSG; return null; } // unknown: don't block
     var text = ((district || '') + ' ' + (city || '')).toLowerCase();
     var matched = SERVICE_AREAS.filter(function(a){ return text.indexOf(a.toLowerCase()) !== -1; });
-    var ok = matched.length > 0;
+    var ok = matched.indexOf(AREA.name) !== -1;
     serviceBar.classList.toggle('unavailable', !ok);
     serviceMsg.textContent = ok ? SERVICE_DEFAULT_MSG :
-      'Currently not available in your area (' + (city || district) + '). For now we deliver only in ' +
-      SERVICE_AREAS.slice(0, -1).join(', ') + ' and ' + SERVICE_AREAS[SERVICE_AREAS.length - 1] + '.';
+      (city || district) + ' is outside ' + AREA.name + ', your "Deliver to" city. Change "Deliver to" to order to another city.';
     // Order-summary "Estimated Delivery (…)" — name the area actually being delivered to.
-    if (deliveryWhereEl) deliveryWhereEl.textContent = '(' + (matched[0] || city || district) + ')';
+    if (deliveryWhereEl) deliveryWhereEl.textContent = '(' + (ok ? AREA.name : city || district) + ')';
     return ok;
   }
   // Checks the district/city currently in the form; if outside the service area, shows the red
@@ -1387,20 +1338,13 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
 
   // ---------- Saved addresses ----------
-  // Stored under the same kind of localStorage key the cart uses, so it's easy
-  // to keep in sync with a customer-dashboard "manage addresses" screen that
-  // reads/writes the same key: pailaSavedAddresses (array of address objects).
-  var SAVED_ADDRESSES_KEY = 'pailaSavedAddresses';
   var selectedSavedAddressId = null;
-
-  function loadSavedAddresses(){
-    try {
-      var list = JSON.parse(localStorage.getItem(SAVED_ADDRESSES_KEY) || '[]');
-      return Array.isArray(list) ? list : [];
-    } catch(e){ return []; }
-  }
-  function persistSavedAddresses(list){
-    try { localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(list)); } catch(e){}
+  var savedAddresses = window.PAILA_DATA.addresses; // from the database
+  var AREA = window.PAILA_DATA.area;                // the "Deliver to" city
+  function loadSavedAddresses(){ return savedAddresses; }
+  function persistSavedAddresses(list){ savedAddresses = list; }
+  function pinInArea(lat, lng){
+    return !AREA.km || Math.hypot((lat - AREA.lat) * 111, (lng - AREA.lng) * 111 * Math.cos(AREA.lat * Math.PI / 180)) <= AREA.km;
   }
   function applySavedAddress(a){
     var byId = function(id){ return document.getElementById(id); };
@@ -1510,7 +1454,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     var addr = collectCurrentAddressFromForm();
     addr.label = label;
     addr.id = 'addr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-    if (typeof lastConfirmedCenter !== 'undefined'){ addr.lng = lastConfirmedCenter[0]; addr.lat = lastConfirmedCenter[1]; }
+    if (lastConfirmedCenter){ addr.lng = lastConfirmedCenter[0]; addr.lat = lastConfirmedCenter[1]; }
+    addr.area = AREA.name;
     addr.pin = [pinCard1.textContent, pinCard2.textContent];
     var list = loadSavedAddresses().filter(function(x){ return (x.label || '').toLowerCase() !== label.toLowerCase(); });
     list.push(addr);
@@ -1551,7 +1496,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
   function placePin(lng, lat){
     if (map) map.flyTo({ center: [lng, lat], zoom: 17 });
-    lastConfirmedCenter = [lng, lat];
+    lastConfirmedCenter = pinInArea(lat, lng) ? [lng, lat] : null;
     dropPinAnim();
   }
   function useAddress(a){
@@ -1588,7 +1533,11 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       row.innerHTML = '<span class="icon" aria-hidden="true">' + PIN_SVG + '</span>' +
         '<span class="pm-item-body"><b>' + escapeHtml(a.label || 'Saved address') + '</b><small>' + escapeHtml(a.district || '') + '</small></span>' +
         '<button type="button" class="pm-use">Use</button>';
-      row.querySelector('.pm-use').addEventListener('click', function(){ useAddress(a); });
+      var use = row.querySelector('.pm-use');
+      if (a.area !== AREA.name){
+        use.disabled = true; use.textContent = 'Other city'; row.style.opacity = '.5';
+        row.querySelector('small').textContent = (a.municipality || a.district || '') + ' · you are delivering to ' + AREA.name;
+      } else use.addEventListener('click', function(){ useAddress(a); });
       list.appendChild(row);
     });
     var d = collectCurrentAddressFromForm().district;
@@ -1610,7 +1559,30 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   });
   setTimeout(capRightColumnHeight, 0);
 
+  // Ward from a geocoder value: "Ward 5", "Ward No. 5" or "Butwal-11".
+  function wardFrom(values){
+    for (var i = 0; i < values.length; i++){
+      var m = String(values[i] || '').match(/(?:ward(?:\s*no\.?)?\s*[-:]?\s*|^[A-Za-z ]+-)(\d{1,2})\b/i);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  // A new pin replaces the old street and ward, so nothing stale is left behind.
+  function fillFromPin(street, ward){
+    document.getElementById('field-street').value = street || '';
+    document.querySelector('#combo-ward .combo-input').value = ward ? 'Ward No. ' + parseInt(ward, 10) : '';
+    if (!street || !ward) showToast('err', 'Check your address', 'The map has no ' + (!street && !ward ? 'street or ward' : !street ? 'street' : 'ward number') + ' for this spot. Please type it in.');
+  }
+
   function reverseGeocode(lat, lng, done){
+    if (!pinInArea(lat, lng)){
+      lastConfirmedCenter = null;
+      pinCard1.textContent = 'Outside ' + AREA.name;
+      pinCard2.textContent = 'Move the pin inside ' + AREA.name;
+      showToast('err', 'Outside ' + AREA.name, 'You are delivering to ' + AREA.name + '. Change "Deliver to" to order to another city.');
+      if (done) done(false);
+      return;
+    }
     var hasGalliKey = typeof GALLI_API_KEY !== 'undefined' && GALLI_API_KEY.indexOf('YOUR_') !== 0;
     if (hasGalliKey){
       var galliUrl = 'https://route-init.gallimap.com/api/v1/reverse/generalReverse?accessToken=' +
@@ -1624,6 +1596,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
           var line2 = [d.municipality, d.district, d.province].filter(Boolean).join(', ') || 'Nepal';
           pinCard1.textContent = line1;
           pinCard2.textContent = line2;
+          fillFromPin(d.roadName || d.generalName || d.place, String(d.ward || '').replace(/\D/g, '') || wardFrom([d.generalName, d.place]));
+          d.ward = '';
           if (done) done(applyLocationToForm(d));
         })
         .catch(function(){ reverseGeocodeNominatim(lat, lng, done); });
@@ -1633,7 +1607,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
 
   function reverseGeocodeNominatim(lat, lng, done){
-    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&zoom=17&addressdetails=1')
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&zoom=18&addressdetails=1&accept-language=en')
       .then(function(res){ return res.json(); })
       .then(function(data){
         if(!data || !data.address) throw new Error('no address');
@@ -1644,6 +1618,8 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
         var line2 = [a.state, a.country].filter(Boolean).join(', ') || 'Nepal';
         pinCard1.textContent = line1;
         pinCard2.textContent = line2;
+        fillFromPin([a.road, a.neighbourhood || a.suburb || a.quarter].filter(Boolean).join(', '),
+                    wardFrom([a.city_district, a.suburb, a.quarter, a.neighbourhood, a.village, a.hamlet, data.display_name]));
         var ok = applyLocationToForm({
           province: a.state,
           district: a.county || a.state_district,
@@ -1757,7 +1733,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     // user explicitly confirms — not on every drag/zoom, to avoid noisy lookups
     // while someone is just casually browsing the map.
     var pendingConfirm = false;
-    var lastConfirmedCenter = DEFAULT_CENTER.slice();
+    var lastConfirmedCenter = null; // only a pin the customer chose is sent
     map.on('movestart', function(){
       clearTimeout(hintTimer);
       mapHint.textContent = 'Drag the map to move the pin';
@@ -2443,10 +2419,6 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       showToast('err', 'Payment not completed', 'Your eSewa payment did not go through. You can try again or choose Cash on Delivery.');
       return;
     }
-    try {
-      localStorage.removeItem('pailaCart');
-      localStorage.removeItem('pailaCheckoutItem');
-    } catch(e){}
     renderOrderSummary();                                        // cart is now empty
     var paid = parseFloat(String(info.total_amount || '').replace(/,/g, ''));
     esokShow({
@@ -2535,10 +2507,6 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
           window.location.assign(res.redirect_url);
           return;
         }
-        try {
-          localStorage.removeItem('pailaCart');
-          localStorage.removeItem('pailaCheckoutItem');
-        } catch(e){}
         window.location.assign('order-confirmation.php?order=' + encodeURIComponent(res.order_id));
       })
       .catch(function(e){

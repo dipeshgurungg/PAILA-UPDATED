@@ -23,9 +23,9 @@ if ($productId <= 0 && !$variantId) {
 getDB()->begin_transaction();
 try {
     if ($variantId) {
-        $variant = db_row('SELECT variant_id, product_id, stock_quantity FROM product_variants WHERE variant_id = ? AND is_active = 1', [$variantId]);
+        $variant = db_row('SELECT variant_id, product_id, ' . paila_stock_sql('product_variants.variant_id') . ' FROM product_variants WHERE variant_id = ? AND is_active = 1', [$variantId]);
     } else {
-        $variant = db_row('SELECT variant_id, product_id, stock_quantity FROM product_variants WHERE product_id = ? AND is_active = 1 LIMIT 1', [$productId]);
+        $variant = db_row('SELECT variant_id, product_id, ' . paila_stock_sql('product_variants.variant_id') . ' FROM product_variants WHERE product_id = ? AND is_active = 1 LIMIT 1', [$productId]);
     }
     if (!$variant) {
         getDB()->rollback();

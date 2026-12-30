@@ -6,7 +6,9 @@ require_once __DIR__ . '/db.php';
 function paila_new_arrivals(int $limit = 0): array {
     $sql = 'SELECT p.product_id, p.product_name, p.price, p.discount_percentage,
               (SELECT pi.image_url FROM product_variants pv JOIN product_images pi ON pi.variant_id = pv.variant_id
-                WHERE pv.product_id = p.product_id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
+                WHERE pv.product_id = p.product_id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url,
+              (SELECT COALESCE(SUM(l.stock_quantity), 0) FROM product_variants v JOIN variant_location_stock l ON l.variant_id = v.variant_id
+                WHERE v.product_id = p.product_id AND v.is_active = 1 AND l.service_area_id = ' . paila_area_id() . ') AS city_stock
             FROM products p WHERE p.is_active = 1 ORDER BY p.created_at DESC, p.product_id DESC';
     if ($limit > 0) $sql .= ' LIMIT ' . (int) $limit;
     return db_all($sql);
@@ -28,5 +30,6 @@ function paila_card(array $p): string {
       . '<div class="pc-price">' . ($disc >= 5
           ? 'Rs. ' . number_format((float) $p['price'] * (1 - $disc / 100), 2) . ' <del>Rs. ' . number_format((float) $p['price'], 2) . '</del>'
           : 'Rs. ' . number_format((float) $p['price'], 2)) . '</div>'
-      . '<a href="#" class="cart-button" role="button">Add to Cart</a></div>';
+      . (($p['city_stock'] ?? 1) > 0 ? '<a href="#" class="cart-button" role="button">Add to Cart</a>'
+          : '<a class="cart-button" role="button" aria-disabled="true" data-pa-busy="1" style="opacity:.5">Out of Stock</a>') . '</div>';
 }

@@ -32,7 +32,8 @@ try {
     $movedIds = [];
     foreach ($productIds as $pid) {
         $v = db_row(
-            'SELECT variant_id FROM product_variants v WHERE product_id = ? AND is_active = 1 AND stock_quantity > 0
+            'SELECT variant_id FROM product_variants v WHERE product_id = ? AND is_active = 1 AND EXISTS (SELECT 1 FROM variant_location_stock l WHERE l.variant_id = v.variant_id
+                    AND l.service_area_id = ' . paila_area_id() . ' AND l.stock_quantity > 0)
                 AND NOT EXISTS (SELECT 1 FROM product_size_options s WHERE s.product_id = v.product_id) LIMIT 1', // sized items need a size chosen first
             [$pid]
         );

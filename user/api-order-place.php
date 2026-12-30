@@ -15,7 +15,7 @@ $requestId = is_string($b['request_id'] ?? null) && preg_match('/^[A-Za-z0-9-]{8
 if ($requestId && isset($_SESSION['orders_by_request'][$requestId])) reply(200, $_SESSION['orders_by_request'][$requestId]);
 
 try {
-    $result = ['ok' => true] + paila_place_order($userId, $b);
+    $result = ['ok' => true] + paila_place_order($userId, $b, paila_area_id());
 } catch (PailaOrderError $e) {
     reply($e->status, ['ok' => false, 'error' => $e->getMessage()]);
 } catch (Throwable $e) {

@@ -27,7 +27,7 @@ function paila_delivery_city(string $city): ?string
     static $areas = [
         'Kathmandu'  => ['kathmandu', 'kirtipur', 'budhanilkantha', 'tokha', 'gokarneshwor', 'chandragiri', 'nagarjun',
                          'tarakeshwar', 'kageshwori manohara', 'kageshwari manohara', 'dakshinkali', 'shankharapur'],
-        'Pokhara'    => ['pokhara'],
+        'Pokhara'    => ['pokhara', 'pokhara lekhnath'],
         'Butwal'     => ['butwal'],
         'Chitwan'    => ['chitwan', 'bharatpur', 'ratnanagar', 'khairahani', 'rapti', 'kalika', 'madi'],
         'Biratnagar' => ['biratnagar'],
@@ -37,6 +37,24 @@ function paila_delivery_city(string $city): ?string
     $name = preg_replace('/ (sub[- ]?metropolitan city|metropolitan city|municipality)$/', '', $name);
     foreach ($areas as $area => $names) if (in_array($name, $names, true)) return $area;
     return null;
+}
+
+/** City centre and radius in km that a map pin must fall inside. */
+const PAILA_AREA_PINS = [
+    'Kathmandu' => [27.7172, 85.3240, 14], 'Pokhara' => [28.2096, 83.9856, 15], 'Butwal' => [27.7006, 83.4484, 10],
+    'Chitwan' => [27.6833, 84.4333, 50], 'Biratnagar' => [26.4525, 87.2718, 10],
+];
+
+function paila_pin_in_area(string $area, float $lat, float $lng): bool {
+    if (!isset(PAILA_AREA_PINS[$area])) return true; // a city added later has no pin rule yet
+    [$y, $x, $km] = PAILA_AREA_PINS[$area];
+    return hypot(($lat - $y) * 111, ($lng - $x) * 111 * cos(deg2rad($y))) <= $km;
+}
+
+/** The service area an address belongs to. Only Kathmandu and Chitwan count by district. */
+function paila_address_area(string $city, string $district): ?string {
+    $byDistrict = ['kathmandu' => 'Kathmandu', 'chitwan' => 'Chitwan'][strtolower(trim($district))] ?? null;
+    return paila_delivery_city($city) ?? (str_contains(strtolower($city), 'rural') ? null : $byDistrict);
 }
 
 /** True once a proposed migration has added the column, so the code also runs before it. */
@@ -102,14 +120,14 @@ function paila_address_line(array $a): string
  * The typed fields win over address_id, so edits made after picking a saved address are not lost.
  * Must run inside the order transaction.
  */
-function paila_order_address(int $userId, array $b): array
+function paila_order_address(int $userId, array $b, ?int $chosenArea = null): array
 {
     $text = fn(string $k): string => is_string($b[$k] ?? null) ? trim($b[$k]) : '';
     [$name, $phone, $street, $city] = [$text('recipient_name'), $text('recipient_phone'), $text('street_address'), $text('city')];
 
     $saved = null;
     if ($name . $phone . $street . $city === '') {
-        $saved = db_row('SELECT address_id, recipient_name, recipient_phone, street_address, city FROM addresses WHERE address_id=? AND user_id=? FOR UPDATE',
+        $saved = db_row('SELECT * FROM addresses WHERE address_id=? AND user_id=? FOR UPDATE',
                         [(int) ($b['address_id'] ?? 0), $userId]);
         if (!$saved) throw new PailaOrderError('Select a valid delivery address.');
         [$name, $phone, $street, $city] = array_map(fn($k) => trim((string) $saved[$k]), ['recipient_name', 'recipient_phone', 'street_address', 'city']);
@@ -120,15 +138,22 @@ function paila_order_address(int $userId, array $b): array
     $digits = strlen(preg_replace('/\D/', '', $phone));
     if (!preg_match('/^\+?[0-9][0-9 \-]{5,18}$/', $phone) || $digits < 7 || $digits > 15) throw new PailaOrderError('Enter a valid phone number.');
 
-    $deliveryCity = paila_delivery_city($city);
+    $deliveryCity = paila_address_area($city, $saved ? (string) ($saved['district'] ?? '') : $text('district'));
     $areaId = $deliveryCity
         ? (int) db_val("SELECT service_area_id FROM service_areas WHERE city_name=? AND status='active' LIMIT 1", [$deliveryCity])
         : 0;
     if (!$areaId) throw new PailaOrderError('Delivery is not available for this location. We deliver to Kathmandu, Pokhara, Butwal, Chitwan and Biratnagar.');
 
+    if ($chosenArea && $areaId !== $chosenArea) {
+        throw new PailaOrderError("This address is in $deliveryCity, which is not your \"Deliver to\" city. Change \"Deliver to\" or use another address.", 409);
+    }
+
     $coord = fn(string $k, float $max) => is_numeric($b[$k] ?? null) && abs((float) $b[$k]) <= $max ? round((float) $b[$k], 7) : null;
     $lat = $coord('latitude', 90);
     $lng = $coord('longitude', 180);
+    if ($lat !== null && $lng !== null && !paila_pin_in_area($deliveryCity, $lat, $lng)) {
+        throw new PailaOrderError("The map pin is outside $deliveryCity. Pin your delivery spot inside the city.");
+    }
 
     $id = $saved ? (int) $saved['address_id'] : (int) db_val(
         'SELECT address_id FROM addresses WHERE user_id=? AND recipient_name=? AND recipient_phone=? AND street_address=? AND city=? LIMIT 1',
@@ -151,7 +176,7 @@ function paila_order_address(int $userId, array $b): array
  * Turn the customer's database cart into an order, in one transaction.
  * Prices, discounts and stock always come from the database, never from the browser.
  */
-function paila_place_order(int $userId, array $b): array
+function paila_place_order(int $userId, array $b, ?int $chosenArea = null): array
 {
     $method = $b['payment_method'] ?? '';
     if ($method !== 'cod' && $method !== 'esewa') throw new PailaOrderError('Choose eSewa or Cash on Delivery.');
@@ -190,7 +215,7 @@ function paila_place_order(int $userId, array $b): array
             throw new PailaOrderError('Prices or items in your cart have changed. Refresh the page and check your order first.', 409);
         }
 
-        [$addressId, $areaId] = paila_order_address($userId, $b);
+        [$addressId, $areaId] = paila_order_address($userId, $b, $chosenArea);
         paila_save_address_extras($addressId, $userId, $b);
 
         // Stock is per colour per city; all sizes of a colour share it.

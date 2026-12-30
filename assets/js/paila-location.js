@@ -4,10 +4,7 @@
  * No delivery-location state existed anywhere in the project before this
  * (checked: no session/cookie/localStorage/JS var named anything like
  * deliveryLocation/selectedLocation/deliver_to). This is the one and only
- * place that state now lives — localStorage, so it survives Home → Product
- * → Cart → Checkout without a login requirement (guests can pick a
- * delivery destination same as any storefront). If a real backend
- * location system gets built later, this is the single spot to repoint.
+ * place that state lives: a cookie the server reads.
  *
  * Locations themselves are NOT invented here — they're fetched from
  * auth/service-areas.php, which reads the actual service_areas table.
@@ -20,21 +17,13 @@
   "use strict";
 
   var BASE = global.PAILA_BASE || "";
-  var STORAGE_KEY = "paila_delivery_location";
   var DEFAULT_NAME = "Kathmandu"; // used only if present in the real fetched list
   var areas = null; // [{id,name}, ...] once loaded
   var current = null; // {id,name}
 
-  function readStored() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-
-  function writeStored(loc) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loc)); } catch (e) {}
-  }
+  // The chosen city lives in a cookie so PHP can read it. PHP shows that city's stock.
+  function areaCookie() { var m = document.cookie.match(/(?:^|; )paila_area=(\d+)/); return m ? Number(m[1]) : null; }
+  function writeCookie(id) { document.cookie = "paila_area=" + id + "; path=/; max-age=31536000; SameSite=Lax"; }
 
   function paintName() {
     var label = current ? current.name : "";
@@ -64,12 +53,29 @@
     });
   }
 
+  function confirmSwitch(loc) {
+    var d = document.createElement("dialog");
+    if (!d.showModal) { if (global.confirm("Do you really want to switch to " + loc.name + "?")) select(loc); return; }
+    d.setAttribute("aria-labelledby", "paila-switch-title");
+    d.style.cssText = "margin:auto;max-width:340px;width:calc(100% - 32px);border:0;border-radius:14px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.25);font-family:inherit;color:#0F172A";
+    d.innerHTML = '<form method="dialog"><h3 id="paila-switch-title" style="margin:0 0 8px;font-size:18px;line-height:1.3"></h3>' +
+      '<p style="margin:0 0 18px;font-size:14px">Stock will change to what is available there.</p>' +
+      '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+      '<button value="no" style="padding:9px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">Cancel</button>' +
+      '<button value="yes" style="padding:9px 16px;border-radius:8px;border:0;background:#0F172A;color:#fff;cursor:pointer">Switch city</button></div></form>';
+    d.querySelector("h3").textContent = "Switch from " + current.name + " to " + loc.name + "?";
+    d.addEventListener("close", function () { if (d.returnValue === "yes") select(loc); d.remove(); });
+    document.body.appendChild(d);
+    d.showModal();
+  }
+
   function select(loc) {
     current = loc;
-    writeStored(loc);
+    writeCookie(loc.id);
     paintName();
     paintSelected();
     document.dispatchEvent(new CustomEvent("paila:location-changed", { detail: loc }));
+    global.location.reload();
   }
 
   function buildOptionsHtml() {
@@ -139,10 +145,12 @@
           return;
         }
 
-        var stored = readStored();
-        var byId = stored && areas.filter(function (a) { return a.id === stored.id; })[0];
-        current = byId || areas.filter(function (a) { return a.name === DEFAULT_NAME; })[0] || areas[0];
-        if (!byId) writeStored(current);
+        var fallback = areas.filter(function (a) { return a.name === DEFAULT_NAME; })[0] || areas[0];
+        var shown = areaCookie() || fallback.id; // the city this page was drawn for
+        current = areas.filter(function (a) { return a.id === shown; })[0] || fallback;
+        writeCookie(current.id);
+        // A city that was switched off: redraw once.
+        if (shown !== current.id && areaCookie() === current.id) return global.location.reload();
 
         paintName();
         lockWidth();
@@ -174,7 +182,7 @@
       if (option) {
         var id = Number(option.getAttribute("data-area-id"));
         var loc = areas && areas.filter(function (a) { return a.id === id; })[0];
-        if (loc) select(loc);
+        if (loc && loc.id !== (current && current.id)) confirmSwitch(loc);
         closePanel();
         return;
       }

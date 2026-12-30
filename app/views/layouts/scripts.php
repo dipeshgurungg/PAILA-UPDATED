@@ -9,7 +9,7 @@
 <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
 <script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
 <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-<script src="assets/js/paila-location.js?v=20261221" type="text/javascript"></script>
+<script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
 <script>
       (function () {
         var desktopQuery = window.matchMedia("(min-width: 992px)");

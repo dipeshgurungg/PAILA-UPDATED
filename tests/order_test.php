@@ -52,6 +52,11 @@ foreach (['Butwal Sub-Metropolitan City' => 'Butwal', 'Bharatpur Metropolitan Ci
           'Lalitpur Metropolitan City' => null, 'Siddharthanagar Municipality' => null, 'Kalika Rural Municipality' => null] as $city => $want) {
     check("city $city", paila_delivery_city($city) === $want);
 }
+check('pin inside its city', paila_pin_in_area('Pokhara', 28.2096, 83.9856));
+check('Kathmandu pin rejected for Pokhara', !paila_pin_in_area('Pokhara', 27.7172, 85.3240));
+reset_fake();
+try { paila_place_order(1, $form, 99); check('other city address refused', false); }
+catch (PailaOrderError $e) { check('other city address refused', str_contains($e->getMessage(), 'Deliver to') && !wrote('INSERT INTO orders')); }
 check('discount rounding', paila_sale_price(549, 15) === 466.65 && paila_sale_price(100, 0) === 100.0);
 
 reset_fake();

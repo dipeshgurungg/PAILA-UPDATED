@@ -21,7 +21,7 @@ $userId      = (int) $sessionUser['user_id'];
 
 $cartRows = db_all(
     'SELECT ci.cart_item_id, ci.variant_id, ci.quantity, p.product_id, p.product_name, p.price, p.discount_percentage,
-            pv.stock_quantity,
+            ' . paila_stock_sql('pv.variant_id') . ',
             (SELECT size_value FROM product_size_options s WHERE s.size_id = ci.size_id) AS size_value,
             (SELECT pi.image_url FROM product_images pi
              WHERE pi.variant_id = pv.variant_id
@@ -753,7 +753,7 @@ $cartItemsForJs = array_map(function ($r) {
               </div>
             </div>` : ''}
           ` : item.size ? `<div class="option-row"><span>Size: ${item.size}</span></div>` : `<span class="no-options">No options available</span>`}
-          <span class="in-stock"><span class="dot"></span>In Stock</span>
+          ${item.stock >= item.qty ? `<span class="in-stock"><span class="dot"></span>In Stock</span>` : `<span class="no-options" style="color:#dc2626">${item.stock > 0 ? "Only " + item.stock + " in this city" : "Out of stock in this city"}</span>`}
         </div>
 
         <button class="delete-btn" data-action="delete" data-id="${item.id}">
@@ -855,7 +855,7 @@ $cartItemsForJs = array_map(function ($r) {
       el.onclick = () => {
         const id = Number(el.dataset.id);
         const item = items.find(i => i.id === id);
-        item.qty = Math.min(item.qty + 1, item.stock || 10, 10);
+        item.qty = Math.min(item.qty + 1, Math.max(item.stock, 1), 10);
         render();
         persistQty(item);
       };
@@ -958,7 +958,7 @@ $cartItemsForJs = array_map(function ($r) {
 <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
 <script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
 <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-location.js?v=20261221" type="text/javascript"></script>
+    <script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
     <script>
     (function () {
       "use strict";

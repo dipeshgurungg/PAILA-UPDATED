@@ -28,7 +28,7 @@ function paila_pd_load(int $id, int $viewerId = 0): ?array {
                   WHERE p.product_id = ? AND p.is_active = 1', [$id]);
     if (!$p) return null;
 
-    $variants = db_all('SELECT variant_id, color_name, color_code, stock_quantity FROM product_variants
+    $variants = db_all('SELECT variant_id, color_name, color_code, ' . paila_stock_sql('product_variants.variant_id') . ' FROM product_variants
                          WHERE product_id = ? AND is_active = 1 ORDER BY variant_id', [$id]);
     foreach ($variants as &$v) {
         $v['images'] = array_map('paila_public_image_url', array_column(db_all('SELECT image_url FROM product_images WHERE variant_id = ?
