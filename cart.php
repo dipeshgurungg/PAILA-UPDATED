@@ -22,6 +22,7 @@ $userId      = (int) $sessionUser['user_id'];
 $cartRows = db_all(
     'SELECT ci.cart_item_id, ci.variant_id, ci.quantity, p.product_id, p.product_name, p.price, p.discount_percentage,
             ' . paila_stock_sql('pv.variant_id') . ',
+            (p.is_active = 1 AND pv.is_active = 1) AS is_available,
             (SELECT size_value FROM product_size_options s WHERE s.size_id = ci.size_id) AS size_value,
             (SELECT pi.image_url FROM product_images pi
              WHERE pi.variant_id = pv.variant_id
@@ -35,7 +36,10 @@ $cartRows = db_all(
     [$userId]
 );
 
-$cartItemsForJs = array_map(function ($r) {
+$saved = $_SESSION['cart_unticked'] ?? [];
+$unticked = ($saved['user'] ?? 0) === $userId ? $saved['ids'] : [];
+
+$cartItemsForJs = array_map(function ($r) use ($unticked) {
     return [
         'id'       => (int) $r['cart_item_id'],
         'variant_id' => (int) $r['variant_id'],
@@ -44,8 +48,8 @@ $cartItemsForJs = array_map(function ($r) {
         'img'      => $r['image_url'],
         'price'    => paila_sale_price((float) $r['price'], (float) $r['discount_percentage']),
         'qty'      => (int) $r['quantity'],
-        'stock'    => (int) $r['stock_quantity'],
-        'selected' => true,
+        'stock'    => $r['is_available'] ? (int) $r['stock_quantity'] : 0,
+        'selected' => !in_array((int) $r['cart_item_id'], $unticked, true),
     ];
 }, $cartRows);
 ?>
@@ -285,6 +289,11 @@ $cartItemsForJs = array_map(function ($r) {
   .summary-line .label { color: #64748B; }
   .summary-line .value { font-weight: 600; color: #0F172A; }
   .summary-line .value.discount { color: #059669; }
+
+  .checkout-btn:disabled { background: #94A3B8; box-shadow: none; cursor: not-allowed; }
+  .checkout-note { color: #DC2626; font-size: 13px; margin: -20px 0 24px; text-align: center; }
+  .cart-row.is-unavailable .product-img, .cart-row.is-unavailable .row-price { opacity: .5; }
+  .qty-control button:disabled { opacity: .35; cursor: not-allowed; }
 
   .total-row {
     border-top: 1px solid #E2E8F0; padding-top: 22px; margin-bottom: 28px;
@@ -594,26 +603,27 @@ $cartItemsForJs = array_map(function ($r) {
       <h2>Order Summary</h2>
       <div class="summary-line">
         <span class="label">Subtotal (<span id="summary-count">3</span> items)</span>
-        <span class="value" id="summary-subtotal">Rs. 116,970</span>
+        <span class="value" id="summary-subtotal">Rs. 116,970.00</span>
       </div>
       <div class="summary-line">
         <span class="label">Delivery Charge</span>
-        <span class="value">Rs. 0</span>
+        <span class="value">Rs. 0.00</span>
       </div>
       <div class="summary-line" style="margin-bottom: 0;">
         <span class="label">Discount</span>
-        <span class="value discount">- Rs. 0</span>
+        <span class="value discount">- Rs. 0.00</span>
       </div>
 
       <div class="total-row">
         <span class="total-label">Total Amount</span>
-        <span class="total-value" id="summary-total">Rs. 116,970</span>
+        <span class="total-value" id="summary-total">Rs. 116,970.00</span>
       </div>
 
-      <button class="checkout-btn" onclick="window.location.href='checkout.php'">
+      <button type="button" class="checkout-btn" id="checkout-btn" onclick="window.location.href='checkout.php'">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         Proceed to Checkout
       </button>
+      <p class="checkout-note" id="checkout-note" role="status" hidden></p>
 
       <div class="we-accept">
         <div class="wa-title">We Accept</div>
@@ -633,7 +643,7 @@ $cartItemsForJs = array_map(function ($r) {
   <div class="footer-strip">
     <div class="footer-item">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-      <div><div class="fi-title">Free Delivery</div><div class="fi-sub">On orders above Rs. 999</div></div>
+      <div><div class="fi-title">Free Delivery</div><div class="fi-sub">On orders above Rs. 999.00</div></div>
     </div>
     <div class="footer-item">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -686,7 +696,7 @@ $cartItemsForJs = array_map(function ($r) {
   });
 
   function formatRs(n) {
-    return "Rs. " + n.toLocaleString("en-IN");
+    return "Rs. " + Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   }
 
   let openDropdown = null; // { id, field }
@@ -698,10 +708,67 @@ $cartItemsForJs = array_map(function ($r) {
     return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
+  // A line can be ordered only when the city has enough stock for its quantity.
+  // All sizes of a colour share one stock figure, so their quantities are added up.
+  function wanted(item) { return items.reduce((n, i) => n + (i.variant_id === item.variant_id ? i.qty : 0), 0); }
+  function isAvailable(item) { return item.stock > 0 && item.stock >= wanted(item); }
+  let savingQty = 0; // checkout waits until quantity changes are saved
+
+  function notifyStock(changed) {
+    if (!changed.length) return;
+    const out = changed.filter(i => i.stock <= 0);
+    const one = changed.length === 1;
+    PailaToast.show({
+      type: "warning",
+      title: out.length ? "Out of stock" : "Not enough stock",
+      message: !one ? changed.length + " items in your cart are no longer available in the quantity you chose."
+        : out.length ? changed[0].name + " is out of stock. Remove it to continue to checkout."
+        : "Only " + changed[0].stock + " of " + changed[0].name + " left. Reduce the quantity to continue."
+    });
+  }
+
+  function refreshStock() {
+    fetch("user/api-cart-stock.php", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" }, body: "{}",
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) return;
+        const newly = [];
+        let changed = false;
+        items.forEach(function (item) {
+          if (!(item.id in res.stock) || res.stock[item.id] === item.stock) return;
+          const was = isAvailable(item), before = item.stock;
+          item.stock = res.stock[item.id];
+          changed = true;
+          if (!isAvailable(item) && (was || (before > 0 && item.stock <= 0))) newly.push(item);
+        });
+        if (changed) render();
+        notifyStock(newly);
+      })
+      .catch(function (err) { console.error("PAILA stock check failed", err); });
+  }
+
+  function saveTicks() {
+    savingQty++; // checkout also waits for this
+    render();
+    fetch("user/api-cart-select.php", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unticked: items.filter(i => !i.selected).map(i => i.id) }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (!res.ok) throw new Error(res.error); savingQty--; render(); })
+      .catch(function () { // stay disabled: checkout would use the old ticks
+        PailaToast.show({ type: "error", title: "Selection not saved", message: "Refresh the page and try again." });
+      });
+  }
+
   function render() {
     const rowsEl = document.getElementById("cart-rows");
     rowsEl.innerHTML = items.map(item => `
-      <div class="cart-row" data-id="${item.id}">
+      <div class="cart-row ${isAvailable(item) ? '' : 'is-unavailable'}" data-id="${item.id}">
         <button class="checkbox ${item.selected ? 'checked' : ''}" data-action="toggle-select" data-id="${item.id}">
           ${item.selected ? checkSvg() : ''}
         </button>
@@ -753,7 +820,7 @@ $cartItemsForJs = array_map(function ($r) {
               </div>
             </div>` : ''}
           ` : item.size ? `<div class="option-row"><span>Size: ${item.size}</span></div>` : `<span class="no-options">No options available</span>`}
-          ${item.stock >= item.qty ? `<span class="in-stock"><span class="dot"></span>In Stock</span>` : `<span class="no-options" style="color:#dc2626">${item.stock > 0 ? "Only " + item.stock + " in this city" : "Out of stock in this city"}</span>`}
+          ${isAvailable(item) ? `<span class="in-stock"><span class="dot"></span>In Stock</span>` : `<span class="no-options" style="color:#dc2626">${item.stock > 0 ? "Only " + item.stock + " in this city" : "Out of Stock"}</span>`}
         </div>
 
         <button class="delete-btn" data-action="delete" data-id="${item.id}">
@@ -763,11 +830,11 @@ $cartItemsForJs = array_map(function ($r) {
         <div class="row-right">
           <span class="row-price">${formatRs(item.price)}</span>
           <div class="qty-control">
-            <button data-action="dec" data-id="${item.id}">
+            <button data-action="dec" data-id="${item.id}" aria-label="Decrease quantity" ${item.stock <= 0 ? 'disabled' : ''}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <span class="qty-value">${item.qty}</span>
-            <button data-action="inc" data-id="${item.id}">
+            <button data-action="inc" data-id="${item.id}" aria-label="Increase quantity" ${item.qty >= 10 || wanted(item) >= item.stock ? 'disabled' : ''}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
@@ -788,18 +855,28 @@ $cartItemsForJs = array_map(function ($r) {
     selectAllCb.className = "checkbox" + (allSelected ? " checked" : "");
     selectAllCb.innerHTML = allSelected ? checkSvg() : "";
 
-    const selectedItems = items.filter(i => i.selected);
-    const subtotal = selectedItems.reduce((s, i) => s + i.price * i.qty, 0);
+    // Only ticked lines are ordered.
+    const payable = items.filter(i => i.selected && isAvailable(i));
+    const subtotal = payable.reduce((s, i) => s + i.price * i.qty, 0);
     const total = subtotal; // delivery 0, discount 0
 
-    document.getElementById("summary-count").textContent = selectedItems.length;
+    document.getElementById("summary-count").textContent = payable.length;
     document.getElementById("summary-subtotal").textContent = formatRs(subtotal);
     document.getElementById("summary-total").textContent = formatRs(total);
+
+    const blocked = items.filter(i => !isAvailable(i)).length;
+    document.getElementById("checkout-btn").disabled = !payable.length || blocked > 0 || savingQty > 0;
+    const note = document.getElementById("checkout-note");
+    note.hidden = !items.length || (blocked === 0 && payable.length > 0);
+    note.textContent = blocked === 0 ? "Tick at least one item to checkout." : blocked === 1 ? "Remove or adjust the unavailable item to continue."
+      : "Remove or adjust the " + blocked + " unavailable items to continue.";
 
     attachRowEvents();
   }
 
   function persistQty(item) {
+    savingQty++;
+    render();
     fetch("user/api-cart-update.php", {
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
@@ -813,9 +890,11 @@ $cartItemsForJs = array_map(function ($r) {
             message: "Only " + res.quantity + " " + item.name + " " + (res.quantity === 1 ? "is" : "are") +
                      " left in stock. Your quantity was reduced from " + from + " to " + res.quantity + "." });
         }
+        if (!res.ok) refreshStock();
         if (window.PailaShop) window.PailaShop.refreshCounts();
       })
-      .catch(function (err) { console.error("PAILA cart update failed", err); });
+      .catch(function (err) { console.error("PAILA cart update failed", err); })
+      .finally(function () { savingQty--; render(); });
   }
 
   // Undo for a single removed line: re-add the same variant/qty, put it back where it was.
@@ -834,7 +913,7 @@ $cartItemsForJs = array_map(function ($r) {
       item.id = res.cart_item_id;
       item.qty = res.quantity;
       items.splice(Math.min(idx, items.length), 0, item);
-      render();
+      saveTicks(); // the restored line has a new id
       if (window.PailaShop) window.PailaShop.refreshCounts();
       PailaToast.show({ type: "success", title: "Item restored", message: item.name + " has been restored to your cart." });
     }).catch(function () {
@@ -848,14 +927,15 @@ $cartItemsForJs = array_map(function ($r) {
         const id = Number(el.dataset.id);
         const item = items.find(i => i.id === id);
         item.selected = !item.selected;
-        render();
+        saveTicks();
       };
     });
     document.querySelectorAll('[data-action="inc"]').forEach(el => {
       el.onclick = () => {
         const id = Number(el.dataset.id);
         const item = items.find(i => i.id === id);
-        item.qty = Math.min(item.qty + 1, Math.max(item.stock, 1), 10);
+        if (item.qty >= 10 || wanted(item) >= item.stock) return;
+        item.qty += 1;
         render();
         persistQty(item);
       };
@@ -864,7 +944,8 @@ $cartItemsForJs = array_map(function ($r) {
       el.onclick = () => {
         const id = Number(el.dataset.id);
         const item = items.find(i => i.id === id);
-        item.qty = Math.max(1, item.qty - 1);
+        // If stock has dropped, one press brings the quantity down to what is left.
+        item.qty = Math.max(1, Math.min(item.qty - 1, item.stock));
         render();
         persistQty(item);
       };
@@ -884,7 +965,8 @@ $cartItemsForJs = array_map(function ($r) {
           .catch(function (err) { console.error("PAILA cart remove failed", err); });
         PailaToast.show({ type: "info", title: "Item removed from cart",
           message: item.name + " has been removed from your cart.",
-          action: { label: "Undo", onClick: function () { restoreCartItem(item, idx, pending); } } });
+          // An out-of-stock item cannot be added back, so it gets no Undo.
+          action: item.stock > 0 ? { label: "Undo", onClick: function () { restoreCartItem(item, idx, pending); } } : undefined });
       };
     });
     document.querySelectorAll('[data-action="toggle-dropdown"]').forEach(el => {
@@ -920,7 +1002,7 @@ $cartItemsForJs = array_map(function ($r) {
   document.getElementById("select-all-btn").onclick = () => {
     const allSelected = items.length > 0 && items.every(i => i.selected);
     items.forEach(i => i.selected = !allSelected);
-    render();
+    saveTicks();
   };
 
   document.getElementById("remove-selected-btn").onclick = async () => {
@@ -951,6 +1033,13 @@ $cartItemsForJs = array_map(function ($r) {
   };
 
   render();
+
+  // Stock can change while the page is open: check every 15 s and on return to the tab.
+  setInterval(function () { if (!document.hidden) refreshStock(); }, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshStock(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) refreshStock(); });
+  // The toast script loads after this one.
+  window.addEventListener("load", function () { notifyStock(items.filter(i => !isAvailable(i))); });
 </script>
 
 <script src="assets/vendor/jquery.min.js" type="text/javascript"></script>

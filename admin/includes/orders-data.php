@@ -87,6 +87,6 @@ function paila_admin_notes(): array {
         WHERE n.notification_type IN ('new_order','refund_due') ORDER BY n.is_read, n.notification_id DESC LIMIT 200");
     return array_map(fn($n) => ['id' => 'S' . $n['notification_id'], 'to' => 'admin', 'type' => 'orders', 'page' => 'orders',
         'oid' => paila_ui_id((int) $n['entity_id']), 'who' => paila_ui_text($n['full_name']), 'at' => $n['at'] * 1000, 'read' => (bool) $n['is_read'],
-        'msg' => ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'])
+        'msg' => ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'], 2)
             . ' · ' . ($n['payment_method'] === 'esewa' ? 'eSewa' : 'COD')], $rows);
 }

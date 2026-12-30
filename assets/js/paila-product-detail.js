@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
-  var rs = function (n) { return "Rs. " + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); };
+  var rs = function (n) { return "Rs. " + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var toast = function (type, title, message) { if (window.PailaToast) window.PailaToast.show({ type: type, title: title, message: message }); };
   var toLogin = function () { location.href = "login/index.php?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search); };
 
@@ -59,8 +59,10 @@
   var variant = d.variants.filter(function (v) { return v.stock > 0; })[0] || d.variants[0];
   var size = d.sizes.length === 1 ? d.sizes[0] : null;
   var qty = 1, shownImage = variant.images[0];
+  var cartQty = {};
   var inCart = []; /* "variantId:sizeId" lines of the database cart */
   var lineKey = function () { return variant.id + ":" + ((size && size.id) || 0); };
+  var isInCart = function () { return d.demo == null && inCart.indexOf(lineKey()) !== -1; };
   var addBtn = $("paila-add-to-cart"), buyBtn = $("paila-buy-now"), addHtml = addBtn.innerHTML;
   var colourName = function (v) { return v.name ? d.name + " " + v.name : d.name; };
 
@@ -101,13 +103,19 @@
     addBtn.innerHTML = addHtml;
     addBtn.disabled = buyBtn.disabled = variant.stock <= 0;
     buyBtn.style.opacity = variant.stock <= 0 ? 0.6 : "";
-    if (d.demo == null && inCart.indexOf(lineKey()) !== -1) { addBtn.textContent = "Added ✓"; addBtn.disabled = true; }
+    /* A line already in the cart changes quantity only on the cart page. */
+    if (isInCart()) {
+      $("paila-qty-val").textContent = cartQty[lineKey()] || qty;
+      addBtn.textContent = "Added ✓";
+      addBtn.disabled = $("paila-qty-minus").disabled = $("paila-qty-plus").disabled = true;
+      $("paila-stock-sub").textContent = "In your cart. Change the quantity there.";
+    }
   }
   /* pageshow also covers coming back with the Back button after editing the cart. */
   window.addEventListener("pageshow", function () {
     fetch("auth/nav-counts.php", { credentials: "same-origin" })
       .then(function (r) { return r.json(); })
-      .then(function (res) { inCart = res.cartLines || []; paint(); })
+      .then(function (res) { inCart = res.cartLines || []; cartQty = res.cartQty || {}; paint(); })
       .catch(function () {});
   });
 
@@ -153,6 +161,7 @@
     if (d.demo != null) return toast("info", "Demo product", "The cart is not connected for demo products yet.");
     if (d.sizes.length && !size) return toast("info", "Choose a size", "Please select a size first.");
     if (size && !size.id) return toast("info", "Size not available for ordering", "This size is not saved in the store database yet.");
+    if (isInCart()) { location.href = "cart.php"; return; } /* Shop Now must not reset the quantity */
     addBtn.disabled = buyBtn.disabled = true;
     fetch("user/api-cart-add.php", {
       method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
@@ -164,8 +173,9 @@
         paint();
         if (!res.ok) return toast("error", "Unable to add to cart", res.error || "Please try again.");
         inCart.push(lineKey());
+        cartQty[lineKey()] = res.quantity;
         paint();
-        toast("success", "Added to cart", d.name + " has been added to your cart.");
+        toast("success", res.already ? "Already in your cart" : "Added to cart", res.already ? "Change the quantity on the cart page." : d.name + " has been added to your cart.");
         if (window.PailaShop) window.PailaShop.refreshCounts();
       });
     }).catch(function () { paint(); toast("error", "Action failed", "Network error. Please try again."); });
@@ -202,7 +212,7 @@
       (p.disc > 0 ? '<span class="pc-badge">-' + Number(p.disc) + "%</span>" : "") +
       '<div class="product-wishlist" role="button" tabindex="0" aria-label="Add to wishlist"><img src="assets/icons/icon-product.svg" alt=""></div></div>' +
       '<h3 class="pc-name"><a href="' + link + '">' + esc(p.name) + '</a></h3><div class="pc-price">' +
-      (p.list > p.price ? (p.price % 1 ? "Rs. " + Number(p.price).toFixed(2) : rs(p.price)) + ' <del style="opacity:.55;font-size:.8em">' + rs(p.list) + "</del>"
+      (p.list > p.price ? rs(p.price) + ' <del style="opacity:.55;font-size:.8em">' + rs(p.list) + "</del>"
         : "Rs. " + Number(p.price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) +
       '</div><a href="#" class="cart-button" role="button">Add to Cart</a></div>';
   }).join("");

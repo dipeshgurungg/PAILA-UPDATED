@@ -75,9 +75,8 @@ try {
 
     $cap = 10; // per-line quantity ceiling, see MAX_QTY_PER_LINE note in api-cart-update.php
     if ($row) {
-        // 'set' (used by Buy Now) = use exactly this quantity instead of adding to what's already in the cart.
-        $newQty = !empty($b['set']) ? min($stock, $cap, $qty) : min($stock, $cap, (int) $row['quantity'] + $qty);
-        db_exec('UPDATE cart_items SET quantity = ? WHERE cart_item_id = ?', [$newQty, $row['cart_item_id']]);
+        // Already in the cart: the quantity is changed only on the cart page.
+        $newQty = (int) $row['quantity'];
         $cartItemId = (int) $row['cart_item_id'];
     } else {
         $newQty = min($stock, $cap, $qty);
@@ -86,7 +85,11 @@ try {
     }
 
     getDB()->commit();
-    echo json_encode(['ok' => true, 'quantity' => $newQty, 'cart_item_id' => $cartItemId]);
+    // Adding an item (including Buy Now) ticks it again.
+    if (isset($_SESSION['cart_unticked']['ids'])) {
+        $_SESSION['cart_unticked']['ids'] = array_values(array_diff($_SESSION['cart_unticked']['ids'], [$cartItemId]));
+    }
+    echo json_encode(['ok' => true, 'quantity' => $newQty, 'cart_item_id' => $cartItemId, 'already' => (bool) $row]);
 } catch (Throwable $e) {
     getDB()->rollback();
     db_log('cart-add', $e);

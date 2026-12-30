@@ -34,4 +34,9 @@ $cartLines = array_column(db_all(
      JOIN carts c ON c.cart_id = ci.cart_id
      WHERE c.user_id = ?", [$uid]), 'line');
 
-echo json_encode(['cartLines' => $cartLines, 'wishlistCount' => $wishlistCount, 'cartCount' => $cartCount, 'cartProductIds' => $cartProductIds]);
+$cartQty = array_column(db_all(
+    "SELECT CONCAT(ci.variant_id, ':', COALESCE(ci.size_id, 0)) AS line, ci.quantity FROM cart_items ci
+     JOIN carts c ON c.cart_id = ci.cart_id
+     WHERE c.user_id = ?", [$uid]), 'quantity', 'line');
+
+echo json_encode(['cartQty' => (object) $cartQty, 'cartLines' => $cartLines, 'wishlistCount' => $wishlistCount, 'cartCount' => $cartCount, 'cartProductIds' => $cartProductIds]);

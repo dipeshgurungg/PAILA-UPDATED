@@ -193,7 +193,7 @@
       .then(function (res) {
         if (res.ok) {
           cartIds.add(String(id));
-          toast({ type: "success", title: "Added to cart", message: name + " has been moved to your cart.",
+          toast({ type: "success", title: "Added to cart", message: name + (res.already ? " is already in your cart. Change the quantity there." : " has been moved to your cart."),
                   action: { label: "View Cart", href: BASE + "cart.php" } });
           refreshCounts();
         } else {

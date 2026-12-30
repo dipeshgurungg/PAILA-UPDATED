@@ -39,7 +39,9 @@ try {
         );
         if (!$v) continue; // no purchasable variant yet — skip silently
 
-        db_exec('INSERT INTO cart_items (cart_id, variant_id, quantity) VALUES (?, ?, 1)', [$cartId, $v['variant_id']]);
+        if (!db_val('SELECT 1 FROM cart_items WHERE cart_id = ? AND variant_id = ?', [$cartId, $v['variant_id']])) {
+            db_exec('INSERT INTO cart_items (cart_id, variant_id, quantity) VALUES (?, ?, 1)', [$cartId, $v['variant_id']]);
+        }
         $movedIds[] = (int) $pid;
     }
 

@@ -29,7 +29,7 @@ $items = db_all(
 function h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 function npr($v): string {
     $v = (float) $v;
-    return 'Rs. ' . number_format($v, fmod($v, 1) == 0.0 ? 0 : 2);
+    return 'Rs. ' . number_format($v, 2);
 }
 
 $isCod     = $order['payment_method'] === 'cod';
@@ -154,7 +154,7 @@ $steps = [
     ['Preparing your order', "We'll prepare your items.",         $rank >= 1],
     ['Out for delivery',     'Your rider will bring your order.', $rank >= 2],
 ];
-$placedAt = date('j M Y, g:i A', strtotime($order['placed_at']));
+$placedAt = date('M j, Y, g:i A', strtotime($order['placed_at']));
 $discount = (float) $order['automatic_discount_amount'] + (float) $order['coupon_discount_amount'];
 ?><!doctype html>
 <html lang="en">

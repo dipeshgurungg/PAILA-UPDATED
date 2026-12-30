@@ -63,11 +63,11 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 </main><div class="toast" id="t"></div>
 <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261234"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261235"></script>
 <script>
 var C=<?= $catalog ?>,IMG=<?= $images ?>;
 
-var el$=function(i){return document.getElementById(i)},rs=function(n){return"Rs. "+n.toLocaleString("en-US")},
+var el$=function(i){return document.getElementById(i)},rs=function(n){return"Rs. "+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})},
 star="<svg class=\"product-star\" viewBox=\"0 0 12 12\"><path d=\"M9.45251 7.35337C9.30143 7.49979 9.23201 7.71154 9.26643 7.91921L9.78502 10.7892C9.82876 11.0325 9.7261 11.2786 9.52251 11.4192C9.32301 11.565 9.0576 11.5825 8.84001 11.4659L6.25643 10.1184C6.1666 10.0705 6.06685 10.0449 5.96476 10.042H5.80668C5.75185 10.0501 5.69818 10.0676 5.64918 10.0945L3.06501 11.4484C2.93726 11.5125 2.7926 11.5353 2.65085 11.5125C2.30551 11.4472 2.0751 11.1182 2.13168 10.7711L2.65085 7.90112C2.68526 7.69171 2.61585 7.47879 2.46476 7.33004L0.358348 5.28837C0.182181 5.11746 0.120931 4.86079 0.201431 4.62921C0.279598 4.39821 0.479098 4.22962 0.720015 4.19171L3.61918 3.77112C3.83968 3.74837 4.03335 3.61421 4.13251 3.41587L5.41001 0.796707C5.44035 0.738374 5.47943 0.684707 5.52668 0.639207L5.57918 0.598374C5.6066 0.568041 5.6381 0.542957 5.6731 0.522541L5.73668 0.499207L5.83585 0.458374H6.08143C6.30076 0.481124 6.49385 0.612374 6.59476 0.808374L7.88918 3.41587C7.98251 3.60662 8.16393 3.73904 8.37335 3.77112L11.2725 4.19171C11.5175 4.22671 11.7223 4.39587 11.8033 4.62921C11.8798 4.86312 11.8138 5.11979 11.6342 5.28837L9.45251 7.35337Z\"/></svg>",heart="<svg viewBox=\"0 0 20 17\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M9.99984 2.15022C12.1593 0.215364 15.4804 0.285555 17.5556 2.36079C19.7035 4.50867 19.7035 7.99108 17.5556 10.139L11.2962 16.3984C10.5802 17.1143 9.41944 17.1143 8.70348 16.3984L2.44408 10.139C0.2962 7.99108 0.2962 4.50867 2.44408 2.36079C4.51932 0.285555 7.84033 0.215364 9.99984 2.15022ZM11.0738 3.65715L10.648 4.08291C10.29 4.44089 9.70964 4.44089 9.35166 4.08291L8.9259 3.65715C7.49397 2.22523 5.17237 2.22523 3.74045 3.65715C2.30852 5.08908 2.30852 7.41068 3.74045 8.8426L9.99984 15.102L16.2592 8.8426C17.6912 7.41068 17.6912 5.08908 16.2592 3.65715C14.8273 2.22523 12.5057 2.22523 11.0738 3.65715Z\"/><path class=\"hf\" d=\"M9.99984 2.15022C12.1593 0.215364 15.4804 0.285555 17.5556 2.36079C19.7035 4.50867 19.7035 7.99108 17.5556 10.139L11.2962 16.3984C10.5802 17.1143 9.41944 17.1143 8.70348 16.3984L2.44408 10.139C0.2962 7.99108 0.2962 4.50867 2.44408 2.36079C4.51932 0.285555 7.84033 0.215364 9.99984 2.15022Z\"/></svg>",wl={},cart=0,min=0,so="pop",
 SO=[["pop","Popularity"],["lo","Price: Low to High"],["hi","Price: High to Low"],["new","Newest"]],MINS=[0,5,10,15,20,25,30],now=Date.now();
 /* item: [name, description, original price, image, reviews, discount %, starts, ends] */
@@ -82,7 +82,7 @@ function chips(){el$("chips").innerHTML=MINS.map(function(m){var has=m==0||rows.
  return'<button type="button" class="pill'+(m==min?" on":"")+'" data-m="'+m+'"'+(has?"":" disabled")+(m?' title="'+m+'% off or more"':"")+'>'+(m==0?"All Discounts":m==30?"30%+ Off":m+"% Off")+'</button>'}).join("")}
 function sopts(){el$("sp").innerHTML=SO.map(function(x){return'<button type="button" class="opt'+(x[0]==so?" on":"")+'" data-o="'+x[0]+'"><span class="rd"></span>'+x[1]+'</button>'}).join("");el$("sl").textContent=SO.filter(function(x){return x[0]==so})[0][1]}
 function card(r,i){var nm=r.name.replace(/"/g,"&quot;");
-return'<div class="product-single-item" style="--d:'+(i%12*.05)+'s"><div class="product-thumbnail-wrap"><span class="dbadge">'+r.pct+'% OFF</span><img src="'+IMG[r.img]+'" alt="'+nm+'" class="deal-image"><div class="product-wishlist'+(wl[r.name]?" active":"")+'" data-w="'+nm+'" role="button" aria-label="Wishlist">'+heart+'</div></div><div class="product-content"><div class="product-title-wrap"><h3 class="product-title">'+r.name+'</h3></div><div class="product-color">'+r.desc+'</div><div class="product-rating"><div class="star-wrap">'+star+star+star+star+star+'</div><div class="total-rating">('+r.rv+')</div></div><div class="product-price"><span class="was">'+rs(r.orig)+'</span><span class="now">'+rs(r.sale)+'</span></div><div class="is-magnetic"><a href="#" class="primary-button cart-button"><div class="button-content"><div class="button-color">Add to Cart</div></div></a></div></div></div>'}
+return'<div class="product-single-item" data-db data-product-id="'+PailaCatalog.pid(r.name)+'" style="--d:'+(i%12*.05)+'s"><div class="product-thumbnail-wrap"><span class="dbadge">'+r.pct+'% OFF</span><img src="'+IMG[r.img]+'" alt="'+nm+'" class="deal-image"><div class="product-wishlist'+(wl[r.name]?" active":"")+'" data-w="'+nm+'" role="button" aria-label="Wishlist">'+heart+'</div></div><div class="product-content"><div class="product-title-wrap"><h3 class="product-title">'+r.name+'</h3></div><div class="product-color">'+r.desc+'</div><div class="product-rating"><div class="star-wrap">'+star+star+star+star+star+'</div><div class="total-rating">('+r.rv+')</div></div><div class="product-price"><span class="was">'+rs(r.orig)+'</span><span class="now">'+rs(r.sale)+'</span></div><div class="is-magnetic"><a href="#" class="primary-button cart-button"><div class="button-content"><div class="button-color">Add to Cart</div></div></a></div></div></div>'}
 function render(){var t="",l=rows.filter(function(r){return r.pct>=min&&r.name.toLowerCase().indexOf(t)>-1});
  l.sort(function(a,b){return so=="lo"?a.sale-b.sale:so=="hi"?b.sale-a.sale:so=="new"?b.i-a.i:(b.rv-a.rv)||(b.pct-a.pct)});
  el$("cnt").innerHTML='<span class="ct">'+(min?min+"%+ Off":"All Deals")+'</span><span class="cb">'+l.length+" item"+(l.length==1?"":"s")+"</span>";
@@ -95,9 +95,6 @@ el$("sp").onclick=function(e){var o=e.target.closest(".opt");if(o){so=o.dataset.
 document.addEventListener("click",function(e){if(e.target.isConnected&&!e.target.closest("#ddS"))el$("ddS").classList.remove("open")});
 document.addEventListener("keydown",function(e){if(e.key=="Escape")el$("ddS").classList.remove("open")});
 
-el$("g").onclick=function(e){var h=e.target.closest(".product-wishlist"),a=e.target.closest(".cart-button");
- if(a){e.preventDefault();if(!a.classList.contains("added")){a.classList.add("added");a.querySelector(".button-color").textContent="Added \u2713";++cart;document.querySelectorAll(".paila-cart-badge,.paila-cart-badge-m").forEach(function(x){x.textContent=(+x.textContent||0)+1});toast("Added to cart")}}
- if(h){wl[h.dataset.w]=!wl[h.dataset.w];h.classList.toggle("active");toast(wl[h.dataset.w]?"Added to wishlist":"Removed from wishlist")}};
 chips();sopts();render();
 </script>
 <script>
@@ -116,12 +113,6 @@ document.addEventListener('keydown', function (e) {
 
 </script>
 <script>
-var lastName="Item";
-document.addEventListener("click",function(e){var c=e.target.closest(".product-single-item");if(c)lastName=c.querySelector(".product-title").textContent},true);
-toast=function(m){var n=lastName;
-if(/Removed/.test(m))PailaToast.show({type:"info",title:"Item removed from wishlist",message:"You can restore this item for a few seconds.",action:{label:"Undo",onClick:function(){var h=[].find.call(document.querySelectorAll("#g .product-wishlist"),function(x){return x.dataset.w===n});if(h&&!h.classList.contains("active"))h.click()}}});
-else if(/wishlist/.test(m))PailaToast.show({type:"success",title:m,message:n+" has been added to your wishlist.",action:{label:"View Wishlist",href:"user/dashboard.php#wishlist"}});
-else PailaToast.show({type:"success",title:m,message:n+" has been moved to your cart.",action:{label:"View Cart",href:"cart.php"}})};
 
 </script>
 <?php require __DIR__ . '/../layouts/scripts.php'; ?>

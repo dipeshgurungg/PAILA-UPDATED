@@ -4,7 +4,7 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/products.php';
 require_once __DIR__ . '/reviews.php';
 
-function paila_money(float $v): string { return 'Rs. ' . number_format($v, fmod($v, 1) == 0.0 ? 0 : 2); }
+function paila_money(float $v): string { return 'Rs. ' . number_format($v, 2); }
 
 /** Product image paths in older rows may contain admin-relative ../ prefixes. Public pages are rooted at the shop folder. */
 function paila_public_image_url(?string $value): string {

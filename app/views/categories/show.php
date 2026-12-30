@@ -191,7 +191,7 @@
 </main><div class="toast" id="t"></div>
 <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261234"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261235"></script>
 <script>
 var so="pop",OI=function(p,f){return'<svg class="oi'+(f?' f':'')+'" viewBox="0 0 24 24">'+p+'</svg>'},
 SO=[["pop","Popularity",OI('<path d="M12 2c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9.5z"/>',1)],["new","Newest First",OI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],["lo","Price: Low to High",OI('<path d="M12 20V5M6 11l6-6 6 6"/>')],["hi","Price: High to Low",OI('<path d="M12 4v15M6 13l6 6 6-6"/>')],["rate","Highest Rated",OI('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',1)],["disc","Most Discount",OI('<circle cx="12" cy="12" r="10"/><path d="M8.5 15.5l7-7"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/>')]];
@@ -209,11 +209,8 @@ if(o=="lo")l.sort(function(a,b){return a[2]-b[2]});if(o=="hi")l.sort(function(a,
 if(o=="new")l.sort(function(a,b){return b.i-a.i});if(o=="rate")l.sort(function(a,b){return b.rt-a.rt});if(o=="disc")l.sort(function(a,b){return b.d-a.d});if(o=="pop")l.sort(function(a,b){return b[5]-a[5]});
 fbd();el$("cnt").innerHTML='<span class="ct">'+(sub=="All"?"All "+C.n:sub)+'</span><span class="cb">'+l.length+" item"+(l.length==1?"":"s")+"</span>";
 el$("g").innerHTML=l.length?l.map(function(p,i){var nm=p[0].replace(/"/g,"&quot;");
-return'<div class="product-single-item" style="--d:'+(i%12*.05)+'s"><div class="product-thumbnail-wrap">'+(p[8]>=5?'<span class="dbadge">'+Math.round(p[8])+'% OFF</span>':'')+'<img src="'+IMG[p[3]]+'" alt="'+nm+'" class="deal-image"><div class="product-wishlist'+(wl[p[0]]?" active":"")+'" data-w="'+nm+'" role="button" aria-label="Wishlist">'+heart+'</div></div><div class="product-content"><div class="product-title-wrap"><h3 class="product-title">'+p[0]+'</h3><div class="product-price"><small>Rs.</small>'+p[2].toLocaleString("en-US")+'<small>.00</small></div></div><div class="product-color">'+p[1]+'</div><div class="product-rating"><div class="star-wrap">'+star+star+star+star+star+'</div><div class="total-rating">('+p[5]+')</div></div><div class="is-magnetic"><a href="#" class="primary-button cart-button'+(p["in"]?"":" oos")+'"><div class="button-content"><div class="button-color">'+(p["in"]?"Add to Cart":"Out of Stock")+'</div></div></a></div></div></div>'}).join(""):'<div class="empty">No products found.</div>'}
+return'<div class="product-single-item" data-db data-product-id="'+PailaCatalog.pid(p[0])+'" style="--d:'+(i%12*.05)+'s"><div class="product-thumbnail-wrap">'+(p[8]>=5?'<span class="dbadge">'+Math.round(p[8])+'% OFF</span>':'')+'<img src="'+IMG[p[3]]+'" alt="'+nm+'" class="deal-image"><div class="product-wishlist'+(wl[p[0]]?" active":"")+'" data-w="'+nm+'" role="button" aria-label="Wishlist">'+heart+'</div></div><div class="product-content"><div class="product-title-wrap"><h3 class="product-title">'+p[0]+'</h3><div class="product-price"><small>Rs.</small>'+p[2].toLocaleString("en-US")+'<small>.00</small></div></div><div class="product-color">'+p[1]+'</div><div class="product-rating"><div class="star-wrap">'+star+star+star+star+star+'</div><div class="total-rating">('+p[5]+')</div></div><div class="is-magnetic"><a href="#" class="primary-button cart-button'+(p["in"]?"":" oos")+'"><div class="button-content"><div class="button-color">'+(p["in"]?"Add to Cart":"Out of Stock")+'</div></div></a></div></div></div>'}).join(""):'<div class="empty">No products found.</div>'}
 el$("pills").onclick=function(e){if(e.target.dataset.s){sub=e.target.dataset.s;pills();r()}};
-el$("g").onclick=function(e){var h=e.target.closest(".product-wishlist"),a=e.target.closest(".cart-button");
-if(a){e.preventDefault();if(!a.classList.contains("added")&&!a.classList.contains("oos")){a.classList.add("added");a.querySelector(".button-color").textContent="Added ✓";toast("Added to cart")}}
-if(h){wl[h.dataset.w]=!wl[h.dataset.w];h.classList.toggle("active");toast(wl[h.dataset.w]?"Added to wishlist":"Removed from wishlist")}};
 function toast(m){var t=el$("t");t.textContent=m;t.classList.add("on");clearTimeout(toast.i);toast.i=setTimeout(function(){t.classList.remove("on")},1800)}
 function bump(id){var e=el$(id);e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}
 function sopts(){el$("sp").innerHTML=SO.map(function(x){return'<button type="button" class="opt'+(x[0]==so?" on":"")+'" data-o="'+x[0]+'">'+'<span class="rd"></span>'+x[2]+x[1]+'</button>'}).join("");el$("sl").textContent=SO.filter(function(x){return x[0]==so})[0][1]}
@@ -221,7 +218,7 @@ var BL={"Apple": "<svg class=\"\" viewBox=\"0 0 24 24\"><path d=\"M12.152 6.896c
 BR=C.tb.map(function(n){return[n,BL[n]?BL[n]+n:'<span class="lg tx">'+n+'</span>']});
 function nA(x){return((x.min>0||x.max<MX)?1:0)+(x.br.length?1:0)+((!x.ins||!x.outs)?1:0)+(x.rt?1:0)}
 function fbd(){var n=nA(A);el$("fbd").textContent=n;el$("fbd").classList.toggle("on",n>0);el$("fcn").textContent=n?" ("+n+")":""}
-function fm(n){return"Rs. "+n.toLocaleString("en-US")}
+function fm(n){return"Rs. "+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function fsync(){var n=nA(F);el$("pmin").value=F.min;el$("pmax").value=F.max;el$("pvl").textContent=fm(F.min)+" – "+fm(F.max)+(F.max>=MX?"+":"");
 el$("dl").style.setProperty("--a",F.min/MX*100+"%");el$("dl").style.setProperty("--b",F.max/MX*100+"%");
 el$("bt").innerHTML=BR.map(function(b){return'<button type="button" class="bk'+(F.br.indexOf(b[0])>-1?" on":"")+'" data-b="'+b[0]+'">'+b[1]+'</button>'}).join("");
@@ -282,12 +279,6 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 <script>
 <?php require __DIR__ . '/../partials/toast.php'; ?>
 
-var lastName="Item";
-document.addEventListener("click",function(e){var c=e.target.closest(".product-single-item");if(c)lastName=c.querySelector(".product-title").textContent},true);
-toast=function(m){var n=lastName;
-if(/Removed/.test(m))PailaToast.show({type:"info",title:"Item removed from wishlist",message:"You can restore this item for a few seconds.",action:{label:"Undo",onClick:function(){var h=[].find.call(document.querySelectorAll("#g .product-wishlist"),function(x){return x.dataset.w===n});if(h&&!h.classList.contains("active"))h.click()}}});
-else if(/wishlist/.test(m))PailaToast.show({type:"success",title:m,message:n+" has been added to your wishlist.",action:{label:"View Wishlist",href:"user/dashboard.php#wishlist"}});
-else PailaToast.show({type:"success",title:m,message:n+" has been moved to your cart.",action:{label:"View Cart",href:"cart.php"}})};
 </script>
 <style>
 .grid>.product-single-item{zoom:1.22}

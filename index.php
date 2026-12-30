@@ -9869,5 +9869,5 @@
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
   <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261234"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20261235"></script></body>
 </html>

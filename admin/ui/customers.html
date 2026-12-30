@@ -655,7 +655,7 @@ function rebuild(){
 function cmSync(){ D.forEach(function(c){ if(c.k&&(!c.act||c.notes||c.del)) CM.p[c.k]={act:c.act,notes:c.notes,del:!!c.del}; else if(c.k) delete CM.p[c.k]; }); var j=JSON.stringify(CM); if(j!==CMS){ CMS=j; try{ localStorage.setItem(CKEY,j); }catch(e){} } }
 function seedIf(key,page,cb){ if(localStorage.getItem(key)) return; var f=document.createElement('iframe'); f.hidden=true; f.srcdoc=top.__src(page.replace(/^paila-|\.html$/g,''))||''; f.onload=function(){ setTimeout(function(){ f.remove(); cb(); },600); }; document.body.appendChild(f); }
 rebuild(); seedIf('paila.orders.v1','orders.php',function(){ rebuild(); render(); });   /* shortcut: first visit loads Orders in a hidden frame to create its data, replace with a shared data module */
-function money(v){ return 'Rs. '+v.toLocaleString('en-US'); } function ini(c){ return c.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2); }
+function money(v){ return 'Rs. '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); } function ini(c){ return c.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2); }
 function dd(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } function tt(d){ return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
 function av(c){ return '<div class="cav" style="background:'+COL[c.i%6]+'">'+ini(c)+'</div>'; }
 function pill(c){ return '<span class="pill '+(c.act?'p-delivered':'p-pending')+'"><i></i>'+(c.act?'Active':'Inactive')+'</span>'; }

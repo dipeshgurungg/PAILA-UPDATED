@@ -1,0 +1,21 @@
+-- Customer support chat + product returns. Run once on paila_newtest (safe to repeat). Adds only; deletes nothing.
+ALTER TABLE complaints ADD COLUMN IF NOT EXISTS priority VARCHAR(10), ADD COLUMN IF NOT EXISTS category VARCHAR(20), ADD COLUMN IF NOT EXISTS is_deleted TINYINT(1) NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS ticket_messages (message_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, complaint_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, body TEXT NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (complaint_id) REFERENCES complaints(complaint_id), FOREIGN KEY (user_id) REFERENCES users(user_id)) ENGINE=InnoDB;
+ALTER TABLE ticket_messages ADD COLUMN IF NOT EXISTS is_note TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS attachments MEDIUMTEXT NULL;
+CREATE TABLE IF NOT EXISTS return_requests (return_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_item_id INT UNSIGNED NOT NULL, quantity INT UNSIGNED NOT NULL, reason VARCHAR(255) NOT NULL,
+  status ENUM('requested','approved','rejected','received','closed') NOT NULL DEFAULT 'requested', created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (order_item_id) REFERENCES order_items(order_item_id)) ENGINE=InnoDB;
+ALTER TABLE return_requests
+  ADD COLUMN IF NOT EXISTS stage VARCHAR(30) NOT NULL DEFAULT 'Pending Review',
+  ADD COLUMN IF NOT EXISTS details TEXT NULL,
+  ADD COLUMN IF NOT EXISTS photos MEDIUMTEXT NULL,
+  ADD COLUMN IF NOT EXISTS history MEDIUMTEXT NULL,
+  ADD COLUMN IF NOT EXISTS resolved_as VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS reject_reason VARCHAR(500) NULL,
+  ADD COLUMN IF NOT EXISTS approved_at DATETIME NULL,
+  ADD COLUMN IF NOT EXISTS refund_status VARCHAR(20) NOT NULL DEFAULT 'Not Eligible',
+  ADD COLUMN IF NOT EXISTS refund_amount DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS refund_method VARCHAR(30) NULL,
+  ADD COLUMN IF NOT EXISTS refund_reference VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS refunded_at DATETIME NULL;

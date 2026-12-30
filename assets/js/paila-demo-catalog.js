@@ -22,7 +22,7 @@
     if (d && d.type === 'fixed' && Math.max(1, Math.round(d.value / p.price * 100)) === p.disc) /* same rule as Admin Discounts */ return Math.max(0, p.price - d.value);
     return Math.max(0, Math.round(p.price * (1 - p.disc / 100)));
   };
-  var rs = function (n) { return 'Rs. ' + n.toLocaleString('en-US'); };
+  var rs = function (n) { return 'Rs. ' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var shown = function (p) { return !(p.del || p.status === 'inactive' || meta(p.cat).active === false); };
   var slug = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
   var PAGE_CAT = { tech: 'Tech', bags: 'Bags', travel: 'Travel', footwear: 'Footwear', books: 'Books', furniture: 'Furniture' };
@@ -30,6 +30,7 @@
   var deal = function (p) { return (p.dsc && p.dsc.cat) || GROUP[p.cat] || 'Fashion Deals'; };
   var dealList = function (g) { return P.filter(function (p) { return shown(p) && deal(p) === g && sale(p) < p.price && !(p.dsc && p.dsc.vis === false); }); };
   window.PailaCatalog = {
+    pid: function (name) { var p = P.filter(function (x) { return x.name === name && shown(x); })[0]; return (p && p.pid) || ''; },
     grid: function (k, C, IMG) {
       var custom = new URLSearchParams(location.search).get('c'), name = custom || PAGE_CAT[k];
       var list = P.filter(function (p) { return p.cat === name && shown(p); });

@@ -143,5 +143,9 @@ check('FULL_REFUND completes it with the reference', wrote('UPDATE payments SET 
 
 check('only recorded step times are returned', array_keys(paila_order_times(['placed_at' => '2026-12-28 10:30:00', 'assigned_at' => null, 'delivered_at' => '2026-12-29 09:00:00'])) === ['placed', 'delivered']);
 
+reset_fake(); $fake['items'][] = ['cart_item_id' => 8] + $fake['items'][0]; paila_place_order(1, ['cart_item_ids' => [7]] + $form);
+check('unticked line not ordered or removed', count(wrote('INSERT INTO order_items')) === 1 && array_column(wrote('DELETE FROM cart_items'), 1) === [[7]]);
+rejects('nothing ticked places no order', ['cart_item_ids' => []] + $form, 'changed');
+
 echo $failed ? "$failed of $ran checks FAILED\n" : "All $ran checks passed\n";
 exit($failed ? 1 : 0);

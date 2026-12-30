@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !str_starts_with($_SERVER['CONTENT_
 if ($u['role'] !== 'customer') reply(403, ['ok' => false, 'error' => 'Only customer accounts can place orders.']);
 
 $b = json_body();
+if (!is_array($b['cart_item_ids'] ?? null)) $b['cart_item_ids'] = []; // never fall back to ordering the whole cart
 $requestId = is_string($b['request_id'] ?? null) && preg_match('/^[A-Za-z0-9-]{8,64}$/', $b['request_id']) ? $b['request_id'] : '';
 // PHP holds the session lock for the whole request, so a double click or retry waits and gets the first result.
 if ($requestId && isset($_SESSION['orders_by_request'][$requestId])) reply(200, $_SESSION['orders_by_request'][$requestId]);

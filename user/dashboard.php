@@ -65,7 +65,7 @@ foreach (db_all('SELECT oi.order_id, oi.product_name, oi.quantity, oi.unit_price
     WHERE o.user_id = ? ORDER BY oi.order_item_id', [$userId]) as $l) {
     $img = trim((string)($l['image_url'] ?? ''));
     if ($img !== '' && !preg_match('#^(?:https?://|data:|/)#i', $img)) $img = '../' . ltrim($img, './');
-    $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 0), 'image' => $img ?: '../assets/images/misc/card1.png'];
+    $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 2), 'image' => $img ?: '../assets/images/misc/card1.png'];
 }
 require_once __DIR__ . '/../config/rider_ratings.php';
 $riders = paila_order_riders((int) $userId);
@@ -83,14 +83,14 @@ $orders = array_map(function ($o) use ($statusMap, $lines, $snaps, $riders) {
             paila_address_line(['city' => $s['city'] ?? null, 'district' => $s['district'] ?? null])]
             : explode("\n", (string) ($o['ship_lines'] ?? '')),
         'id'       => 'PAI-' . str_pad($o['order_id'], 5, '0', STR_PAD_LEFT),
-        'date'     => date('M d, Y', strtotime($o['placed_at'])),
+        'date'     => date('M j, Y', strtotime($o['placed_at'])),
         'items'    => (int) $o['item_count'],
-        'total'    => 'Rs. ' . number_format($o['total_amount'], 0),
+        'total'    => 'Rs. ' . number_format($o['total_amount'], 2),
         'status'   => $statusMap[$o['order_status']] ?? 'placed',
         'rider'    => $riders[$o['order_id']] ?? null,
         'times'    => paila_order_times($o),
         // shortcut: fixed promise of next day 6 PM, replace when the store has a real delivery estimate.
-        'eta'      => date('M d, Y', strtotime($o['placed_at'] . ' +1 day')),
+        'eta'      => date('M j, Y', strtotime($o['placed_at'] . ' +1 day')),
     ];
 }, $orderRows);
 
@@ -144,23 +144,6 @@ $addresses = array_map(function ($a) {
     ];
 }, $addrRows);
 
-// ── Complaints ────────────────────────────────────────────────
-$cmpRows = db_all(
-    'SELECT complaint_id, order_id, issue, details, status, created_at
-     FROM complaints WHERE user_id = ? ORDER BY created_at DESC',
-    [$userId]
-);
-$complaints = array_map(function ($c) {
-    return [
-        'id'     => 'CMP-' . str_pad($c['complaint_id'], 5, '0', STR_PAD_LEFT),
-        'date'   => date('M d, Y · h:i A', strtotime($c['created_at'])),
-        'issue'  => $c['issue'],
-        'details' => $c['details'] ?? '',
-        'order_id' => (int) $c['order_id'],
-        'status' => $c['status'],
-    ];
-}, $cmpRows);
-
 // ── Cart count (for the topbar badge) ────────────────────────────
 $cartCount = (int) db_val(
     'SELECT COALESCE(SUM(ci.quantity),0) FROM cart_items ci
@@ -173,7 +156,6 @@ $dashboardData = [
     'cancelReasons' => PAILA_CANCEL_REASONS,
     'wishlist'   => $wishlist,
     'addresses'  => $addresses,
-    'complaints' => $complaints,
     'cartCount'  => $cartCount,
 ];
 
@@ -642,9 +624,6 @@ $dashboardData = [
   .pt-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .pt-avatar svg { width: 26px; height: 26px; color: var(--paila-blue); }
   .pd-track-grid > .pt-side { align-self: start; } /* card ends at its content, no empty space below */
-  /* Navy runs the full page height even when the sticky sidebar stops short. */
-  @media (min-width: 721px) { .pd-shell { background: linear-gradient(90deg, var(--paila-navy-1) 250px, transparent 250px); } }
-  @media (min-width: 721px) and (max-width: 1024px) { .pd-shell { background: linear-gradient(90deg, var(--paila-navy-1) 210px, transparent 210px); } }
   .pt-map { width: 100%; justify-content: center; margin-top: 16px; min-height: 46px; }
   .pt-score { margin-left: auto; font-weight: 700; font-size: 15px; white-space: nowrap; }
   .pt-score i { font-style: normal; color: var(--paila-amber); font-size: 18px; }
@@ -784,6 +763,7 @@ $dashboardData = [
   /* ── Address form city list ───────────────────────────────── */
   .pa-label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--paila-text-muted); }
   .pa-req { color: #e11d48; }
+  #addressForm .pd-field input, #addressForm .pa-city summary { height: 44px !important; min-height: 0 !important; box-sizing: border-box !important; }
   .pa-city { margin: 0; }
   .pa-city summary { min-height: 46px; border-width: 1px; color: var(--paila-text); }
   .pa-city summary::after { content: "\25BC"; width: auto; height: auto; border: 0; transform: none; font-size: 9px; color: var(--paila-blue); }
@@ -903,6 +883,7 @@ $dashboardData = [
 <script>
   window.PAILA_DATA = <?= json_encode($dashboardData, JSON_UNESCAPED_SLASHES) ?>;
 </script>
+  <link rel="stylesheet" href="../assets/css/paila-support.css?v=7" />
 </head>
 <body>
 
@@ -1091,15 +1072,19 @@ $dashboardData = [
 
       <!-- COMPLAINTS & SUPPORT -->
       <section class="pd-section" data-section="support">
-        <div class="pd-panel-head"><span class="pd-panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-3v-7h5zM3 19a2 2 0 0 0 2 2h3v-7H3z"/></svg></span><div><h1 class="pd-title">Complaints &amp; Support</h1><p>Get help or track your complaints</p></div><button class="pd-btn " id="newComplaintBtn">Submit Complaint</button></div>
-        <div class="pd-tabs" id="supportTabs">
-          <button class="pd-tab is-active" data-filter="all">All</button>
-          <button class="pd-tab" data-filter="open">Open</button>
-          <button class="pd-tab" data-filter="progress">In Progress</button>
-          <button class="pd-tab" data-filter="resolved">Resolved</button>
-          <button class="pd-tab" data-filter="closed">Closed</button>
+        <div id="psx">
+<h1>Support</h1><p class="sub">We’re here to help.</p>
+<div id="psxSecs"></div>
+<section class="card faqcard"><h2>Frequently Asked Questions</h2>
+<div class="faq">
+<details name="faq"><summary>How do I report a problem?</summary><p>Tap Start Chat, choose what you need help with and describe what happened in at least 10 characters. You can add up to 5 photos.</p></details>
+<details name="faq"><summary>How do I follow up on a complaint?</summary><p>Find it in Complaint History and tap View Conversation. You can reply there until it is resolved or closed.</p></details>
+<details name="faq"><summary>How do I request a return?</summary><p>Tap Request Return, pick the product and the reason. Only items from delivered orders can be returned.</p></details>
+<details name="faq"><summary>Where can I see my return’s status?</summary><p>Returns History shows the status of each request. Tap View Request Details for updates from our team.</p></details>
+</div>
+</section>
         </div>
-        <div id="complaintsList"></div>
+        <dialog id="psxDlg" aria-labelledby="dt"></dialog>
       </section>
 
       <!-- ACCOUNT SETTINGS -->
@@ -1168,9 +1153,10 @@ $dashboardData = [
 
 <!-- Toasts -->
 <div class="pd-toast-wrap" id="pdToastWrap" aria-live="polite"></div>
-<script src="../assets/js/paila-toast.js?v=20261221"></script>
-<script src="../assets/js/paila-field-errors.js"></script>
+<script src="../assets/js/paila-toast.js?v=20261230b"></script>
+<script src="../assets/js/paila-field-errors.js?v=20261230f"></script>
 
+<script src="../assets/js/paila-support.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -1187,7 +1173,6 @@ $dashboardData = [
   var ORDERS      = window.PAILA_DATA.orders;
   var WISHLIST    = window.PAILA_DATA.wishlist;
   var ADDRESSES   = window.PAILA_DATA.addresses;
-  var COMPLAINTS  = window.PAILA_DATA.complaints;
   var CART_COUNT  = window.PAILA_DATA.cartCount;
 
   var STATUS_LABELS = {
@@ -1752,7 +1737,7 @@ $dashboardData = [
         '<div class="pd-field"><label for="faAddress">Street / Area / Landmark <b class="pa-req" aria-hidden="true">*</b></label><input id="faAddress" type="text" placeholder="e.g. House 12, Lakeside Road" value="' + esc(a.street) + '" required></div>' +
         '<div class="pd-field-row">' +
           '<div class="pd-field"><label for="faPhone">Phone Number <b class="pa-req" aria-hidden="true">*</b></label><input id="faPhone" type="tel" placeholder="98XXXXXXXX" inputmode="numeric" pattern="9[78][0-9]{8}" title="10 digits, starting with 98 or 97" oninput="this.value=this.value.replace(/\\D/g,\'\').replace(/^977(?=9[78]\\d{8})/,\'\').slice(0,10)" value="' + esc(a.phone) + '" required></div>' +
-          '<div class="pd-field"><label for="faZip">ZIP / Postal Code <span class="pd-opt">(optional)</span></label><input id="faZip" type="text" value="' + esc(a.zip) + '"></div>' +
+          '<div class="pd-field"><label for="faZip">ZIP / Postal Code <span class="pd-opt">(Optional)</span></label><input id="faZip" type="text" value="' + esc(a.zip) + '"></div>' +
         '</div>' +
         '<div id="faFormError"></div>' +
         '<div class="pd-modal-actions">' +
@@ -1764,6 +1749,7 @@ $dashboardData = [
 
   function wireAddressForm(onSave) {
     document.getElementById("addressCancel").addEventListener("click", closeModal);
+    document.getElementById("faPhone").dispatchEvent(new Event("input"));
     var form = document.getElementById("addressForm"), city = form.querySelector(".pa-city"), summary = city.querySelector("summary");
     function picked() { var r = form.querySelector("[name=city]:checked"); return r ? r.value : ""; }
     function shut() { city.open = false; summary.focus(); }
@@ -1785,7 +1771,7 @@ $dashboardData = [
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var fieldsOk = pailaValidate(form);
-      pailaFieldError(city.parentNode, summary, picked() ? "" : "Please choose a city.");
+      pailaFieldError(city.parentNode, summary, picked() ? "" : "Complete the remaining required fields.");
       if (!picked()) summary.focus();
       if (!fieldsOk || !picked()) return;
       var data = {
@@ -1887,88 +1873,6 @@ $dashboardData = [
     }
   });
 
-  /* ── Complaints & Support ──────────────────────────────────── */
-  function renderComplaints(filter) {
-    filter = filter || "all";
-    var list = document.getElementById("complaintsList");
-    var data = COMPLAINTS.filter(function (c) { return filter === "all" || c.status === filter; });
-
-    if (!data.length) {
-      list.innerHTML = emptyState(
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>',
-        "No complaints yet", "Complaints you raise will show up here with their status."
-      );
-      return;
-    }
-
-    list.innerHTML = data.map(function (c) {
-      var o = c.order_id ? findOrder(c.order_id) : null;
-      return '<details class="pd-cmp" open><summary>' +
-        '<span class="pd-order-thumb">' + thumb((o && o.lines[0]) || {}) + '</span>' +
-        '<span class="pd-cmp-main"><b>#' + esc(c.id) + '</b><span class="pd-order-meta">' + esc(c.date) + '</span></span>' +
-        statusBadge(c.status) + '<span class="pd-cmp-chev" aria-hidden="true"></span></summary>' +
-        '<div class="pd-cmp-body"><div><b>Issue:</b> ' + esc(c.issue) + '</div>' +
-          (c.details ? '<div>' + esc(c.details) + '</div>' : '') +
-          (o ? '<div class="pd-order-meta">Order #' + esc(o.id) + '</div>' : '') +
-        '</div></details>';
-    }).join("");
-  }
-
-  document.getElementById("supportTabs").addEventListener("click", function (e) {
-    var btn = e.target.closest(".pd-tab");
-    if (!btn) return;
-    this.querySelectorAll(".pd-tab").forEach(function (t) { t.classList.remove("is-active"); });
-    btn.classList.add("is-active");
-    renderComplaints(btn.dataset.filter);
-  });
-
-  function resetComplaintsTabToAll() {
-    var tabs = document.getElementById("supportTabs");
-    tabs.querySelectorAll(".pd-tab").forEach(function (t) { t.classList.toggle("is-active", t.dataset.filter === "all"); });
-  }
-
-  document.getElementById("newComplaintBtn").addEventListener("click", function () {
-    var orderOptions = ORDERS.map(function (o) { return '<option value="' + o.order_id + '">#' + esc(o.id) + '</option>'; }).join("");
-    var html =
-      '<h3>New Complaint</h3>' +
-      '<p class="pd-subtle">Tell us what went wrong and we\u2019ll take a look.</p>' +
-      '<form id="complaintForm">' +
-        '<div class="pd-field"><label for="fcOrder">Related Order (optional)</label>' +
-          '<select id="fcOrder"><option value="">\u2014 Select order \u2014</option>' + orderOptions + '</select></div>' +
-        '<div class="pd-field"><label for="fcIssue">Issue</label><input id="fcIssue" type="text" placeholder="e.g. Damaged Product" required></div>' +
-        '<div class="pd-field"><label for="fcDetails">Details</label><textarea id="fcDetails" placeholder="Describe the issue..."></textarea></div>' +
-        '<div class="pd-modal-actions">' +
-          '<button type="button" class="pd-btn pd-btn-cancel" id="complaintCancel">Cancel</button>' +
-          '<button type="submit" class="pd-btn">Submit Complaint</button>' +
-        '</div>' +
-      '</form>';
-    openModal(html, "#fcIssue");
-
-    document.getElementById("complaintCancel").addEventListener("click", closeModal);
-    document.getElementById("complaintForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var issue   = document.getElementById("fcIssue").value.trim();
-      var details = document.getElementById("fcDetails").value.trim();
-      var orderSel = document.getElementById("fcOrder").value;
-      if (!issue) return;
-
-      fetch("api-complaint-add.php", {
-        method: "POST", credentials: "same-origin",
-        body: JSON.stringify({ issue: issue, details: details, order_id: orderSel || null })
-      }).then(function (r) { return r.json(); }).then(function (res) {
-        if (!res.ok) { showToast(res.error || "Could not submit complaint."); return; }
-        COMPLAINTS.unshift({
-          id: "CMP-" + String(res.complaint_id).padStart(5, "0"),
-          date: formatToday(), issue: issue, details: details, order_id: Number(orderSel), status: "open"
-        });
-        resetComplaintsTabToAll();
-        renderComplaints("all");
-        closeModal();
-        showToast("Complaint submitted");
-      });
-    });
-  });
-
   /* ── Settings toggles + Change Password ───────────────────────── */
   document.querySelectorAll(".pd-toggle").forEach(function (t) {
     t.addEventListener("click", function () { t.classList.toggle("is-on"); });
@@ -2034,6 +1938,7 @@ $dashboardData = [
   var renderedOnce = {};
 
   function showSection(name) {
+    if (name === "complaints") name = "support";
     if (VALID_SECTIONS.indexOf(name) === -1) name = "orders";
 
     document.querySelectorAll(".pd-section").forEach(function (s) {
@@ -2046,12 +1951,13 @@ $dashboardData = [
     });
     document.getElementById("pdMobileTitle").textContent = SECTION_TITLES[name];
 
+    if (name === "support") PailaSupport.load();
+
     if (!renderedOnce[name]) {
       if (name === "orders") renderOrders("all");
       if (name === "tracking") renderTracking();
       if (name === "wishlist") renderWishlist();
       if (name === "addresses") renderAddresses();
-      if (name === "support") renderComplaints("all");
       renderedOnce[name] = true;
     }
 

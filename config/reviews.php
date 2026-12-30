@@ -51,7 +51,7 @@ function paila_reviews(int $productId, int $viewerId = 0): array {
             'rating' => (int) $r['rating'], 'title' => $r['title'], 'text' => $r['body'],
             'verified' => (bool) $r['verified'], 'mine' => $viewerId > 0 && (int) $r['user_id'] === $viewerId,
             'reported' => (bool) $r['reported'], 'ts' => strtotime($r['created_at']) * 1000,
-            'dateLabel' => date('j M Y', strtotime($r['created_at'])),
+            'dateLabel' => date('M j, Y', strtotime($r['created_at'])),
         ];
     }
     return $out;

@@ -195,6 +195,12 @@ function paila_place_order(int $userId, array $b, ?int $chosenArea = null): arra
             [$userId]
         );
         if (!$items) throw new PailaOrderError('Your cart is empty.');
+        // Order only the lines shown on the checkout page (the ticked ones).
+        if (isset($b['cart_item_ids'])) {
+            $ids = array_unique(array_map('intval', (array) $b['cart_item_ids']));
+            $items = array_values(array_filter($items, fn($i) => in_array((int) $i['cart_item_id'], $ids, true)));
+            if (!$items || count($items) !== count($ids)) throw new PailaOrderError('Your cart has changed. Check your cart and try again.', 409);
+        }
 
         $gross = 0.0; $total = 0.0; $needed = []; $names = [];
         foreach ($items as $i) {
@@ -284,7 +290,7 @@ function paila_order_times(array $o): array {
     $times = [];
     foreach (['placed', 'confirmed', 'assigned', 'accepted', 'out_for_delivery', 'delivered', 'cancelled'] as $step) {
         $at = $o[$step . '_at'] ?? null;
-        if ($at) $times[$step] = date('M d, Y • g:i A', strtotime($at));
+        if ($at) $times[$step] = date('M j, Y • g:i A', strtotime($at));
     }
     return $times;
 }

@@ -2060,7 +2060,7 @@ const N=()=>{const v=$('dateRange').value;return v==='Last 7 days'?7:v==='Last 3
 const city=()=>{const c=$('location').value;return CIT.includes(c)?c:null};
 const sel=(a,b,c)=>O.filter(o=>{const d=off(o);return d>=a&&d<b&&(!c||o.city===c)});
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),f0=v=>Math.round(v).toLocaleString('en-US');
-const money=v=>v>=1e5?'Rs. '+(v/1e5).toFixed(2)+'L':'Rs. '+f0(v);
+const money=v=>v>=1e5?'Rs. '+(v/1e5).toFixed(2)+'L':'Rs. '+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pc=(a,b)=>b?(a/b*100):0,p1=v=>v.toFixed(1)+'%';
 const UP='<svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 15 12 8l7 7"/></svg>',DN='<svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M5 9 12 16l7-7"/></svg>';
 const tr=(cur,prev,good)=>{if(!prev)return'<div class="trend neutral">No previous-period data</div>';const v=(cur-prev)/prev*100;return'<div class="trend '+((v>=0)===good?'up':'down')+'">'+(v>=0?UP:DN)+Math.abs(v).toFixed(1)+'% <span class="grey">vs previous period</span></div>'};
@@ -2095,9 +2095,9 @@ function wire(){if(busy)return;busy=1;try{
  const rev=sum(cl,amt),prev=sum(pl,amt),aov=cl.length?rev/cl.length:0,paov=pl.length?prev/pl.length:0,canc=cur.filter(o=>!live(o));
  /* sales */
  kpi('sales','Net Revenue',null,money(rev),tr(rev,prev,true));
- kpi('sales','Average Order Value',null,'Rs. '+f0(aov),tr(aov,paov,true));
+ kpi('sales','Average Order Value',null,'Rs. '+Number(aov).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),tr(aov,paov,true));
  kpi('sales','Revenue Growth',null,prev?((rev-prev)/prev*100).toFixed(1)+'%':'—',neutral(prev?'Compared with previous period':'No previous-period data'));
- kpi('sales','Refunds','Cancelled Value','Rs. '+f0(sum(canc,amt)),neutral(canc.length+' cancelled order'+(canc.length===1?'':'s')));
+ kpi('sales','Refunds','Cancelled Value','Rs. '+Number(sum(canc,amt)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),neutral(canc.length+' cancelled order'+(canc.length===1?'':'s')));
  const cats={};cl.forEach(o=>(o.items||[]).forEach(i=>{const k=catOf(i.name);cats[k]=(cats[k]||0)+i.price*i.qty}));
  const catItems=share(Object.entries(cats).map(([n,v])=>({n,v})),3);
  donut('sales',catItems,['100%','Revenue']);
@@ -2122,7 +2122,7 @@ function wire(){if(busy)return;busy=1;try{
  const U=a=>sum(a,units),us=U(cl),pus=U(pl),names=new Set();cl.forEach(o=>(o.items||[]).forEach(i=>names.add(i.name)));
  kpi('products','Units Sold',null,f0(us),tr(us,pus,true));
  kpi('products','Product Revenue',null,money(rev),tr(rev,prev,true));
- kpi('products','Average Selling Price',null,us?'Rs. '+f0(rev/us):'—',tr(us?rev/us:0,pus?prev/pus:0,true));
+ kpi('products','Average Selling Price',null,us?'Rs. '+Number(rev/us).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—',tr(us?rev/us:0,pus?prev/pus:0,true));
  kpi('products','Products Sold',null,f0(names.size),neutral('Distinct products in period'));
  const pm={},ppm={};cl.forEach(o=>(o.items||[]).forEach(i=>{const e=pm[i.name]||(pm[i.name]={u:0,r:0});e.u+=i.qty;e.r+=i.price*i.qty}));pl.forEach(o=>(o.items||[]).forEach(i=>{ppm[i.name]=(ppm[i.name]||0)+i.qty}));
  const rk=Object.entries(pm).sort((a,b)=>b[1].r-a[1].r),pick=rk.slice(0,3).concat(rk.length>4?[rk[rk.length-1]]:rk.slice(3));
@@ -2139,11 +2139,11 @@ function wire(){if(busy)return;busy=1;try{
  const nw=Object.keys(cm).filter(k=>first[k]<n&&(!c||true)&&first[k]>=0).length,pnw=Object.keys(pm2).filter(k=>first[k]>=n&&first[k]<2*n).length;
  const rep=Object.values(cml).filter(a=>a.length>=2).length,prep=Object.values(pml).filter(a=>a.length>=2).length,nc=Object.keys(cm).length,pnc=Object.keys(pm2).length;
  kpi('customers','Total Customers',null,f0(nc),tr(nc,pnc,true));kpi('customers','New Customers',null,f0(nw),tr(nw,pnw,true));kpi('customers','Repeat Customers',null,f0(rep),tr(rep,prep,true));
- kpi('customers','Average Customer Spend',null,Object.keys(cml).length?'Rs. '+f0(rev/Object.keys(cml).length):'—',tr(Object.keys(cml).length?rev/Object.keys(cml).length:0,Object.keys(pml).length?prev/Object.keys(pml).length:0,true));
+ kpi('customers','Average Customer Spend',null,Object.keys(cml).length?'Rs. '+Number(rev/Object.keys(cml).length).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—',tr(Object.keys(cml).length?rev/Object.keys(cml).length:0,Object.keys(pml).length?prev/Object.keys(pml).length:0,true));
  const one=Object.values(cml).filter(a=>a.length===1).length;
  donut('customers',[{n:'Repeat buyers',v:rep},{n:'One-time buyers',v:one},{n:'No completed order',v:Math.max(0,nc-Object.keys(cml).length)}],[f0(nc),'Customers']);
  const tc=Object.entries(cml).map(([k,a])=>[a[0].customer,a.length,sum(a,amt)]).sort((a,b)=>b[2]-a[2]).slice(0,4);
- tbody('Top customers table',tc.map(([nm,k,v])=>'<tr><td><b>'+nm+'</b></td><td>'+k+'</td><td>Rs. '+f0(v)+'</td><td><span class="badge '+(k>=2?'b-delivered':'b-processing')+'">'+(k>=2?'Repeat':'Active')+'</span></td></tr>').join(''));
+ tbody('Top customers table',tc.map(([nm,k,v])=>'<tr><td><b>'+nm+'</b></td><td>'+k+'</td><td>Rs. '+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td><span class="badge '+(k>=2?'b-delivered':'b-processing')+'">'+(k>=2?'Repeat':'Active')+'</span></td></tr>').join(''));
  const cc=CIT.map(x=>({n:x,v:Object.keys(cu(sel(0,n,null).filter(o=>o.city===x))).length})),cmx2=Math.max(...cc.map(x=>x.v),1),ct2=sum(cc,x=>x.v)||1;
  loc('Customer Distribution by Location',cc.sort((a,b)=>b.v-a.v).map(x=>({n:x.n,amt:x.v,w:x.v/cmx2*100,p:p1(x.v/ct2*100)})));
  /* charts */

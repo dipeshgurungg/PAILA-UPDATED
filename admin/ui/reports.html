@@ -813,7 +813,7 @@ select option::checkmark{display:none}}</style></head>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const money=n=>'Rs. '+Number(n).toLocaleString('en-IN'),num=n=>Number(n).toLocaleString('en-IN');
+const money=n=>'Rs. '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),num=n=>Number(n).toLocaleString('en-IN');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NA='Not available',PS=5,REF=(()=>{let m=0;try{JSON.parse(localStorage.getItem("paila.orders.v1")||"[]").forEach(o=>{const t=+new Date(o.date);if(t>m)m=t})}catch(e){}const d=m?new Date(m):new Date(2025,4,31);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})(); /* demo data ends Apr 21 2025, so relative date filters count back from it */
 /* data comes from the same stores as Orders/Customers/Products (paila.orders.v1 / paila.riders.v1); nothing is hardcoded */
@@ -914,7 +914,7 @@ function table(){const c=C(),n=view.length,pages=Math.max(1,Math.ceil(n/PS));pag
 function render(fresh){const c=C(),{rows,def}=filt();view=rows;kpis(rows,0,fresh);table();
  $('#rpTitleTxt').textContent=c.label;$('#rpIcon').innerHTML=IC[c.icon];$('#rpInfo').textContent=c.info;
  const dv=c.dated?$('#dateFilter').value:'',st=c.status?stSel().value:'';
- $('#rpPrintHead').innerHTML='<b>PAILA · '+esc(c.label)+'</b><br>'+esc([dv,$('#cityFilter').value,st,$('#gSearch').value.trim()&&'Search: '+$('#gSearch').value.trim()].filter(v=>v&&v!=='All Status').join(' · '))+' · Generated '+new Date().toLocaleDateString('en-GB')}
+ $('#rpPrintHead').innerHTML='<b>PAILA · '+esc(c.label)+'</b><br>'+esc([dv,$('#cityFilter').value,st,$('#gSearch').value.trim()&&'Search: '+$('#gSearch').value.trim()].filter(v=>v&&v!=='All Status').join(' · '))+' · Generated '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2300)};
 /* ---- tabs ---- */
 $('#rpTabs').innerHTML=Object.keys(R).map((k,i)=>'<button class="'+(i?'':'active')+'" role="tab" id="tab-'+k+'" data-k="'+k+'" aria-selected="'+!i+'" tabindex="'+(i?-1:0)+'" type="button">'+ICON(IC[R[k].icon])+R[k].label+'</button>').join('');

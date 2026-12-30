@@ -690,7 +690,7 @@ select option::checkmark{display:none}}</style></head>
   var $=function(i){return document.getElementById(i);}, TODAY=dsToday(), DAY=864e5;
   function js(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function money(v){ return 'Rs. '+Math.round(v).toLocaleString('en-US'); }
+  function money(v){ return 'Rs. '+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function dig(p){ return String(p||'').replace(/\D/g,'').slice(-10); }
   function tot(o){ return (o.items||[]).reduce(function(s,i){ return s+i.price*i.qty; },0); }

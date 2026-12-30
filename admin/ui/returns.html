@@ -754,7 +754,7 @@ select option::checkmark{display:none}}</style></head>
 var DB=(function(){
  var KEY='paila.rcm.v1', AD='Admin';
  var OK={ok:true}; function bad(e){ return {ok:false,err:e}; }
- function money(n){ return 'Rs. '+Number(n).toLocaleString('en-US'); }
+ function money(n){ return 'Rs. '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
  var cache={v:1,orders:{},returns:[],cancels:[],riders:[],customers:[]}, csrf='';
  function get(){ return cache; }
  function call(body){ return fetch('api-returns.php',body?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}:{cache:'no-store'})
@@ -764,7 +764,7 @@ var DB=(function(){
  function ev(r,t,by,e,note){ (r.hist=r.hist||[]).push({at:t,by:by,ev:e,note:note||''}); }
  function rec(d,kind,id){ return (kind==='return'?d.returns:d.cancels).filter(function(x){ return x.id===id; })[0]||null; }
  function allRefunds(d){ return d.returns.concat(d.cancels).reduce(function(a,r){ return a.concat((r.refunds||[]).map(function(f){ return {f:f,owner:r.id}; })); },[]); }
- function info(d,kind,r){ var o=d.orders[r.orderId], el=kind==='return'?(r.refundEligible||0):o.amount, paid=(r.refunds||[]).reduce(function(s,f){ return s+f.amount; },0); paid=Math.round(paid*100)/100; return {eligible:el,paid:paid,remaining:Math.round((el-paid)*100)/100}; }
+ function info(d,kind,r){ var o=d.orders[r.orderKey||r.orderId], el=kind==='return'?(r.refundEligible||0):o.amount, paid=(r.refunds||[]).reduce(function(s,f){ return s+f.amount; },0); paid=Math.round(paid*100)/100; return {eligible:el,paid:paid,remaining:Math.round((el-paid)*100)/100}; }
 
  var E={};
  /* ---------- returns ---------- */
@@ -775,7 +775,7 @@ var DB=(function(){
    r.status='Rejected'; r.rejectStage='review'; r.rejectReason=why; r.refundStatus='Not Eligible'; r.decidedBy=AD; r.decidedAt=t; ev(r,t,AD,'Return rejected',why); return OK; };
  /* approved -> the admin chooses how the case is resolved */
  E.retResolve=function(d,id,a,t){ var r=rec(d,'return',id); if(!r||r.status!=='Approved') return bad('Only an approved return can be resolved.');
-   if(a.resolution==='Refund'){ r.status='Refund Pending'; r.refundStatus='Pending'; r.refundEligible=d.orders[r.orderId].item.price*r.qty; r.resolvedAs='Refund'; ev(r,t,AD,'Resolution chosen — Refund','Refund of '+money(r.refundEligible)+' to be processed externally'); return OK; }
+   if(a.resolution==='Refund'){ r.status='Refund Pending'; r.refundStatus='Pending'; r.refundEligible=d.orders[r.orderKey||r.orderId].item.price*r.qty; r.resolvedAs='Refund'; ev(r,t,AD,'Resolution chosen — Refund','Refund of '+money(r.refundEligible)+' to be processed externally'); return OK; }
    if(a.resolution==='Replacement'){ r.status='Replacement Pending'; r.resolvedAs='Replacement'; ev(r,t,AD,'Resolution chosen — Replacement'); return OK; }
    return bad('Choose Refund or Replacement.'); };
  E.retReplaced=function(d,id,a,t){ var r=rec(d,'return',id); if(!r||r.status!=='Replacement Pending') return bad('No replacement is pending for this return.');
@@ -790,7 +790,7 @@ var DB=(function(){
    var why=String(a.reason||'').trim(); if(!why) return bad('Enter a rejection reason.');
    r.status='Rejected'; r.rejectReason=why; r.refundStatus='Not Applicable'; r.decidedBy=AD; r.decidedAt=t; ev(r,t,AD,'Cancellation rejected',why); return OK; };
  E.canConfirm=function(d,id,a,t){ var r=rec(d,'cancel',id); if(!r||r.status!=='Approved') return bad('Only an approved cancellation can be confirmed.');
-   var o=d.orders[r.orderId], due=o.payStatus==='Paid'; r.confirmedAt=t;
+   var o=d.orders[r.orderKey||r.orderId], due=o.payStatus==='Paid'; r.confirmedAt=t;
    if(due){ r.status='Refund Pending'; r.refundStatus='Pending'; } else { r.status='Cancelled'; r.refundStatus='Not Applicable'; }
    ev(r,t,AD,'Cancellation confirmed',due?'Payment was collected — refund of '+money(o.amount)+' is due':'No payment was collected — no refund required'); return OK; };
 
@@ -801,7 +801,7 @@ var DB=(function(){
      r.refundStatus='Failed'; ev(r,t,AD,'Refund failed',why); return OK; }
    return bad('Unknown refund state.'); };
  E.refundRecord=function(d,id,a,t){ var kind=a.kind, r=rec(d,kind,id); if(!r||r.status!=='Refund Pending') return bad('A refund can be recorded only when one is due.');
-   var o=d.orders[r.orderId], inf=info(d,kind,r); if(inf.remaining<=0) return bad('The eligible amount has already been refunded.');
+   var o=d.orders[r.orderKey||r.orderId], inf=info(d,kind,r); if(inf.remaining<=0) return bad('The eligible amount has already been refunded.');
    var amt=Math.round(Number(a.amount)*100)/100; if(!(amt>0)) return bad('Enter a valid refund amount.');
    if(amt>inf.remaining) return bad('Amount exceeds the remaining refundable balance ('+money(inf.remaining)+').');
    var method; if(o.payment==='eSewa') method='eSewa'; else { method=a.method; if(['Bank Transfer','eSewa Wallet Transfer'].indexOf(method)<0) return bad('Select a refund method.'); }
@@ -814,8 +814,9 @@ var DB=(function(){
 
  /* ---------- public API ---------- */
  /* only manual eSewa refund records are saved; the other workflow steps have no server side yet */
- function act(name,id,args){ if(name!=='refundRecord') return bad('This step is not connected to the database yet.');
-   return call({order_id:String(id).replace('CAN-',''),amount:args.amount,ref:args.ref}).then(load).then(function(){ return OK; },function(e){ return bad(e.message); }); }
+ function act(name,id,args){ var ret=String(id).indexOf('RET-')===0; if(!ret&&name!=='refundRecord') return bad('This step is not connected to the database yet.');
+   var body=ret?Object.assign({},args,{action:name,return_id:+String(id).replace('RET-','')}):{order_id:String(id).replace('CAN-',''),amount:args.amount,ref:args.ref};
+   return call(body).then(load).then(function(){ return OK; },function(e){ return bad(e.message); }); }
  function reset(){ return get(); }
 
  /* ---------- sample data ---------- */
@@ -917,14 +918,14 @@ var IC={back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',check:'<path d="m5 12 4.5 4.5L
 function ic(n,c){ return '<svg class="icon'+(c?' '+c:'')+'" viewBox="0 0 24 24">'+IC[n]+'</svg>'; }
 
 /* ---------- configuration ---------- */
-var PC={'Pending Review':'p-pending','Pending':'p-pending','Refund Pending':'p-pending','Approved':'p-approved','Refund Completed':'p-approved','Completed':'p-approved','Return Completed':'p-approved','Replacement Completed':'p-approved','Rejected':'p-rejected','Failed':'p-rejected','Replacement Pending':'p-completed','Processing':'p-completed','Cancelled':'p-nodue','Not Applicable':'p-grey','Not Eligible':'p-grey'};
+var PC={'Pending Review':'p-pending','Pending':'p-pending','Under Review':'p-completed','Refund Pending':'p-pending','Approved':'p-approved','Refund Completed':'p-approved','Completed':'p-approved','Return Completed':'p-approved','Replacement Completed':'p-approved','Rejected':'p-rejected','Failed':'p-rejected','Replacement Pending':'p-completed','Processing':'p-completed','Cancelled':'p-nodue','Not Applicable':'p-grey','Not Eligible':'p-grey'};
 function pill(l){ return '<span class="pill '+(PC[l]||'p-grey')+'"><i></i>'+esc(l)+'</span>'; }
-var RSTAT=['Pending Review','Approved','Rejected','Refund Pending','Refund Completed','Replacement Pending','Replacement Completed','Return Completed'];
+var RSTAT=['Pending Review','Under Review','Approved','Rejected','Refund Pending','Refund Completed','Replacement Pending','Replacement Completed','Return Completed'];
 var CSTAT=['Pending Review','Approved','Rejected','Cancelled','Refund Pending','Refund Completed'];
 var REFS=['Not Eligible','Not Applicable','Pending','Processing','Completed','Failed'];
 var DUE=['Pending','Processing','Failed'];
 var CARDS={
- returns:[['all','Total Returns','stack','rgba(22,119,255,.14)','#1677FF',function(){return true;}],['pending','Pending Requests','clock','rgba(255,159,28,.18)','#F59E0B',function(r){return r.status==='Pending Review';}],['approved','Approved Returns','check','rgba(34,180,90,.16)','#22B45A',function(r){return !!r.approvedAt;}],['rejected','Rejected Returns','x','rgba(239,68,68,.15)','#EF4444',function(r){return r.status==='Rejected';}],['refunds','Refunds Pending','card','rgba(255,159,28,.18)','#F59E0B',function(r){return DUE.indexOf(r.refundStatus)>-1;}],['replacements','Replacements Pending','ret','rgba(22,119,255,.14)','#1677FF',function(r){return r.status==='Replacement Pending';}],['completed','Completed Returns','box','rgba(34,180,90,.16)','#22B45A',function(r){return r.status==='Return Completed';}]],
+ returns:[['all','Total Returns','stack','rgba(22,119,255,.14)','#1677FF',function(){return true;}],['pending','Pending Requests','clock','rgba(255,159,28,.18)','#F59E0B',function(r){return r.status==='Pending Review'||r.status==='Under Review';}],['approved','Approved Returns','check','rgba(34,180,90,.16)','#22B45A',function(r){return !!r.approvedAt;}],['rejected','Rejected Returns','x','rgba(239,68,68,.15)','#EF4444',function(r){return r.status==='Rejected';}],['refunds','Refunds Pending','card','rgba(255,159,28,.18)','#F59E0B',function(r){return DUE.indexOf(r.refundStatus)>-1;}],['replacements','Replacements Pending','ret','rgba(22,119,255,.14)','#1677FF',function(r){return r.status==='Replacement Pending';}],['completed','Completed Returns','box','rgba(34,180,90,.16)','#22B45A',function(r){return r.status==='Return Completed';}]],
  cancels:[['all','Total Cancellations','stack','rgba(22,119,255,.14)','#1677FF',function(){return true;}],['pending','Pending Reviews','clock','rgba(255,159,28,.18)','#F59E0B',function(r){return r.status==='Pending Review';}],['approved','Approved','check','rgba(34,180,90,.16)','#22B45A',function(r){return !!r.decidedAt&&r.status!=='Rejected'&&r.status!=='Pending Review';}],['rejected','Rejected','x','rgba(239,68,68,.15)','#EF4444',function(r){return r.status==='Rejected';}],['cancelled','Cancelled Orders','ban','rgba(124,77,232,.16)','#7C4DE8',function(r){return !!r.confirmedAt;}],['refunds','Refunds Pending','card','rgba(255,159,28,.18)','#F59E0B',function(r){return r.status==='Refund Pending';}],['refunded','Refunded','check','rgba(34,180,90,.16)','#22B45A',function(r){return r.status==='Refund Completed';}]]};
 var NOUN={returns:'Returns',cancels:'Cancellations'};
 
@@ -933,7 +934,7 @@ var UK='paila.rcm.ui', S=(function(){ var d={tab:'returns',card:'all',status:'al
 function persist(){ try{ sessionStorage.setItem(UK,JSON.stringify(S)); }catch(e){} }
 var SIZE=10;
 
-function list(d,tab){ tab=tab||S.tab; return (tab==='returns'?d.returns:d.cancels).map(function(r){ var o=d.orders[r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0]||{}; return {r:r,o:o,c:c,kind:tab==='returns'?'return':'cancel'}; }); }
+function list(d,tab){ tab=tab||S.tab; return (tab==='returns'?d.returns:d.cancels).map(function(r){ var o=d.orders[r.orderKey||r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0]||{}; return {r:r,o:o,c:c,kind:tab==='returns'?'return':'cancel'}; }); }
 function from(range){ var t=new Date(); t.setHours(0,0,0,0); if(range==='d7') t.setDate(t.getDate()-6); else if(range==='d30') t.setDate(t.getDate()-29); else if(range==='m3') t.setMonth(t.getMonth()-3); else return 0; return +t; }
 function filtered(d){
  var card=CARDS[S.tab].filter(function(c){ return c[0]===S.card; })[0], q=S.q.trim().toLowerCase(), f=from(S.range);
@@ -1003,17 +1004,18 @@ function kvh(a){ return '<dl class="kv">'+a.map(function(x){ return '<dt>'+x[0]+
 /* ---------- workflow dialogs ---------- */
 function conf(act,id,o){ return function(){ dlg({title:o.title,yes:o.yes,danger:o.danger,done:o.done,body:o.body||'',run:function(v){ return DB.act(act,id,v); }}); }; }
 var A={
+ retReview:function(id){ dlg({title:'Start reviewing '+id+'?',yes:'Start review',done:'Return '+id+' is under review',body:'<div>The customer will see it as Under Review.</div>',run:function(){ return DB.act('retReview',id); }}); },
  retApprove:function(id){ dlg({title:'Approve return '+id+'?',yes:'Approve return',done:'Return '+id+' approved',body:'<div>Approving lets you choose Refund or Replacement next. It does not record any refund.</div>',run:function(){ return DB.act('retApprove',id); }}); },
  retReject:function(id){ dlg({title:'Reject return '+id+'?',yes:'Reject return',danger:true,done:'Return '+id+' rejected',body:'<div>The reason is saved with your name and the time.</div>'+fld('Rejection reason','<textarea name="reason" class="rd-note" maxlength="500" placeholder="Why is this return being rejected?"></textarea>'),run:function(v){ return DB.act('retReject',id,v); }}); },
- retRefundRes:function(id){ var d=DB.get(), r=DB.rec(d,'return',id), o=d.orders[r.orderId], amt=o.item.price*r.qty;
+ retRefundRes:function(id){ var d=DB.get(), r=DB.rec(d,'return',id), o=d.orders[r.orderKey||r.orderId], amt=o.item.price*r.qty;
   dlg({title:'Resolve '+id+' as a refund?',yes:'Resolve as refund',done:'Refund of '+money(amt)+' is now pending for '+id,body:'<div>The customer will be refunded '+money(amt)+' (item price only, delivery charge excluded). You process the refund outside PAILA and then record the confirmed reference here.</div>'+kvh([['Payment method',o.payment==='eSewa'?'eSewa':'Cash on Delivery'],['Refund amount',money(amt)]]),run:function(){ return DB.act('retResolve',id,{resolution:'Refund'}); }}); },
  retReplRes:function(id){ dlg({title:'Resolve '+id+' as a replacement?',yes:'Resolve as replacement',done:'Replacement is now pending for '+id,body:'<div>No refund will be recorded for this return. Mark the replacement completed once it has been sent.</div>',run:function(){ return DB.act('retResolve',id,{resolution:'Replacement'}); }}); },
  retReplaced:function(id){ dlg({title:'Mark replacement completed?',yes:'Mark completed',done:'Replacement completed for '+id,body:'<div>Confirm the replacement item has been sent to the customer.</div>',run:function(){ return DB.act('retReplaced',id); }}); },
  retComplete:function(id){ dlg({title:'Complete return '+id+'?',yes:'Complete return',done:'Return '+id+' completed',body:'<div>This closes the return. No further actions will be possible.</div>',run:function(){ return DB.act('retComplete',id); }}); },
  canApprove:function(id){ dlg({title:'Approve cancellation '+id+'?',yes:'Approve',done:'Cancellation '+id+' approved',body:'<div>The order is not cancelled until you confirm the cancellation.</div>',run:function(){ return DB.act('canApprove',id); }}); },
  canReject:function(id){ dlg({title:'Reject cancellation '+id+'?',yes:'Reject',danger:true,done:'Cancellation '+id+' rejected',body:fld('Rejection reason','<textarea name="reason" class="rd-note" maxlength="500" placeholder="Why can this order not be cancelled?"></textarea>'),run:function(v){ return DB.act('canReject',id,v); }}); },
- canConfirm:function(id){ var d=DB.get(), r=DB.rec(d,'cancel',id), o=d.orders[r.orderId]; dlg({title:'Confirm cancellation '+id+'?',yes:'Confirm cancellation',done:'Cancellation '+id+' confirmed',body:'<div>'+(o.payStatus==='Paid'?'Payment of '+money(o.amount)+' was collected, so a refund will become due.':'No payment was collected, so no refund is required.')+'</div>',run:function(){ return DB.act('canConfirm',id); }}); },
- refundRecord:function(id,kind){ var d=DB.get(), r=DB.rec(d,kind,id), o=d.orders[r.orderId], inf=DB.info(d,kind,r), esewa=o.payment==='eSewa';
+ canConfirm:function(id){ var d=DB.get(), r=DB.rec(d,'cancel',id), o=d.orders[r.orderKey||r.orderId]; dlg({title:'Confirm cancellation '+id+'?',yes:'Confirm cancellation',done:'Cancellation '+id+' confirmed',body:'<div>'+(o.payStatus==='Paid'?'Payment of '+money(o.amount)+' was collected, so a refund will become due.':'No payment was collected, so no refund is required.')+'</div>',run:function(){ return DB.act('canConfirm',id); }}); },
+ refundRecord:function(id,kind){ var d=DB.get(), r=DB.rec(d,kind,id), o=d.orders[r.orderKey||r.orderId], inf=DB.info(d,kind,r), esewa=o.payment==='eSewa';
   var intro=esewa?'<div>This order was paid with eSewa ('+money(o.amount)+'). Record the refund only after eSewa has confirmed it.</div>':'<div>This cash on delivery order was paid in cash ('+money(o.amount)+'). Transfer the refund externally, then record the confirmed transfer here.</div>';
   var method=esewa?'':fld('Refund method',sel('method',[['','Select a method'],'Bank Transfer','eSewa Wallet Transfer'],''));
   dlg({title:'Record Refund for '+o.id,yes:'Record refund',done:'Refund recorded for '+o.id,body:intro+kvh([['Eligible amount',money(inf.eligible)],['Already refunded',money(inf.paid)],['Remaining',money(inf.remaining)]])+method+fld('Refund amount (Rs.)','<input class="rd-in" type="number" name="amount" min="1" step="0.01" max="'+inf.remaining+'" value="'+inf.remaining+'">','Enter less than the remaining balance to record a partial refund.')+fld(esewa?'eSewa Refund Reference':'Transfer Reference','<input class="rd-in" name="ref" maxlength="60" autocomplete="off" placeholder="'+(esewa?'Enter eSewa refund reference ID':'Enter bank or eSewa transfer reference')+'">',esewa?'Enter the refund reference provided by eSewa after the refund has been successfully processed.':'Enter the reference from the bank or wallet after the transfer has succeeded.'),
@@ -1046,18 +1048,18 @@ function refundCard(d,kind,r,o){
  return card('Refund','card',body+(ac?'<div class="rd-btns">'+ac+'</div>':''));
 }
 function dReturn(d,r){
- var o=d.orders[r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0], it=o.item, id=r.id, S_=r.status;
- var acts=S_==='Pending Review'?btn('retReject',id,'Reject Return','dngo','x')+btn('retApprove',id,'Approve Return','primary','check'):S_==='Approved'?btn('retReplRes',id,'Resolve as Replacement','','ret')+btn('retRefundRes',id,'Resolve as Refund','primary','card'):S_==='Replacement Pending'?btn('retReplaced',id,'Mark Replacement Completed','primary','check'):(S_==='Refund Completed'||S_==='Replacement Completed')?btn('retComplete',id,'Complete Return','primary','check'):'';
+ var o=d.orders[r.orderKey||r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0], it=o.item, id=r.id, S_=r.status;
+ var acts=(S_==='Pending Review'||S_==='Under Review')?(S_==='Pending Review'?btn('retReview',id,'Start Review','','clock'):'')+btn('retReject',id,'Reject Return','dngo','x')+btn('retApprove',id,'Approve Return','primary','check'):S_==='Approved'?btn('retReplRes',id,'Resolve as Replacement','','ret')+btn('retRefundRes',id,'Resolve as Refund','primary','card'):S_==='Replacement Pending'?btn('retReplaced',id,'Mark Replacement Completed','primary','check'):(S_==='Refund Completed'||S_==='Replacement Completed')?btn('retComplete',id,'Complete Return','primary','check'):'';
  var ev=(r.evidence||[]).length?'<div class="evg">'+r.evidence.map(function(u,i){ return '<button type="button" data-ev="'+i+'" aria-label="View evidence '+(i+1)+'"><img src="'+esc(u)+'" alt="Evidence '+(i+1)+'" loading="lazy"></button>'; }).join('')+'</div>':'<div class="ev-empty">The customer did not upload any evidence.</div>';
  var prod=card('Product & Return Request','box','<div class="irow"><div class="th">'+art(kindOf(it.name))+'</div><div><div class="n">'+esc(it.name)+'</div><div class="m">'+esc(it.variant)+'</div></div><div class="pr">'+money(it.price*r.qty)+'</div></div>'+kvh([['Quantity returned',r.qty+' of '+it.qty],['Item price',money(it.price)],['Eligible refund',r.refundEligible!=null?'<b>'+money(r.refundEligible)+'</b>':'<span class="nr">Set when resolved as a refund</span>'],['Return reason',esc(r.reason)],['Customer description',esc(r.desc)]]).replace('<dl class="kv">','<dl class="kv" style="margin-top:14px">')+'<div class="rd-sep"></div><div class="rd-sub">Evidence</div>'+ev);
- var hint=S_==='Pending Review'?'Approve the request to choose how it is resolved.':S_==='Approved'?'Choose Refund or Replacement using the buttons at the top of the page.':S_==='Rejected'?'This request was rejected, so no resolution applies.':'';
+ var hint=(S_==='Pending Review'||S_==='Under Review')?'Approve the request to choose how it is resolved.':S_==='Approved'?'Choose Refund or Replacement using the buttons at the top of the page.':S_==='Rejected'?'This request was rejected, so no resolution applies.':'';
  var res=card('Resolution','doc',kvh([['Requested by customer',esc(r.resolution)],['Resolution chosen',r.resolvedAs?'<b>'+esc(r.resolvedAs)+'</b>':'<span class="nr">Not chosen yet</span>']].concat(r.rejectReason?[['Rejection reason',esc(r.rejectReason)]]:[]))+(hint?'<div class="rd-hint">'+hint+'</div>':''));
  return head('Returns','Return Details',pill(r.status)+pill('Refund: '+r.refundStatus).replace('<i></i>Refund: ','<i></i>Refund · '),'Review the request, choose a resolution and record the outcome.',acts)
   +strip([['Return Request',r.id,'Submitted '+when(r.createdAt)],['Order ID',esc(r.orderId)],['Customer',esc(c.name)],['Item Value',money(it.price*r.qty),1]])
   +'<div class="rd-grid"><div class="rd-col">'+custCard(c,o)+orderCard(o)+prod+'</div><div class="rd-col">'+res+refundCard(d,'return',r,o)+card('Activity Timeline','clock',timeline(r))+'</div></div>';
 }
 function dCancel(d,r){
- var o=d.orders[r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0], it=o.item, id=r.id;
+ var o=d.orders[r.orderKey||r.orderId], c=d.customers.filter(function(x){ return x.id===o.customerId; })[0], it=o.item, id=r.id;
  var acts=r.status==='Pending Review'?btn('canReject',id,'Reject','dngo','x')+btn('canApprove',id,'Approve Cancellation','primary','check'):r.status==='Approved'?btn('canConfirm',id,'Confirm Cancellation','primary','check'):'';
  var items=card('Order Items','cart','<div class="irow"><div class="th">'+art(kindOf(it.name))+'</div><div><div class="n">'+esc(it.name)+'</div><div class="m">'+esc(it.variant)+' · Qty '+it.qty+' · '+money(it.price)+' each</div></div><div class="pr">'+money(it.price*it.qty)+'</div></div><div class="trow"><span>Delivery charge</span><span>'+money(100)+'</span></div><div class="trow tot"><span>Order amount</span><span>'+money(o.amount)+'</span></div>');
  var srcNote={Customer:'Requested by the customer',Rider:'Reported by the rider — delivery could not be completed',Admin:'Initiated by an administrator'}[r.source];

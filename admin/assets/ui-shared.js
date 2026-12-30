@@ -71,7 +71,7 @@ function paint(){
  function el(tag,cls,text,click,parent){var e=d.createElement(tag);e.className=cls;if(text)e.textContent=text;if(click){e.type='button';e.onclick=click}parent.appendChild(e);return e}
  var old=box.querySelector('.l'),top=old?old.scrollTop:0;box.textContent='';
  var TYPE={orders:['Orders','#1677FF'],tickets:['Support','#7c3aed'],reviews:['Reviews','#8b5cf6'],stock:['Inventory','#d97706'],out:['Inventory','#e5484d'],accept:['Delivery','#0891b2'],pickup:['Delivery','#0891b2'],deliver:['Delivery','#16a34a'],reject:['Delivery','#e5484d'],issue:['Delivery','#d97706']};
- function ago(t){var m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':new Date(t).toLocaleDateString()}
+ function ago(t){var m=Math.floor((Date.now()-new Date(t))/60000);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
  /* bold the name and record ids, built as text nodes so stored text is never parsed as HTML */
  function rich(msg,who,parent){var esc=function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   var re=new RegExp('('+(who?esc(who)+'|':'')+'#[\\w-]+|TKT-\\d+)');String(msg).split(re).forEach(function(part,i){if(part)el(i%2?'strong':'span',i%2?'':'t',part,null,parent)})}

@@ -1084,8 +1084,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     <script type="application/json" id="paila-pd-data"><?= json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
     <script src="assets/js/paila-demo-seed.js"></script>
     <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261234"></script>
-    <script src="assets/js/paila-product-detail.js?v=20261231c"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20261235"></script>
+    <script src="assets/js/paila-product-detail.js?v=20261231e"></script>
 
     <script
       src="assets/vendor/jquery.min.js"

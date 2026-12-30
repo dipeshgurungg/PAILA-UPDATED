@@ -179,7 +179,7 @@
   var t;
   function later() { sync(); clearTimeout(t); t = setTimeout(sync, 400); } // again after fade transitions
   var css = document.createElement("style");
-  css.textContent = "html.paila-gutter{scrollbar-gutter:stable}html.paila-locked,html.paila-locked body{overflow:hidden!important;overscroll-behavior:none}" +
+  css.textContent = "html.paila-gutter{scrollbar-gutter:stable}html.paila-locked{overflow:hidden!important;overscroll-behavior:none}html.paila-locked body{overflow:clip!important}" +
     POPUPS.split(",").map(function (s) { return s + "," + s + " *"; }).join(",") + "{overscroll-behavior:contain}";
   document.head.appendChild(css);
   new MutationObserver(function (list) {

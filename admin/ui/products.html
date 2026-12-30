@@ -748,7 +748,7 @@ function cityIx(){ var e=$('fL'); return e&&e.value!=='all'?+e.value:-1; }
 function cityQty(p,j){ inv(p); return p.inv.reduce(function(a,r){ return a+(r[j]||0); },0); }
 function qty(p){ var j=cityIx(); return j<0?p.stock:cityQty(p,j); }
 function st(p){ return p.status==='inactive'?'inactive':qty(p)===0?'out':'active'; } function sk(p){ var n=qty(p); return n===0?'out':n<=5?'low':'in'; }
-function money(v){ return 'Rs. '+v.toLocaleString('en-US'); } function dd(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } function tt(d){ return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+function money(v){ return 'Rs. '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); } function dd(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } function tt(d){ return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
 function flt(){ var q=$('q').value.toLowerCase(), c=$('fC').value, t=$('fT').value, s=$('fS').value, sb=$('fSub').value;
   return D.filter(function(p){ return !p.del&&(!q||(p.name+p.sku).toLowerCase().indexOf(q)>-1)&&(c==='all'||p.cat===c)&&(sb==='all'||p.sub===sb)&&(t==='all'||sk(p)===t)&&(s==='all'||st(p)===s); }).sort(function(a,b){ return b.upd-a.upd; }); }
 var CARDS=[['all','Total Products','rgba(22,119,255,.12)','#1677FF','<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>','all','all'],['active','Active Products','rgba(34,180,90,.14)','#169A4A','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>','all','active'],['low','Low Stock','rgba(255,159,28,.16)','#DD8508','<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>','low','all'],['out','Out of Stock','rgba(229,72,77,.13)','#DC3F4A','<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>','out','all']];
@@ -889,7 +889,7 @@ function inv(p){ norm(p); if(!p.inv||p.inv.length!==Math.max(1,p.vcol.length)) p
 /* only the cities this product is sold in are shown/counted; fall back to all if none ticked */
 function AL(p){ if(cityIx()>-1) return [cityIx()]; var a=[]; LOC.forEach(function(l,j){ if(p.locs&&p.locs[j]) a.push(j); }); return a.length?a:LOC.map(function(l,j){ return j; }); }
 function specRows(p){ norm(p); var r=p.spec.filter(function(x){ return x[0]&&x[1]&&x[0].toLowerCase()!=='brand'; }); return r; }
-function npr(v){ return 'NPR '+v.toLocaleString('en-US'); }
+function npr(v){ return 'NPR '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function detail(){ var p=D[cur], C=CAT[p.cat], s=st(p), ph=photos(p), sale=Math.round(p.price*(1-dEff(p)/100));
   var pill=s==='active'?'<span class="pill p-delivered pi">'+ico('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>')+'Active</span>':'<span class="pill '+(s==='out'?'p-cancelled':'p-off')+'"><i></i>'+(s==='out'?'Out of Stock':'Inactive')+'</span>';
   var cat='<span class="cpill" style="background:'+C[1]+';color:'+C[0]+'">'+ico(CI[p.cat]||'')+p.cat+'</span>';

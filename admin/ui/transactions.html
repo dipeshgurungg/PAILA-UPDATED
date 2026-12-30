@@ -749,7 +749,7 @@ var KEY='paila.customer-transactions.v1', TODAY=new Date(), SIZE=10;
 var M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 var $=function(i){return document.getElementById(i)}, p2=function(n){return String(n).padStart(2,'0')};
 var esc=function(v){return String(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var money=function(n){return 'Rs. '+n.toLocaleString('en-US')}, ts=function(s){return '2025-'+s.slice(0,5)+'T'+s.slice(6)+':00'};
+var money=function(n){return 'Rs. '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}, ts=function(s){return '2025-'+s.slice(0,5)+'T'+s.slice(6)+':00'};
 var ymd=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 function nowIso(){var d=new Date();return ymd(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())+':00'}
 function fmt(iso){var d=new Date(iso),h=d.getHours(),t=p2(h%12||12)+':'+p2(d.getMinutes())+' '+(h>=12?'PM':'AM'),md=M[d.getMonth()]+' '+d.getDate();return{d:md+', '+d.getFullYear(),t:t,s:md+', '+t}}

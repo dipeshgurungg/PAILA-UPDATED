@@ -1,6 +1,8 @@
 <?php
 // Cancellations and manual eSewa refund records. No money is moved from here.
 require_once __DIR__ . '/includes/core.php';
+require_once __DIR__ . '/../config/support.php';
+require_once __DIR__ . '/includes/returns-data.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode($d, JSON_INVALID_UTF8_SUBSTITUTE); exit; }
@@ -12,6 +14,10 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         admin_require_csrf();
         $b = json_decode(file_get_contents('php://input'), true) ?: [];
+        if (!empty($b['return_id'])) {
+            $error = admin_return_action((int) $u['user_id'], $b);
+            reply($error ? ['ok' => false, 'error' => $error] : ['ok' => true], $error ? 409 : 200);
+        }
         $id = (int) ($b['order_id'] ?? 0);
         $ref = trim((string) ($b['ref'] ?? ''));
         if (strlen($ref) < 4 || strlen($ref) > 150) reply(['ok' => false, 'error' => 'Enter the eSewa reference (4 to 150 characters).'], 422);
@@ -23,7 +29,7 @@ try {
                 !$p || $p['payment_method'] !== 'esewa' || $p['order_status'] !== 'cancelled' => 'Only a cancelled eSewa order can be refunded here.',
                 $p['payment_status'] !== 'paid' || !$p['refund_due_at'] => 'No refund is due for this order.',
                 round((float) ($b['amount'] ?? 0), 2) !== round((float) $p['amount'], 2) => 'Record the full amount. Partial refunds are not supported yet.',
-                (bool) db_val('SELECT 1 FROM payments WHERE refund_reference=?', [$ref]) => 'This reference is already recorded.',
+                refund_reference_used($ref) => 'This reference is already recorded.',
                 default => null,
             };
             if ($error) { $db->rollback(); reply(['ok' => false, 'error' => $error], 409); }
@@ -54,7 +60,8 @@ try {
             'refunds' => $done ? [['id' => 'RF-' . $o['order_id'], 'amount' => $amt, 'method' => 'eSewa', 'ref' => (string) $o['refund_reference'], 'at' => $iso($o['refunded_at']), 'by' => 'Admin']] : [],
             'hist' => [['at' => $at, 'by' => 'Store', 'ev' => 'Order cancelled', 'note' => '']]];
     }
-    reply(['ok' => true, 'csrf' => admin_csrf_token(), 'data' => ['v' => 1, 'orders' => (object) $orders, 'cancels' => $cancels, 'returns' => [], 'riders' => [], 'customers' => array_values($customers)]]);
+    $returns = admin_returns($orders, $customers);
+    reply(['ok' => true, 'csrf' => admin_csrf_token(), 'data' => ['v' => 1, 'orders' => (object) $orders, 'cancels' => $cancels, 'returns' => $returns, 'riders' => [], 'customers' => array_values($customers)]]);
 } catch (Throwable $e) {
     error_log('PAILA returns: ' . $e->getMessage());
     reply(['ok' => false, 'error' => 'Could not complete the request. Nothing was changed.'], 500);
