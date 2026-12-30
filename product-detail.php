@@ -762,7 +762,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
                   <path d="M12 20.6s-7.2-4.4-9.6-8.7C.8 8.6 2.2 5 5.7 4.3c2-.4 3.9.5 5.3 2.2l1 1.2 1-1.2c1.4-1.7 3.3-2.6 5.3-2.2 3.5.7 4.9 4.3 3.3 7.6-2.4 4.3-9.6 8.7-9.6 8.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
                 </svg>
               </button>
-              <img id="paila-main-img" src="assets/images/logos/paila-mark.png" alt="" />
+              <img id="paila-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
             </div>
 
             <div class="paila-product-thumbs" id="paila-thumbs"></div>

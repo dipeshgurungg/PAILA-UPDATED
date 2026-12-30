@@ -179,7 +179,7 @@
       '<div class="product-wishlist"><img src="assets/icons/icon-product.svg" loading="lazy" alt=""></div></div>' +
       '<div class="product-content"><div class="product-title-wrap"><h3 class="product-title">' + esc(p.name) + '</h3><div class="product-price">' + rs(p.price) + (p.list > p.price ? ' <del style="opacity:.55;font-size:.8em">' + rs(p.list) + '</del>' : '') + '</div></div>' +
       '<div class="product-color">' + esc(p.desc) + "</div>" +
-      '<div class="product-rating mb-15"><div class="star-wrap">' + new Array((p.reviews ? Math.round(p.rating) : 5) + 1).join(star) + '</div><div class="total-rating">(' + (p.reviews || 0) + ")</div></div>" +
+      (p.reviews ? '<div class="product-rating mb-15"><div class="star-wrap">' + new Array(Math.round(p.rating) + 1).join(star) + '</div><div class="total-rating">(' + p.reviews + ")</div></div>" : "") +
       '<div class="is-magnetic"><div class="btn-wrapper"><a href="#" class="primary-button border cart-button w-inline-block"><div class="button-content"><div class="button-color color-black">Add to Cart</div></div></a></div></div></div></div>';
   }).join("");
 
@@ -189,7 +189,7 @@
   phone.innerHTML = d.similar.map(function (p) {
     var link = esc(p.url);
     return '<div class="paila-card"' + db + ' data-product-id="' + esc(p.id) + '"><div class="pc-media"><a href="' + link + '" aria-label="' + esc(p.name) + '"><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/images/logos/paila-mark.png\'"></a>' +
-      (p.disc > 0 ? '<span class="pc-badge">' + Number(p.disc) + "% OFF</span>" : "") +
+      (p.disc > 0 ? '<span class="pc-badge">-' + Number(p.disc) + "%</span>" : "") +
       '<div class="product-wishlist" role="button" tabindex="0" aria-label="Add to wishlist"><img src="assets/icons/icon-product.svg" alt=""></div></div>' +
       '<h3 class="pc-name"><a href="' + link + '">' + esc(p.name) + '</a></h3><div class="pc-price">' +
       (p.list > p.price ? (p.price % 1 ? "Rs. " + Number(p.price).toFixed(2) : rs(p.price)) + ' <del style="opacity:.55;font-size:.8em">' + rs(p.list) + "</del>"

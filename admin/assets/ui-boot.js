@@ -13,3 +13,10 @@ document.addEventListener('click',function(e){if(e.target.closest('a[href="logou
   P.setItem=function(k,v){ if(held(this,k)) mem.set(String(k),String(v)); else set.call(this,k,v); };
   P.removeItem=function(k){ if(held(this,k)) mem.delete(String(k)); else del.call(this,k); };
 })();
+
+// No flicker between sections: hold the old page until the new one is drawn, and skip the page entry fade.
+(function(){
+  var st=document.createElement('style');
+  st.textContent='@view-transition{navigation:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}html body .content{animation:none!important}';
+  document.head.appendChild(st);
+})();

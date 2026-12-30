@@ -94,13 +94,13 @@
   function card(c, p) {
     var box = c.classList.contains('paila-card') || c.classList.contains('product-single-item');
     if (!box) return;
-    var hide = off(p) || (c.closest('.headphones-showcase') && !onDeal(p)) ? 'none' : '';
+    var hide = off(p) ? 'none' : '';
     if (c.style.display !== hide) { c.style.display = hide; var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update(); }
     set(q('.pc-name a', c) || q('.product-title', c), p.name);
     price(q('.pc-price', c) || q('.product-price', c), p);
     set(q('.product-color', c), p.desc || '');
     src(q('.pc-media img', c) || q('img.deal-image', c), img(p));
-    var media = q('.product-thumbnail-wrap, .product-tab-thumbnail-wrap', c), badge = media && q('.paila-discount-badge', media), pct = p.price > 0 ? Math.round((p.price - sale(p)) / p.price * 100) : 0;
+    var media = q('.product-thumbnail-wrap', c), badge = media && q('.paila-discount-badge', media), pct = p.price > 0 ? Math.round((p.price - sale(p)) / p.price * 100) : 0;
     if (media && pct >= 5) {
       if (!badge) { badge = document.createElement('span'); badge.className = 'paila-discount-badge'; media.insertBefore(badge, media.firstChild); }
       set(badge, pct + '% OFF');
@@ -114,47 +114,22 @@
     }
   }
 
-  function onDeal(p) { return shown(p) && sale(p) < p.price && !(p.dsc && p.dsc.vis === false); }
-  function prepend(template, p) {
-    var list = template.parentNode;
-    if (q('[data-product-id="' + key(p) + '"]', list)) return;
-    var c = template.cloneNode(true);
-    c.setAttribute('data-product-id', key(p)); c.removeAttribute('data-paila-url'); c.removeAttribute('data-db'); c.removeAttribute('style');
-    Array.prototype.forEach.call(c.querySelectorAll('.product-rating, .pc-badge' + (p.pid ? '' : ', .product-wishlist')), function (x) { x.remove(); });
-    list.insertBefore(c, list.firstChild);
-    card(c, p);
-    var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update();
-  }
-
   /* products added in Admin go to the front of the New Arrivals lists */
   function added() {
-    var demo = P.filter(function (p) { return !p.pid && !off(p); });
-    /* seeded products share one created_at, so anything later was added in Admin */
-    var db = (window.PAILA_DB || []).filter(function (r) { return r.created; });
-    var seeded = db.map(function (r) { return r.created; }).sort()[0];
-    var fresh = db.filter(function (r) { return r.created > seeded; })
-      .sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.pid - b.pid; })
-      .map(function (r) { return find(r.pid); }).filter(function (p) { return p && !off(p); });
-    /* the homepage track and new-arrivals.php already render database products newest first */
-    [[q('.paila-na-track > [data-product-id]'), demo], [q('.w-tab-pane[data-w-tab="Sneakers"] .product-single-item[data-product-id]'), demo.concat(fresh)], [q('.paila-card[data-product-id]'), demo]].forEach(function (x, n, all) {
-      var a = x[0];
-      if (!a || all.some(function (y, m) { return m < n && y[0] === a; }) || a.closest('.paila-similar-grid, .paila-similar-m')) return;
-      x[1].forEach(function (p) { prepend(a, p); });
+    var anchors = [q('.paila-na-track > [data-product-id]'), q('.product-single-item[data-product-id="19"]'), q('.paila-card[data-product-id]')];
+    anchors.forEach(function (a, n) {
+      if (!a || anchors.indexOf(a) !== n || a.closest('.paila-similar-grid, .paila-similar-m')) return;
+      P.forEach(function (p) {
+        if (p.pid || off(p) || q('[data-product-id="' + key(p) + '"]', a.parentNode)) return;
+        var c = a.cloneNode(true);
+        c.setAttribute('data-product-id', key(p)); c.removeAttribute('data-paila-url'); c.removeAttribute('data-db'); c.removeAttribute('style');
+        var extra = c.querySelectorAll('.product-rating, .pc-badge, .product-wishlist');
+        Array.prototype.forEach.call(extra, function (x) { x.remove(); });
+        a.parentNode.insertBefore(c, a.parentNode.firstChild);
+        card(c, p);
+        var s = c.closest('.swiper'); if (s && s.swiper) s.swiper.update();
+      });
     });
-  }
-
-  /* Today's Best Deals: discounted products only */
-  function bestDeals() {
-    var area = q('.headphones-showcase'), first = area && q('.product-single-item[data-product-id]', area);
-    if (!first) return;
-    var deals = P.filter(onDeal);
-    deals.forEach(function (p) { prepend(first, p); });
-    Array.prototype.forEach.call(area.querySelectorAll('.product-single-item[data-product-id]'), function (c) {
-      var p = find(c.getAttribute('data-product-id'));
-      if (p) card(c, p); else if (c.style.display !== 'none') c.style.display = 'none';
-    });
-    var hide = deals.length ? '' : 'none';
-    if (area.style.display !== hide) area.style.display = hide;
   }
 
   /* Product page: lay the Admin demo's values over the server data. null = not available. */
@@ -193,7 +168,6 @@
   function apply() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-product-id]'), function (c) { var p = !c.hasAttribute('data-db') && find(c.getAttribute('data-product-id')); if (p) card(c, p); });
     added();
-    bestDeals();
     /* grid pages render their own cards: match them by name */
     document.querySelectorAll('#g .product-single-item').forEach(function (c) { var p = named(c); if (p) price(q('.product-price', c) || q('.pc-price', c), p); });
   }
