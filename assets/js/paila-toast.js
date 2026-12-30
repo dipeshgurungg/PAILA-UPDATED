@@ -153,3 +153,39 @@
 
   w.PailaToast = { show: show, confirm: confirmModal, DURATION: DURATION };
 })(window);
+
+/* Lock the page behind any open popup or drawer. */
+(function () {
+  "use strict";
+  // Lock the page while any popup or drawer is visible. A new popup class goes in this list.
+  var POPUPS = "dialog[open],[aria-modal=true],.pt-scrim,.pm-overlay,.esewa-modal-overlay,.es-ok-overlay,.pd-modal-scrim,.pd-scrim";
+  function shown(el) {
+    if (!el.getClientRects().length) return false;
+    var c = getComputedStyle(el);
+    if (c.visibility === "hidden" || c.pointerEvents === "none") return false;
+    for (; el; el = el.parentElement) if (getComputedStyle(el).opacity === "0") return false;
+    return true;
+  }
+  function sync() {
+    var open = Array.prototype.some.call(document.querySelectorAll(POPUPS), shown);
+    var h = document.documentElement;
+    // Touch <html> only on a real change: needless writes can loop with the page's own observers.
+    if (open === h.classList.contains("paila-locked")) return;
+    // Hiding the scrollbar widens the page, so keep its space, but only if there was one.
+    if (open && window.innerWidth > h.clientWidth) h.classList.add("paila-gutter");
+    if (!open) h.classList.remove("paila-gutter");
+    h.classList.toggle("paila-locked", open);
+  }
+  var t;
+  function later() { sync(); clearTimeout(t); t = setTimeout(sync, 400); } // again after fade transitions
+  var css = document.createElement("style");
+  css.textContent = "html.paila-gutter{scrollbar-gutter:stable}html.paila-locked,html.paila-locked body{overflow:hidden!important;overscroll-behavior:none}" +
+    POPUPS.split(",").map(function (s) { return s + "," + s + " *"; }).join(",") + "{overscroll-behavior:contain}";
+  document.head.appendChild(css);
+  new MutationObserver(function (list) {
+    // ignore our own class change on <html>, or this would loop forever
+    if (list.some(function (m) { return m.target !== document.documentElement; })) later();
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
+  document.addEventListener("transitionend", sync);
+  later();
+})();

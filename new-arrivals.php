@@ -37,7 +37,7 @@ $n = count($items);
   <a class="pa-back" href="index.html">&larr; Continue shopping</a>
 </main>
 <script src="assets/js/paila-auth-guard.js?v=20261221"></script>
-<script src="assets/js/paila-toast.js?v=20261221"></script>
+<script src="assets/js/paila-toast.js?v=20261231e"></script>
 <script src="assets/js/paila-shop.js?v=20261221"></script>
 <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
 <script src="assets/js/paila-demo-seed.js"></script>

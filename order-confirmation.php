@@ -59,6 +59,94 @@ if ($cancelled) {
 
 $amountLabel = ($isCod && $payStatus !== 'paid') ? 'Amount to Pay' : (($payStatus === 'paid') ? 'Amount Paid' : 'Order Total');
 
+if ($isCod && !$cancelled): ?><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order Confirmed! | PAILA</title>
+<link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#f7fbfc;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1f2937}
+.card{position:relative;overflow:hidden;width:100%;max-width:420px;background:#fff;border-radius:24px;padding:28px 18px 56px;text-align:center;box-shadow:0 12px 40px rgba(20,110,80,.14)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;color:#7b7f8c;z-index:1}
+.x svg{width:22px;height:22px}
+.hero{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 8px;stroke:none;overflow:visible}
+.hero .o{transform-box:fill-box;transform-origin:center}
+h1{margin:0 0 4px;font-size:29px;line-height:1.2;color:#05372a}
+.lead{margin:0 0 20px;color:#6b7280}
+.facts{display:grid;grid-template-columns:1fr 1fr;background:#f4fbf6;border:1px solid #e6f4ea;border-radius:18px;padding:14px 0;text-align:left}
+.fact{display:flex;align-items:center;gap:10px;padding:0 12px;min-width:0}
+.fact+.fact{border-left:1px solid #dbe3de}
+.ic{flex:none;width:42px;height:42px;border-radius:50%;background:#ddf4e3;color:#15892f;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.fact small{display:block;font-size:12px;color:#6b7280;white-space:nowrap}
+.fact strong{display:block;font-size:16px;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:10px;margin:14px 0 20px;padding:10px 34px;border-radius:999px;background:#e9f9ed;color:#15892f;font-weight:700;font-size:14px}
+.pill svg{width:22px;height:22px}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;border:1.5px solid #178a32;border-radius:999px;font-weight:700;text-decoration:none;margin-top:10px;color:#178a32}
+.btn svg{width:22px;height:22px}
+.primary{background:linear-gradient(#24933a,#1b7f30);color:#fff}
+.primary .go{position:absolute;right:16px}
+.alt:hover{background:#f4fbf6}
+a:focus-visible{outline:3px solid #86d59a;outline-offset:2px}
+.wave{position:absolute;left:0;bottom:0;width:100%;height:44px;stroke:none;pointer-events:none}
+@media (max-width:360px){.facts{grid-template-columns:1fr;gap:12px}.fact+.fact{border-left:0}}
+@media (prefers-reduced-motion:no-preference){
+.halo{animation:pop .5s ease-out both,pulse 2s ease-out 1.2s infinite}
+.disc{animation:pop .5s cubic-bezier(.2,.9,.3,1.5) .1s both}
+.check{stroke-dasharray:1;animation:draw .45s ease-out .55s both}
+.bit{animation:burst .6s cubic-bezier(.2,.9,.3,1.3) .6s both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes burst{from{transform:translate(var(--x),var(--y)) scale(0);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<main class="card" aria-labelledby="ttl">
+  <a class="x" href="index.html" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></a>
+  <svg class="hero" viewBox="0 0 300 130" aria-hidden="true">
+    <path fill="#f0fcf3" d="M10 100C10 55 90 18 150 20s140 30 140 62-80 8-140 18S10 135 10 100z"/>
+    <g class="o halo"><circle cx="150" cy="62" r="60" fill="#e4f8e8"/><circle cx="150" cy="62" r="50" fill="#d3f2da"/></g>
+    <circle class="o disc" cx="150" cy="62" r="41" fill="#2fac43"/>
+    <path class="check" pathLength="1" d="M132 63l13 13 24-26" style="fill:none;stroke:#fff;stroke-width:9"/>
+    <g style="stroke-width:7;stroke-linecap:round">
+      <path class="bit" style="--x:60px;--y:30px;stroke:#2fac43" d="M61 24l9 10"/>
+      <path class="bit" style="--x:70px;--y:8px;stroke:#fbc531" d="M40 48l14 7"/>
+      <path class="bit" style="--x:50px;--y:-25px;stroke:#2fac43" d="M68 94l6-6"/>
+      <path class="bit" style="--x:-50px;--y:40px;stroke:#2fac43" d="M221 20h.1"/>
+      <path class="bit" style="--x:-70px;--y:12px;stroke:#fbc531" d="M237 54l15-9"/>
+      <path class="bit" style="--x:-60px;--y:-20px;stroke:#37c653" d="M224 84l13 9"/>
+    </g>
+  </svg>
+  <h1 id="ttl">Order Confirmed!</h1>
+  <p class="lead">Thank you for shopping with us.</p>
+  <div class="facts">
+    <div class="fact">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></span>
+      <div><small>Order Number</small><strong>#<?= h($orderRef) ?></strong></div>
+    </div>
+    <div class="fact">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7l11-3v3M15 13.5h5"/></svg></span>
+      <div><small><?= h($amountLabel) ?></small><strong><?= h($total) ?></strong></div>
+    </div>
+  </div>
+  <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Cash on Delivery</span>
+  <a class="btn primary" href="user/dashboard.php?track=<?= (int) $order['order_id'] ?>#tracking">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Track My Order
+    <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  <a class="btn alt" href="index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg>Continue Shopping</a>
+  <svg class="wave" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true"><path fill="#e3f7e8" d="M0 14C70-2 150 30 250 14s130-6 170-4v34H0z"/><path fill="#cdf0d6" opacity=".7" d="M0 30C80 6 180 44 280 30s100-16 140-10v24H0z"/></svg>
+</main>
+</body>
+</html>
+<?php exit; endif;
+
 // "What's next" progress, driven by real order_status (placed → assigned/accepted → out_for_delivery → delivered).
 $rank  = ['placed' => 0, 'confirmed' => 1, 'assigned' => 1, 'accepted' => 1, 'out_for_delivery' => 2, 'delivered' => 3][$status] ?? 0;
 $steps = [

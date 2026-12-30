@@ -956,9 +956,9 @@ $cartItemsForJs = array_map(function ($r) {
 <script src="assets/vendor/jquery.min.js" type="text/javascript"></script>
 <script src="assets/vendor/webflow.js" type="text/javascript"></script>
 <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
-<script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
+<script src="assets/js/paila-toast.js?v=20261231e" type="text/javascript"></script>
 <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
+    <script src="assets/js/paila-location.js?v=20261231e" type="text/javascript"></script>
     <script>
     (function () {
       "use strict";

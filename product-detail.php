@@ -1085,7 +1085,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     <script src="assets/js/paila-demo-seed.js"></script>
     <script src="catalog-data.php"></script>
 <script src="assets/js/paila-demo-catalog.js?v=20261234"></script>
-    <script src="assets/js/paila-product-detail.js?v=20261229"></script>
+    <script src="assets/js/paila-product-detail.js?v=20261231c"></script>
 
     <script
       src="assets/vendor/jquery.min.js"
@@ -1097,9 +1097,9 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     ></script>
     <script src="assets/vendor/swiper-bundle.min.js"></script>
     <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
+    <script src="assets/js/paila-toast.js?v=20261231e" type="text/javascript"></script>
     <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
+    <script src="assets/js/paila-location.js?v=20261231e" type="text/javascript"></script>
 
     <script>
       $(document).ready(function () {

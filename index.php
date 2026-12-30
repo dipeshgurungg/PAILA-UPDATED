@@ -8302,9 +8302,9 @@
     <script src="assets/js/paila-stage2m-refinement.js?v=20261221" type="text/javascript"></script>
     <script src="assets/js/paila-scroll-animations.js?v=20261221" type="text/javascript"></script>
     <script src="assets/js/paila-auth-guard.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-toast.js?v=20261221" type="text/javascript"></script>
+    <script src="assets/js/paila-toast.js?v=20261231e" type="text/javascript"></script>
     <script src="assets/js/paila-shop.js?v=20261221" type="text/javascript"></script>
-    <script src="assets/js/paila-location.js?v=20261231" type="text/javascript"></script>
+    <script src="assets/js/paila-location.js?v=20261231e" type="text/javascript"></script>
     <script type="text/javascript">
       $(document).ready(function () {
 

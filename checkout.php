@@ -1137,6 +1137,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
 
 <script>
   // Real data from the DB for the logged-in user (see checkout.php bootstrap above).
+  window.PAILA_DRAFT = <?php echo json_encode((($_SESSION['checkout_draft']['user'] ?? 0) === $userId) ? $_SESSION['checkout_draft']['fields'] : null, JSON_HEX_TAG | JSON_HEX_AMP); ?>;
   window.PAILA_DATA = <?php echo json_encode([
       'cart'      => $cartForJs,
       'addresses' => $addressesForJs,
@@ -1319,7 +1320,12 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
   // Checks the district/city currently in the form; if outside the service area, shows the red
   // banner and returns true so the caller can stop (used by Save address and Place Order).
+  var pinOutside = false;
+  function warnPinOutside(){
+    showToast('err', 'Outside ' + AREA.name, 'Move the pin inside ' + AREA.name + ' first, or change "Deliver to".');
+  }
   function blockIfOutOfArea(){
+    if (pinOutside){ warnPinOutside(); return true; }
     var loc = collectCurrentAddressFromForm();
     if (updateServiceStatus(loc.district, loc.municipality) !== false) return false;
     serviceBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1495,6 +1501,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     return null;
   }
   function placePin(lng, lat){
+    pinOutside = !pinInArea(lat, lng);
     if (map) map.flyTo({ center: [lng, lat], zoom: 17 });
     lastConfirmedCenter = pinInArea(lat, lng) ? [lng, lat] : null;
     dropPinAnim();
@@ -1545,6 +1552,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     openModal(useModal);
   });
   document.getElementById('use-new').addEventListener('click', function(){
+    pinOutside = false;
     deliveryForm.reset();                                              // blank slate: every field
     document.getElementById('note').dispatchEvent(new Event('input')); // refresh 0/250 counter
     var pv = document.querySelector('#dropdown-province .dropdown-value');
@@ -1558,6 +1566,35 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     document.getElementById('field-fullname').focus();
   });
   setTimeout(capRightColumnHeight, 0);
+
+  ['focusin', 'click'].forEach(function(type){
+    deliveryForm.addEventListener(type, function(e){
+      if (!pinOutside) return;
+      e.preventDefault(); e.stopPropagation();
+      if (document.activeElement) document.activeElement.blur();
+      warnPinOutside();
+    }, true);
+  });
+
+  // ---------- Keep the typed form on the server (PHP session) ----------
+  var draftTimer, draftSent = '';
+  function saveDraft(){
+    var body = JSON.stringify(collectCurrentAddressFromForm());
+    if (body === draftSent) return;
+    draftSent = body;
+    fetch('user/api-checkout-draft.php', { method: 'POST', credentials: 'same-origin', keepalive: true,
+      headers: { 'Content-Type': 'application/json' }, body: body }).catch(function(){ draftSent = ''; });
+  }
+  setTimeout(function(){
+    if (window.PAILA_DRAFT){
+      applySavedAddress(window.PAILA_DRAFT);
+      updateServiceStatus(window.PAILA_DRAFT.district, window.PAILA_DRAFT.municipality);
+    }
+    ['input', 'change', 'click'].forEach(function(type){
+      document.addEventListener(type, function(){ clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }, true);
+    });
+    window.addEventListener('pagehide', saveDraft);
+  }, 0);
 
   // Ward from a geocoder value: "Ward 5", "Ward No. 5" or "Butwal-11".
   function wardFrom(values){
@@ -1576,6 +1613,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
 
   function reverseGeocode(lat, lng, done){
     if (!pinInArea(lat, lng)){
+      pinOutside = true;
       lastConfirmedCenter = null;
       pinCard1.textContent = 'Outside ' + AREA.name;
       pinCard2.textContent = 'Move the pin inside ' + AREA.name;
@@ -1583,6 +1621,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       if (done) done(false);
       return;
     }
+    pinOutside = false;
     var hasGalliKey = typeof GALLI_API_KEY !== 'undefined' && GALLI_API_KEY.indexOf('YOUR_') !== 0;
     if (hasGalliKey){
       var galliUrl = 'https://route-init.gallimap.com/api/v1/reverse/generalReverse?accessToken=' +
@@ -2518,5 +2557,6 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
 })();
 </script>
+<script src="assets/js/paila-toast.js?v=20261231e"></script>
 </body>
 </html>

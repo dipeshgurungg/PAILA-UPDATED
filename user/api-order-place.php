@@ -16,6 +16,7 @@ if ($requestId && isset($_SESSION['orders_by_request'][$requestId])) reply(200, 
 
 try {
     $result = ['ok' => true] + paila_place_order($userId, $b, paila_area_id());
+    if (($b['payment_method'] ?? '') === 'cod') unset($_SESSION['checkout_draft']);
 } catch (PailaOrderError $e) {
     reply($e->status, ['ok' => false, 'error' => $e->getMessage()]);
 } catch (Throwable $e) {

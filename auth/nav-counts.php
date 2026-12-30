@@ -29,4 +29,9 @@ $cartProductIds = array_map('intval', array_column(db_all(
      JOIN product_variants pv ON pv.variant_id = ci.variant_id
      WHERE c.user_id = ?', [$uid]), 'product_id'));
 
-echo json_encode(['wishlistCount' => $wishlistCount, 'cartCount' => $cartCount, 'cartProductIds' => $cartProductIds]);
+$cartLines = array_column(db_all(
+    "SELECT CONCAT(ci.variant_id, ':', COALESCE(ci.size_id, 0)) AS line FROM cart_items ci
+     JOIN carts c ON c.cart_id = ci.cart_id
+     WHERE c.user_id = ?", [$uid]), 'line');
+
+echo json_encode(['cartLines' => $cartLines, 'wishlistCount' => $wishlistCount, 'cartCount' => $cartCount, 'cartProductIds' => $cartProductIds]);

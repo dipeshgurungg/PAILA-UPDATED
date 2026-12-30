@@ -54,17 +54,50 @@
   }
 
   function confirmSwitch(loc) {
+    var from = current ? current.name : "", to = loc.name;
+    if (!global.HTMLDialogElement) { // very old browsers: plain confirm
+      if (global.confirm("Switch from " + from + " to " + to + "?")) select(loc);
+      return;
+    }
+    if (!document.getElementById("paila-city-css")) {
+      var st = document.createElement("style");
+      st.id = "paila-city-css";
+      st.textContent =
+        ".paila-city{box-sizing:border-box;position:fixed;inset:0;margin:auto;height:fit-content;width:min(428px,calc(100% - 32px));border:0;border-radius:20px;padding:28px 24px 24px;text-align:center;background:#fff;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 60px rgba(15,23,42,.25)}" +
+        ".paila-city h3,.paila-city p,.paila-city button{font-family:Inter,system-ui,sans-serif;letter-spacing:normal;text-transform:none}" +
+        ".paila-city p{line-height:1.45}.paila-city button{margin:0;padding:0;min-width:0}" +
+        ".paila-city::backdrop{background:rgba(15,45,62,.47)}" +
+        ".paila-city button{font:500 16px/1 Inter,system-ui,sans-serif;cursor:pointer}" +
+        ".paila-city .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:22px}" +
+        ".paila-city .pin{width:52px;height:52px;margin:0 auto 16px;border-radius:50%;background:#eff4ff;display:grid;place-items:center;font-size:26px}" +
+        ".paila-city h3{margin:0 0 10px;font-size:19px;line-height:1.3;font-weight:700;color:#0f172a}" +
+        ".paila-city p{margin:0 0 24px;font-size:15px;color:#64748b}" +
+        ".paila-city .row{display:flex;gap:10px}" +
+        ".paila-city .row button{flex:1;height:44px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#000}" +
+        ".paila-city .row .go{background:#2563eb;border-color:#2563eb;color:#fff}";
+      document.head.appendChild(st);
+    }
     var d = document.createElement("dialog");
-    if (!d.showModal) { if (global.confirm("Do you really want to switch to " + loc.name + "?")) select(loc); return; }
-    d.setAttribute("aria-labelledby", "paila-switch-title");
-    d.style.cssText = "margin:auto;max-width:340px;width:calc(100% - 32px);border:0;border-radius:14px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.25);font-family:inherit;color:#0F172A";
-    d.innerHTML = '<form method="dialog"><h3 id="paila-switch-title" style="margin:0 0 8px;font-size:18px;line-height:1.3"></h3>' +
-      '<p style="margin:0 0 18px;font-size:14px">Stock will change to what is available there.</p>' +
-      '<div style="display:flex;gap:10px;justify-content:flex-end">' +
-      '<button value="no" style="padding:9px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">Cancel</button>' +
-      '<button value="yes" style="padding:9px 16px;border-radius:8px;border:0;background:#0F172A;color:#fff;cursor:pointer">Switch city</button></div></form>';
-    d.querySelector("h3").textContent = "Switch from " + current.name + " to " + loc.name + "?";
-    d.addEventListener("close", function () { if (d.returnValue === "yes") select(loc); d.remove(); });
+    d.className = "paila-city";
+    // some pages zoom <html> to 82%; undo it so the popup is the same size everywhere
+    d.style.zoom = 1 / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1);
+    d.setAttribute("aria-labelledby", "paila-city-title");
+    d.innerHTML =
+      '<button type="button" class="x" aria-label="Close">&times;</button>' +
+      '<div class="pin" aria-hidden="true">\uD83D\uDCCD</div>' +
+      '<h3 id="paila-city-title"></h3><p>Stock will change to what is available there.</p>' +
+      '<div class="row"><button type="button" class="no" autofocus>Cancel</button><button type="button" class="go">Switch city</button></div>';
+    d.querySelector("h3").textContent = "Switch from " + from + " to " + to + "?";
+    d.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (e.target.closest(".go")) { d.close(); select(loc); }
+      else if (e.target === d || e.target.closest(".x, .no")) {
+        // a click on the padding also targets the dialog, so check it really landed outside
+        var r = d.getBoundingClientRect();
+        if (e.target !== d || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      }
+    });
+    d.addEventListener("close", function () { d.remove(); });
     document.body.appendChild(d);
     d.showModal();
   }

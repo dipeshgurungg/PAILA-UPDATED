@@ -59,6 +59,8 @@
   var variant = d.variants.filter(function (v) { return v.stock > 0; })[0] || d.variants[0];
   var size = d.sizes.length === 1 ? d.sizes[0] : null;
   var qty = 1, shownImage = variant.images[0];
+  var inCart = []; /* "variantId:sizeId" lines of the database cart */
+  var lineKey = function () { return variant.id + ":" + ((size && size.id) || 0); };
   var addBtn = $("paila-add-to-cart"), buyBtn = $("paila-buy-now"), addHtml = addBtn.innerHTML;
   var colourName = function (v) { return v.name ? d.name + " " + v.name : d.name; };
 
@@ -99,7 +101,15 @@
     addBtn.innerHTML = addHtml;
     addBtn.disabled = buyBtn.disabled = variant.stock <= 0;
     buyBtn.style.opacity = variant.stock <= 0 ? 0.6 : "";
+    if (d.demo == null && inCart.indexOf(lineKey()) !== -1) { addBtn.textContent = "Added ✓"; addBtn.disabled = true; }
   }
+  /* pageshow also covers coming back with the Back button after editing the cart. */
+  window.addEventListener("pageshow", function () {
+    fetch("auth/nav-counts.php", { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { inCart = res.cartLines || []; paint(); })
+      .catch(function () {});
+  });
 
   function setVariant(v) { variant = v; shownImage = v.images[0]; paint(); }
 
@@ -153,8 +163,8 @@
         if (res.ok && buyNow) { location.href = "checkout.php"; return; }
         paint();
         if (!res.ok) return toast("error", "Unable to add to cart", res.error || "Please try again.");
-        addBtn.textContent = "Added ✓";
-        addBtn.disabled = true;
+        inCart.push(lineKey());
+        paint();
         toast("success", "Added to cart", d.name + " has been added to your cart.");
         if (window.PailaShop) window.PailaShop.refreshCounts();
       });

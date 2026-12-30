@@ -1047,7 +1047,7 @@ $dashboardData = [
 
 <!-- Toasts -->
 <div class="pd-toast-wrap" id="pdToastWrap" aria-live="polite"></div>
-<script src="../assets/js/paila-toast.js?v=20261221"></script>
+<script src="../assets/js/paila-toast.js?v=20261231e"></script>
 
 <script>
 (function () {
