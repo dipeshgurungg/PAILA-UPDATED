@@ -19,6 +19,12 @@ if ($street === '' || $city === '' || $recipient === '') {
     exit;
 }
 
+if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => 'Enter a valid phone number: 10 digits, starting with 98 or 97.']);
+    exit;
+}
+
 if ($addressId) {
     // Verify ownership before editing
     if (!db_row('SELECT address_id FROM addresses WHERE address_id = ? AND user_id = ?', [$addressId, $userId])) {

@@ -125,6 +125,9 @@ cancel_with($paid + ['migrated' => true, 'flagged' => true]);
 check('an already flagged refund does not notify again', !wrote('INSERT INTO admin_notifications'));
 cancel_with(['order' => ['order_status' => 'placed', 'service_area_id' => 3, 'stock_restored' => 1]] + $paid + ['migrated' => true]);
 check('already restored stock is not restored again', !wrote('UPDATE variant_location_stock'));
+reset_fake([], $pending); paila_cancel_order(42, 1, 'Other: ' . str_repeat('x', 300));
+$saved = array_values(wrote("UPDATE orders SET order_status='cancelled'"))[0][1];
+check('the chosen reason is saved, cut to the column size', str_starts_with($saved[0], 'Other: ') && mb_strlen($saved[0]) === 255);
 check('COD cancel owes no refund', cancel_with($pending) === null && !wrote('UPDATE payments'));
 check('unverified eSewa payment blocks cancel', str_contains((string) cancel_with(['gate' => 'unknown'] + $pending), 'not confirmed') && !$fake['writes']);
 check('paid cancel refused without the refund migration', str_contains((string) cancel_with($paid), 'refund tracking') && !$fake['writes'] && end($fake['log']) === 'rollback');
@@ -137,6 +140,8 @@ foreach (['COMPLETE', 'PARTIAL_REFUND', 'PENDING'] as $status) {
 }
 reset_fake([], $due + ['esewa' => 'FULL_REFUND']); paila_confirm_refund(42, 9);
 check('FULL_REFUND completes it with the reference', wrote('UPDATE payments SET payment_status=\'refunded\'')[0][1] === ['REF1', 5]);
+
+check('only recorded step times are returned', array_keys(paila_order_times(['placed_at' => '2026-12-28 10:30:00', 'assigned_at' => null, 'delivered_at' => '2026-12-29 09:00:00'])) === ['placed', 'delivered']);
 
 echo $failed ? "$failed of $ran checks FAILED\n" : "All $ran checks passed\n";
 exit($failed ? 1 : 0);

@@ -1193,8 +1193,10 @@ function asgInfo(o){ var a=DL.cur(o), T={assigned:'Waiting for rider to accept',
 function showDetail(o){
   var tot=total(o), rank=RANK[o.status], cancelled=o.status==='cancelled';
   var STEPS=[['Order Placed',0],['Payment Confirmed',2],['Processing',41],['Out for Delivery',226],['Delivered',300]];
-  if(o.total!==undefined) STEPS=[['Order Placed',o.date],['Confirmed',o.confirmedAt],['Assigned',o.assignedAt],['Out for Delivery',o.ofdAt],['Delivered',o.deliveredAt]];
-  var states=STEPS.map(function(s,i){ if(cancelled) return i===0?'done':'todo'; return i<rank?'done':(i===rank?(rank===4?'done':'current'):'todo'); });
+  if(o.total!==undefined) STEPS=[['Order Placed',o.date],['Confirmed',o.confirmedAt],['Assigned',o.assignedAt],['Accepted',o.acceptedAt],['Out for Delivery',o.ofdAt],['Delivered',o.deliveredAt]];
+  var last=STEPS.length-1;
+  if(o.total!==undefined) rank=rank>=3?rank+1:(o.status==='accepted'?3:rank);
+  var states=STEPS.map(function(s,i){ if(cancelled) return (i===0||(o.total!==undefined&&s[1]))?'done':'todo'; return i<rank?'done':(i===rank?(rank===last?'done':'current'):'todo'); });
   var tl=STEPS.map(function(s,i){ var st=states[i], linked=(states[i]==='done'&&(states[i+1]==='done'||states[i+1]==='current'));
     return '<div class="ts '+st+(linked?' linked':'')+'"><div class="tn">'+(st==='done'?CHECK:'')+'</div><div><div class="tt">'+s[0]+'</div>'+(st!=='todo'&&(o.total===undefined||s[1])?'<div class="tm2">'+(o.total===undefined?stepTime(o.date,s[1]):new Date(s[1]).toLocaleString())+'</div>':'')+'</div></div>'; }).join('')
    +'<div class="ts '+(cancelled?'bad':'todo')+'"><div class="tn">'+(cancelled?'<svg class="icon" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>':'')+'</div><div><div class="tt">Cancelled</div></div></div>';

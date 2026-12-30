@@ -135,8 +135,7 @@ function paila_order_address(int $userId, array $b, ?int $chosenArea = null): ar
 
     if ($name === '' || $phone === '' || $street === '' || $city === '') throw new PailaOrderError('Delivery details are incomplete.');
     if (mb_strlen($name) > 100 || mb_strlen($street) > 255 || mb_strlen($city) > 100) throw new PailaOrderError('The name or address is too long.');
-    $digits = strlen(preg_replace('/\D/', '', $phone));
-    if (!preg_match('/^\+?[0-9][0-9 \-]{5,18}$/', $phone) || $digits < 7 || $digits > 15) throw new PailaOrderError('Enter a valid phone number.');
+    if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) throw new PailaOrderError('Enter a valid phone number: 10 digits, starting with 98 or 97.');
 
     $deliveryCity = paila_address_area($city, $saved ? (string) ($saved['district'] ?? '') : $text('district'));
     $areaId = $deliveryCity
@@ -280,6 +279,16 @@ function paila_place_order(int $userId, array $b, ?int $chosenArea = null): arra
 const PAILA_CUSTOMER_STATUS = ['placed'=>'placed','confirmed'=>'confirmed','assigned'=>'assigned','accepted'=>'accepted',
     'out_for_delivery'=>'out_for_delivery','delivered'=>'delivered','cancelled'=>'cancelled'];
 
+/** Real recorded time of each step, keyed by status; a step with no record is left out. */
+function paila_order_times(array $o): array {
+    $times = [];
+    foreach (['placed', 'confirmed', 'assigned', 'accepted', 'out_for_delivery', 'delivered', 'cancelled'] as $step) {
+        $at = $o[$step . '_at'] ?? null;
+        if ($at) $times[$step] = date('M d, Y • g:i A', strtotime($at));
+    }
+    return $times;
+}
+
 /** False until the add_confirmed_status migration is applied. Checked first: non-strict MariaDB would save '' for an unknown ENUM value. */
 function paila_can_confirm(): bool {
     return str_contains((string) db_val("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='orders' AND COLUMN_NAME='order_status'"), "'confirmed'");
@@ -332,8 +341,10 @@ function paila_confirm_refund(int $id, int $adminId): void {
     db_exec("INSERT INTO admin_activity_logs(admin_user_id,action,entity_type,entity_id,details) VALUES(?,'refund completed','order',?,?)", [$adminId, $id, $s['ref_id'] ?? null]);
 }
 
+const PAILA_CANCEL_REASONS = ['Changed my mind', 'Found a better price', 'Ordered by mistake', 'Delivery delay', 'Other'];
+
 /** Customer cancellation of a Pending order: verify payment, flag any refund, restock once. Needs config/esewa.php. */
-function paila_cancel_order(int $id, int $userId): void {
+function paila_cancel_order(int $id, int $userId, string $reason = 'Cancelled by customer'): void {
     getDB()->begin_transaction();
     try {
         // Row lock + status check: a duplicate request waits here, then sees 'cancelled'.
@@ -355,7 +366,7 @@ function paila_cancel_order(int $id, int $userId): void {
                         [$i['variant_id'], $o['service_area_id'], $i['quantity'], (int) $old, $new, $id]);
             }
         }
-        db_exec("UPDATE orders SET order_status='cancelled', cancelled_at=NOW(), stock_restored=1, cancellation_reason='Cancelled by customer' WHERE order_id=?", [$id]);
+        db_exec("UPDATE orders SET order_status='cancelled', cancelled_at=NOW(), stock_restored=1, cancellation_reason=? WHERE order_id=?", [mb_substr($reason, 0, 255), $id]);
         getDB()->commit();
     } catch (Throwable $e) {
         getDB()->rollback();

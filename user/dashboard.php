@@ -44,14 +44,12 @@ $avatarInitial = mb_strtoupper(mb_substr($firstName, 0, 1));
 $statusMap = PAILA_CUSTOMER_STATUS;
 
 $orderRows = db_all(
-    "SELECT o.order_id, o.order_status, o.total_amount, o.placed_at, o.payment_method,
+    "SELECT o.*,
             (SELECT py.payment_status FROM payments py WHERE py.order_id = o.order_id) AS payment_status,
             (SELECT CONCAT_WS(', ', a.recipient_name, a.recipient_phone, a.street_address, a.city) FROM addresses a WHERE a.address_id = o.address_id) AS ship_to,
-            (SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi WHERE oi.order_id = o.order_id) AS item_count,
-            u.full_name AS rider_name
+            (SELECT CONCAT_WS('\n', CONCAT_WS(' · ', a.recipient_name, a.recipient_phone), a.street_address, a.city) FROM addresses a WHERE a.address_id = o.address_id) AS ship_lines,
+            (SELECT COALESCE(SUM(oi.quantity),0) FROM order_items oi WHERE oi.order_id = o.order_id) AS item_count
      FROM orders o
-     LEFT JOIN riders r ON r.rider_id = o.rider_id
-     LEFT JOIN users  u ON u.user_id  = r.user_id
      WHERE o.user_id = ?
      ORDER BY o.placed_at DESC",
     [$userId]
@@ -69,20 +67,30 @@ foreach (db_all('SELECT oi.order_id, oi.product_name, oi.quantity, oi.unit_price
     if ($img !== '' && !preg_match('#^(?:https?://|data:|/)#i', $img)) $img = '../' . ltrim($img, './');
     $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 0), 'image' => $img ?: '../assets/images/misc/card1.png'];
 }
+require_once __DIR__ . '/../config/rider_ratings.php';
+$riders = paila_order_riders((int) $userId);
 $snaps = paila_snapshots(array_column($orderRows, 'order_id'));
-$orders = array_map(function ($o) use ($statusMap, $lines, $snaps) {
+$orders = array_map(function ($o) use ($statusMap, $lines, $snaps, $riders) {
     $s = $snaps[$o['order_id']] ?? null;
     return [
         'order_id' => (int) $o['order_id'],
         'lines'    => $lines[$o['order_id']] ?? [],
         'payment'  => ($o['payment_method'] === 'cod' ? 'Cash on Delivery' : 'eSewa') . ($o['payment_status'] ? ' · ' . ucfirst($o['payment_status']) : ''),
         'address'  => $s ? implode(', ', array_filter([$s['recipient_name'], $s['recipient_phone'], paila_address_line($s)])) : ($o['ship_to'] ?? ''),
+        // Delivery card: one line each for contact, street and city.
+        'shipLines' => $s ? [implode(' · ', array_filter([$s['recipient_name'], $s['recipient_phone']])),
+            paila_address_line(array_merge($s, ['city' => null, 'district' => null])),
+            paila_address_line(['city' => $s['city'] ?? null, 'district' => $s['district'] ?? null])]
+            : explode("\n", (string) ($o['ship_lines'] ?? '')),
         'id'       => 'PAI-' . str_pad($o['order_id'], 5, '0', STR_PAD_LEFT),
         'date'     => date('M d, Y', strtotime($o['placed_at'])),
         'items'    => (int) $o['item_count'],
         'total'    => 'Rs. ' . number_format($o['total_amount'], 0),
         'status'   => $statusMap[$o['order_status']] ?? 'placed',
-        'rider'    => $o['rider_name'] ? ['name' => $o['rider_name'], 'rating' => null] : null,
+        'rider'    => $riders[$o['order_id']] ?? null,
+        'times'    => paila_order_times($o),
+        // shortcut: fixed promise of next day 6 PM, replace when the store has a real delivery estimate.
+        'eta'      => date('M d, Y', strtotime($o['placed_at'] . ' +1 day')),
     ];
 }, $orderRows);
 
@@ -162,6 +170,7 @@ $cartCount = (int) db_val(
 
 $dashboardData = [
     'orders'     => $orders,
+    'cancelReasons' => PAILA_CANCEL_REASONS,
     'wishlist'   => $wishlist,
     'addresses'  => $addresses,
     'complaints' => $complaints,
@@ -236,6 +245,10 @@ $dashboardData = [
 <link rel="stylesheet" href="../assets/css/webflow.css" />
 <link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20261230" />
 <link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20261230" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
 <!--
   ============================================================================
@@ -540,46 +553,117 @@ $dashboardData = [
   @keyframes pdFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
   /* ── My Orders ────────────────────────────────────────────── */
-  .pd-order-row { display: flex; align-items: center; gap: 16px; }
   .pd-order-thumb {
     width: 56px; height: 56px; border-radius: var(--radius-sm);
     background: #f1f5f9; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center; color: #94a3b8;
   }
-  .pd-order-info { flex: 1; min-width: 0; }
-  .pd-order-id { font-weight: 700; font-size: 14.5px; }
-  .pd-order-meta { color: var(--paila-text-muted); font-size: 12.5px; margin-top: 2px; }
-  .pd-order-total { font-weight: 700; font-size: 14px; min-width: 90px; }
-  .pd-order-btn { margin-left: 14px; }
-  .pd-order-id { white-space: nowrap; }
+  .pd-order-info { min-width: 0; }
+  .pd-order-id { font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+  .pd-order-meta { color: var(--paila-text-muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .pd-order-total { font-weight: 700; font-size: 14px; }
+  /* Fixed side columns so every row lines up, with or without a Cancel button. */
+  #ordersList { container-type: inline-size; }
+  .pd-order-row { display: grid; align-items: center; gap: 12px 16px;
+    grid-template-columns: 56px minmax(0, 1fr) 180px 130px 292px;
+    grid-template-areas: "thumb info total status btn"; }
+  .pd-order-row .pd-order-thumb { grid-area: thumb; }
+  .pd-order-info { grid-area: info; }
+  .pd-order-total { grid-area: total; }
+  .pd-order-status { grid-area: status; }
+  .pd-order-actions { display: flex; gap: 8px; grid-area: btn; justify-content: flex-end; }
+  .pd-order-actions .pd-btn { width: 142px; min-height: 42px; justify-content: center; white-space: nowrap; }
+  @container (max-width: 880px) {
+    .pd-order-row { grid-template-columns: 56px minmax(0, 1fr) auto;
+      grid-template-areas: "thumb info total" "status status btn"; }
+    .pd-order-total { text-align: right; }
+    .pd-order-status { justify-self: start; }
+  }
+  @container (max-width: 480px) {
+    .pd-order-row { grid-template-areas: "thumb info info" "status status total" "btn btn btn"; }
+    .pd-order-actions .pd-btn { flex: 1; width: auto; min-height: 44px; }
+  }
 
   /* ── Order Tracking ───────────────────────────────────────── */
-  .pd-track-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+  .pd-track-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .pd-track-grid > .pd-card { margin: 0; padding: 20px; border-radius: 16px; }
+  [data-section="tracking"] .pd-title { font-size: 32px; color: var(--paila-text); }
+  .pt-city { display: flex; align-items: center; gap: 8px; margin-right: 18px; font-weight: 700; font-size: 14px; color: var(--paila-text); text-decoration: none; white-space: nowrap; }
+  .pt-city > svg:first-child { color: var(--paila-blue); }
+  .pd-topbar-icons .paila-deliver-to-panel { z-index: 60; }
+  .pd-sidebar { background-image: url("../assets/images/misc/sidebar-mountains.jpg"), linear-gradient(var(--paila-navy-1), var(--paila-navy-1)) !important; background-repeat: no-repeat !important; background-position: left bottom 80px, 0 0 !important; background-size: 100% auto, auto !important; }
+  [data-section="tracking"] .pd-title { line-height: 1.2; margin: 0; }
+  [data-section="tracking"] .pd-subtle { margin-top: 6px; font-size: 15px; }
+  .pd-main:has([data-section="tracking"].is-active) { max-width: none; }
+  .pt-title > b { font-size: 23px; }
+  .pt-back { display: inline-block; margin-bottom: 12px; padding: 7px 16px; border: 1px solid #d6e2ff; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: var(--paila-blue); text-decoration: none; }
+  .pt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--paila-border); }
+  .pt-head .pd-order-thumb { width: 88px; height: 82px; background: #eef3ff; border-radius: 10px; }
+  .pt-title { flex: 1; min-width: 170px; font-size: 20px; }
+  .pt-title .pd-order-meta { font-size: 14px; margin-top: 6px; }
+  .pt-updated { display: flex; gap: 12px; background: #eef3ff; border-radius: 12px; padding: 12px 18px; font-size: 13px; }
+  .pt-updated svg { width: 24px; height: 24px; color: var(--paila-blue); }
+  .pt-updated b { display: block; font-size: 17px; }
+  .pt-updated small, .pt-rider small { display: block; color: var(--paila-text-muted); font-size: 12.5px; }
   .pd-track-steps { list-style: none; margin: 0; padding: 0; }
-  .pd-track-step { display: flex; gap: 14px; padding-bottom: 26px; position: relative; }
-  .pd-track-step::before {
-    content: ""; position: absolute; left: 12px; top: 26px; bottom: 0;
-    width: 2px; background: var(--paila-border);
-  }
+  .pd-track-step { display: flex; align-items: center; gap: 18px; min-height: 58px; padding: 6px 10px; position: relative; border-radius: 10px; }
+  .pd-track-step::before { content: ""; position: absolute; left: 29px; top: 50%; height: 100%; width: 3px; background: #dbe0ea; }
   .pd-track-step:last-child::before { display: none; }
-  .pd-track-dot {
-    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--paila-border); color: #fff; z-index: 1;
-  }
-  .pd-track-step.is-done .pd-track-dot { background: #16a34a; }
-  .pd-track-step.is-current .pd-track-dot { background: var(--paila-amber); }
-  .pd-track-step-title { font-weight: 700; font-size: 14px; }
-  .pd-track-step.is-current .pd-track-step-title { color: var(--paila-amber); }
-  .pd-track-step-time { font-size: 12px; color: var(--paila-text-muted); margin-top: 1px; }
-  .pd-track-side .pd-card { margin-bottom: 14px; }
-  .pd-track-side h4 { margin: 0 0 4px; font-size: 13.5px; }
-  .pd-track-side p { margin: 0; font-size: 13px; color: var(--paila-text-muted); }
-  .pd-track-cancelled {
-    text-align: center; padding: 50px 20px; color: #b91c1c;
-    background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-lg);
-  }
-  .pd-track-cancelled svg { width: 36px; height: 36px; margin-bottom: 10px; }
+  .pd-track-dot { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #dbe0ea; color: #fff; z-index: 1; }
+  .pd-track-dot svg { width: 20px; height: 20px; }
+  .pd-track-step.is-done .pd-track-dot, .pd-track-step.is-done::before { background: #27ae60; }
+  .pd-track-step.is-current { background: #eef3ff; }
+  .pd-track-step.is-current .pd-track-dot { background: #ff8a14; }
+  .pd-track-step.is-cancelled { background: #fff1f3; }
+  .pd-track-step.is-cancelled .pd-track-dot { background: #e11d48; }
+  .pt-step { flex: 1; min-width: 0; }
+  .pd-track-step-title { font-weight: 700; font-size: 15px; }
+  .pd-track-step-time { font-size: 13px; color: var(--paila-text-muted); margin-top: 2px; }
+  .pt-pill { padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: #ffedd9; color: #c2570c; }
+  .pt-pill::before { content: "\25CF"; margin-right: 8px; }
+  .pd-track-step.is-done .pt-pill { background: #dcfce7; color: #15803d; }
+  .pd-track-step.is-cancelled .pt-pill { background: #ffe4e8; color: #be123c; }
+  .pt-cancel-order { display: flex; width: 100%; justify-content: center; margin-top: 16px; min-height: 46px; }
+  .pd-track-step.is-new .pd-track-dot, .pd-track-step.is-new::before { background: var(--paila-blue); }
+  .pd-track-step.is-new::before { height: 50%; }
+  .pd-track-step.is-new .pt-pill { background: #eef3ff; color: var(--paila-blue); }
+  .pt-cancel-order svg, .pt-map svg { width: 16px; height: 16px; }
+  .pt-art { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 20px; }
+  .pt-side h4 { margin: 0 0 16px; font-size: 20px; }
+  .pt-addr, .pt-note { display: flex; gap: 14px; }
+  .pt-addr > svg { width: 28px; height: 28px; flex-shrink: 0; }
+  .pt-addr p { margin: 6px 0 16px; font-size: 14px; line-height: 1.6; color: var(--paila-text-muted); overflow-wrap: anywhere; }
+  .pt-note { background: #eef3ff; border-radius: 10px; padding: 16px; font-size: 13.5px; }
+  .pt-note > svg { width: 26px; height: 26px; flex-shrink: 0; color: var(--paila-blue); }
+  .pt-note span { display: block; color: var(--paila-text-muted); }
+  .pt-rider { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--paila-border); padding-top: 16px; }
+  .pt-rider b { display: block; font-size: 15px; }
+  .pt-avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #dbe7ff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .pt-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .pt-avatar svg { width: 26px; height: 26px; color: var(--paila-blue); }
+  .pd-track-grid > .pt-side { align-self: start; } /* card ends at its content, no empty space below */
+  /* Navy runs the full page height even when the sticky sidebar stops short. */
+  @media (min-width: 721px) { .pd-shell { background: linear-gradient(90deg, var(--paila-navy-1) 250px, transparent 250px); } }
+  @media (min-width: 721px) and (max-width: 1024px) { .pd-shell { background: linear-gradient(90deg, var(--paila-navy-1) 210px, transparent 210px); } }
+  .pt-map { width: 100%; justify-content: center; margin-top: 16px; min-height: 46px; }
+  .pt-score { margin-left: auto; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .pt-score i { font-style: normal; color: var(--paila-amber); font-size: 18px; }
+
+  /* One font across the dashboard; shared stylesheets set Eina on some elements. */
+  body, body * { font-family: "Inter", "Segoe UI", system-ui, sans-serif !important; }
+
+  /* ── Rate your rider ──────────────────────────────────────── */
+  #riderRate { text-align: center; }
+  #riderRate h3 { font-size: 24px; margin: 0 0 8px; }
+  #riderRate .pd-subtle { font-size: 15px; margin: 0; }
+  .rr-art { width: 104px; height: 104px; margin: 0 auto 14px; border-radius: 50%; background: #e8f0ff url("../assets/images/misc/delivery-rider.jpg") center / auto 100px no-repeat; }
+  .rr-who { font-size: 12.5px; color: var(--paila-text-muted); margin: 6px 0 14px; }
+  .rr-stars button { border: 0; background: none; cursor: pointer; padding: 0 5px; font-size: 42px; line-height: 1.1; color: #d9deea; }
+  .rr-stars button.is-on { color: #ffa914; }
+  .rr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+  .rr-actions .pd-btn { justify-content: center; min-height: 48px; }
+  .rr-send { background: var(--paila-blue); color: #fff; border-color: var(--paila-blue); }
+  .rr-send:disabled { opacity: .5; cursor: default; }
 
   /* ── Wishlist ─────────────────────────────────────────────── */
   .pd-wishlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
@@ -677,6 +761,51 @@ $dashboardData = [
   .pd-field .pd-opt { font-weight: 500; opacity: .7; }
   @media (max-width: 520px) { .pd-field-row { grid-template-columns: 1fr; gap: 0; } .pd-modal.pd-modal-wide { padding: 24px 20px; } }
 
+  /* ── Cancel order dialog ─────────────────────────────────── */
+  .pd-modal.pd-modal-cancel { max-width: 460px; padding: 24px 32px; position: relative; }
+  .pc-x { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--paila-text); }
+  .pc-ico { width: 72px; height: 72px; margin: 0 auto 16px; border-radius: 50%; background: #ffe4e8; color: #e11d48; display: flex; align-items: center; justify-content: center; }
+  .pd-modal-cancel h3 { text-align: center; font-size: 22px; }
+  .pd-modal-cancel .pd-subtle { text-align: center; }
+  .pc-label { display: block; font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+  .pc-label b { color: #e11d48; }
+  .pc-select { position: relative; margin-bottom: 18px; }
+  .pc-select summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--paila-border); border-radius: 10px; list-style: none; cursor: pointer; font-size: 14px; color: var(--paila-text-muted); }
+  .pc-select summary::-webkit-details-marker { display: none; }
+  .pc-select summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--paila-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .pc-select[open] summary, .pc-select summary:focus-visible { border-color: var(--paila-blue); outline: 2px solid #bfd3ff; }
+  .pc-select.has-value summary { color: var(--paila-text); }
+  /* Floats over the fields below, so opening it never resizes or moves the dialog. */
+  .pc-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 2; padding: 4px; background: #fff; border: 1px solid var(--paila-border); border-radius: 10px; box-shadow: 0 12px 28px rgba(13,27,76,.16); transform-origin: top; transition: opacity .15s ease-out, transform .15s ease-out; }
+  @starting-style { .pc-select[open] .pc-list { opacity: 0; transform: scale(.97); } }
+  .pd-field .pc-list label, .pc-list label { display: flex; align-items: center; min-height: 36px; margin: 0; padding: 0 16px; border-radius: 7px; font-size: 14px; font-weight: 500; color: var(--paila-text); cursor: pointer; }
+  .pc-list input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pc-list label:hover, .pc-list label:focus-within, .pc-list label:has(:checked) { background: #dbe7ff; }
+  /* ── Address form city list ───────────────────────────────── */
+  .pa-label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--paila-text-muted); }
+  .pa-req { color: #e11d48; }
+  .pa-city { margin: 0; }
+  .pa-city summary { min-height: 46px; border-width: 1px; color: var(--paila-text); }
+  .pa-city summary::after { content: "\25BC"; width: auto; height: auto; border: 0; transform: none; font-size: 9px; color: var(--paila-blue); }
+  .pa-city[open] summary::after { content: "\25B2"; }
+  .pa-city .pc-list { padding: 6px; border-radius: 14px; z-index: 5; }
+  .pd-field .pa-city .pc-list label { min-height: 44px; padding: 0 12px; font-size: 14px; color: var(--paila-text); }
+  .pd-field .pa-city .pc-list label:has(:checked) { background: #eaf2ff; color: var(--paila-blue); font-weight: 700; }
+  .pa-city .pc-list label:has(:checked)::after { content: "\2713"; margin-left: auto; }
+  @media (min-height: 720px) and (min-width: 521px) { .pd-modal.pd-modal-wide { overflow: visible; } }
+  @media (max-width: 520px) {
+    .pd-modal-scrim:has(#addressForm) { align-items: flex-end; padding: 0; }
+    .pd-modal.pd-modal-wide { max-width: none; border-radius: 22px 22px 0 0; }
+    .pd-modal-wide .pd-modal-actions .pd-btn { flex: 1; justify-content: center; }
+  }
+  /* Tall screens: never clip or scroll for the list. Short screens keep scrolling. */
+  @media (min-height: 660px) { .pd-modal.pd-modal-cancel { overflow: visible; } }
+  .pd-modal-cancel textarea { height: 136px; }
+  .pd-modal-cancel .pd-modal-actions .pd-btn { flex: 1; justify-content: center; min-height: 48px; }
+  @media (max-width: 520px) { .pd-modal.pd-modal-cancel { padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px)); } }
+  @media (prefers-reduced-motion: reduce) { .pc-list { transition: opacity .15s ease; transform: none; } }
+  html { scrollbar-gutter: stable; }
+
   :root { --pt-top: 84px; }  /* PailaToast sits just below the sticky topbar */
   /* ── Toasts ───────────────────────────────────────────────── */
   .pd-toast-wrap {
@@ -692,7 +821,6 @@ $dashboardData = [
   }
   .pd-toast svg { width: 14px; height: 14px; flex-shrink: 0; color: #4ade80; }
   .pd-order-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-  .pd-order-actions { display: flex; gap: 8px; }
   .pd-btn-danger { background: #e11d48; color: #fff; }
   .pd-btn:active { transform: scale(.97); }
   .pd-btn:disabled { opacity: .6; cursor: wait; }
@@ -705,7 +833,6 @@ $dashboardData = [
   @media (prefers-reduced-motion: reduce) { .pd-modal { transition: opacity .2s ease; } }
   select { min-height: 40px; border-radius: 8px; }
   @media (max-width: 720px) {
-    .pd-order-row .pd-order-actions { grid-area: btn; justify-content: flex-end; flex-wrap: wrap; }
     .pd-modal-scrim { align-items: flex-end; padding: 0; }
     .pd-modal, .pd-modal.pd-modal-wide { max-width: none; max-height: 90dvh; border-radius: 16px 16px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
     .pd-btn, .pd-addr-actions button, .pd-dd-item { min-height: 44px; }
@@ -745,9 +872,6 @@ $dashboardData = [
   @media (max-width: 520px) { .pd-cmp-body { padding-left: 16px; } .pd-panel-head .pd-btn { width: 100%; justify-content: center; min-height: 44px; } }
   .pd-modal p { font-size: 13.5px; line-height: 1.6; }
   @media (max-width: 720px) {
-    .pd-order-row { grid-template-areas: "thumb info info" "total total status" "btn btn btn" !important; }
-    .pd-order-row .pd-order-total { text-align: left !important; white-space: normal !important; }
-    .pd-order-row .pd-order-status { justify-self: end; }
     .pd-sidebar { z-index: 1100 !important; height: 100dvh !important; overflow-y: auto; }
     .pd-scrim.is-open { z-index: 1050 !important; }
   }
@@ -774,17 +898,6 @@ $dashboardData = [
     .pd-scrim.is-open { display: block; }
     .pd-main { padding: 20px 16px 60px; }
     .pd-wishlist-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-  }
-  /* Phones: order card becomes a two-row layout instead of a squeezed desktop row. */
-  @media (max-width: 720px) {
-    .pd-order-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;
-      grid-template-areas: "thumb info total" "status status status" "btn btn btn"; gap: 12px; align-items: center; }
-    .pd-order-row .pd-order-thumb { grid-area: thumb; width: 44px; height: 44px; }
-    .pd-order-row .pd-order-info { grid-area: info; }
-    .pd-order-row .pd-order-total { grid-area: total; min-width: 0; text-align: right; white-space: nowrap; }
-    .pd-order-row .pd-order-status { grid-area: status; }
-    .pd-order-row .pd-order-btn { grid-area: btn; margin: 0; min-height: 44px; padding-left: 16px; padding-right: 16px; white-space: nowrap; }
-    .pd-order-meta { overflow-wrap: anywhere; }
   }
 </style>
 <script>
@@ -866,6 +979,14 @@ $dashboardData = [
       </div>
 
       <div class="pd-topbar-icons">
+        <div class="paila-deliver-to">
+          <a href="#" class="paila-deliver-to-trigger pt-city" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span class="paila-deliver-to-name">Kathmandu</span>
+            <svg class="paila-deliver-to-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <div class="paila-deliver-to-panel" hidden></div>
+        </div>
         <button class="pd-icon-btn" id="topbarWishlistBtn" title="Wishlist" aria-label="Wishlist">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
           <span class="pd-icon-badge" id="topbarWishlistBadge">0</span>
@@ -943,7 +1064,7 @@ $dashboardData = [
 
       <!-- ORDER TRACKING -->
       <section class="pd-section" data-section="tracking">
-        <div class="pd-header-row"><h1 class="pd-title">Order Tracking</h1></div>
+        <div class="pd-header-row"><div><a class="pt-back" href="#orders">&larr; Back to Orders</a><h1 class="pd-title">Order Tracking</h1><div class="pd-subtle">Track your order in real time</div></div></div>
         <div id="trackingContent"></div>
       </section>
 
@@ -1047,7 +1168,8 @@ $dashboardData = [
 
 <!-- Toasts -->
 <div class="pd-toast-wrap" id="pdToastWrap" aria-live="polite"></div>
-<script src="../assets/js/paila-toast.js?v=20261231e"></script>
+<script src="../assets/js/paila-toast.js?v=20261221"></script>
+<script src="../assets/js/paila-field-errors.js"></script>
 
 <script>
 (function () {
@@ -1119,6 +1241,7 @@ $dashboardData = [
     var body = document.getElementById("pdModalBody");
     body.innerHTML = html;
     body.classList.toggle("pd-modal-wide", !!body.querySelector("#addressForm"));
+    body.classList.toggle("pd-modal-cancel", !!body.querySelector("#cancelForm"));
     document.getElementById("pdModalScrim").classList.add("is-open");
     if (focusSelector) {
       var el = body.querySelector(focusSelector);
@@ -1180,26 +1303,64 @@ $dashboardData = [
     document.getElementById("odTrack").onclick = function () { closeModal(); trackOrder(o); };
   }
 
-  function cancelOrder(o, btn) {
-    PailaToast.confirm({ title: "Cancel order #" + o.id + "?", note: "This action cannot be undone.", confirmLabel: "Cancel Order" }).then(function (yes) {
-      if (!yes || btn.disabled) return;
-      btn.disabled = true;
-      fetch("api-order-cancel.php", { method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: o.order_id })
-      }).then(function (r) { return r.json(); }).then(function (res) {
-        if (!res.ok) { btn.disabled = false; showToast(res.error || "Could not cancel the order.", "error"); return; }
-        o.status = "cancelled";
-        renderOrders((document.querySelector("#ordersTabs .is-active") || {dataset:{}}).dataset.filter);
-        showToast("Order cancelled", "success");
-      }).catch(function () { btn.disabled = false; showToast("Could not cancel the order.", "error"); });
+  function cancelOrder(o) {
+    var trash = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
+    openModal('<form id="cancelForm" role="dialog" aria-modal="true" aria-labelledby="pcTitle">' +
+      '<button type="button" class="pc-x" aria-label="Close">&times;</button>' +
+      '<div class="pc-ico">' + trash + '</div>' +
+      '<h3 id="pcTitle">Cancel Order #' + esc(o.id) + '</h3><p class="pd-subtle">Please let us know the reason for cancellation.</p>' +
+      '<span class="pc-label">Cancellation Reason <b>*</b></span>' +
+      '<details class="pc-select"><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"/></svg><span>Select a reason</span></summary><div class="pc-list" role="radiogroup" aria-label="Cancellation reason">' +
+        window.PAILA_DATA.cancelReasons.map(function (r) { return '<label><input type="radio" name="reason" value="' + esc(r) + '">' + esc(r) + '</label>'; }).join("") +
+      '</div></details>' +
+      '<div class="pd-field"><label class="pc-label" for="pcRemarks">Additional Remarks (Optional)</label>' +
+      '<textarea id="pcRemarks" maxlength="200" placeholder="Tell us more about your reason..."></textarea></div>' +
+      '<div class="pd-modal-actions"><button type="button" class="pd-btn pd-btn-outline pc-keep">Keep Order</button>' +
+      '<button type="submit" class="pd-btn pd-btn-danger" disabled>' + trash.replace(/30/g, "18") + 'Cancel Order</button></div></form>', "summary");
+
+    var form = document.getElementById("cancelForm"), select = form.querySelector("details"),
+        summary = select.querySelector("summary"), submit = form.querySelector("[type=submit]");
+    form.querySelector(".pc-x").onclick = form.querySelector(".pc-keep").onclick = closeModal;
+    form.addEventListener("change", function (e) {
+      if (e.target.name !== "reason") return;
+      summary.querySelector("span").textContent = e.target.value;
+      select.classList.add("has-value");
+      submit.disabled = false;
     });
+    function shut() { select.open = false; summary.focus(); }
+    form.addEventListener("click", function (e) {
+      // detail > 0 = real pointer click; arrow keys on radios must not close the list
+      if (e.target.name === "reason" && e.detail > 0) shut();
+      else if (!select.contains(e.target)) select.open = false;
+    });
+    form.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.name === "reason") { e.preventDefault(); e.target.checked = true; e.target.dispatchEvent(new Event("change", { bubbles: true })); shut(); }
+      if (e.key === "Escape") { if (select.open) shut(); else closeModal(); }
+    });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var picked = form.querySelector("[name=reason]:checked");
+      if (!picked || submit.disabled) return;
+      submit.disabled = true;
+      fetch("api-order-cancel.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: o.order_id, reason: picked.value, remarks: form.querySelector("textarea").value })
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (!res.ok) { submit.disabled = false; showToast(res.error || "Could not cancel the order.", "error"); return; }
+        o.status = "cancelled";
+        renderedOnce.tracking = false;
+        if (location.hash === "#tracking") renderTracking();
+        if (form.isConnected) closeModal();
+        renderOrders((document.querySelector("#ordersTabs .is-active") || { dataset: {} }).dataset.filter);
+        showToast("Order cancelled", "success");
+      }).catch(function () { submit.disabled = false; showToast("Could not cancel the order.", "error"); });
+    };
   }
 
   document.getElementById("ordersList").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-view], button[data-cancel]");
     if (!b) return;
     var o = findOrder(b.dataset.view || b.dataset.cancel);
-    if (b.dataset.view) viewOrder(o); else cancelOrder(o, b);
+    if (b.dataset.view) viewOrder(o); else cancelOrder(o);
   });
 
   document.getElementById("ordersTabs").addEventListener("click", function (e) {
@@ -1213,94 +1374,123 @@ $dashboardData = [
   /* ── Order Tracking (built per-order from its status) ─────────── */
   var TRACKED_ORDER = null;
 
-  function buildTrackingForOrder(order) {
-    if (order.status === "cancelled") {
-      return { orderId: order.id, placedOn: order.date, cancelled: true };
-    }
-    var idx = STAGE_ORDER.indexOf(order.status);
-    if (idx === -1) idx = 0;
-    var steps = TRACK_STAGE_LABELS.map(function (label, i) {
-      var state = i < idx ? "done" : i === idx ? "current" : "pending";
-      var time = i <= idx ? order.date : "Pending";
-      return { label: label, time: time, state: state };
-    });
-    var defaultAddr = ADDRESSES.find(function (a) { return a.isDefault; }) || ADDRESSES[0];
-    return {
-      orderId: order.id,
-      placedOn: order.date,
-      steps: steps,
-      estimatedDelivery: order.status === "delivered" ? "Delivered on " + order.date : order.date + " (estimated)",
-      address: defaultAddr ? defaultAddr.address : "\u2014",
-      rider: order.rider || { name: "Not yet assigned", rating: null }
-    };
-  }
-
   function trackOrder(order) {
-    TRACKED_ORDER = buildTrackingForOrder(order);
+    TRACKED_ORDER = order;
     renderedOnce.tracking = false; // force a fresh render for this specific order
     navigateTo("tracking");
   }
 
+  var IC = {
+    check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="m7 7 10 10M17 7 7 17"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    truck: '<path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>', map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>'
+  };
+  function ic(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + IC[name] + '</svg>'; }
+  var STEP_ICON = { placed: "check", confirmed: "check", assigned: "user", accepted: "box", out_for_delivery: "truck", delivered: "check", cancelled: "x" };
+  var STEP_PILL = { placed: "Order Placed", confirmed: "Order Confirmed", assigned: "Rider Assigned", accepted: "Rider Accepted", out_for_delivery: "In Transit", delivered: "Delivered", cancelled: "Cancelled" };
+
+  function riderCard(rider) {
+    if (!rider) {
+      return '<div class="pt-rider"><span class="pt-avatar">' + ic("user") + '</span><span><small>Rider</small><b>Not assigned yet</b></span></div>';
+    }
+    var img = rider.image ? (/^(https?:|\/|data:)/.test(rider.image) ? rider.image : "../" + rider.image) : "";
+    return '<div class="pt-rider"><span class="pt-avatar">' + (img ? '<img src="' + esc(img).replace(/"/g, "&quot;") + '" alt="">' : esc(rider.name.charAt(0))) + '</span>' +
+      '<span><small>Rider</small><b>' + esc(rider.name) + '</b></span>' +
+      '<span class="pt-score"><i aria-hidden="true">&#9733;</i> ' + (rider.rating ? Number(rider.rating).toFixed(1) : 'New') + '</span></div>';
+  }
+
   function renderTracking() {
-    var order = TRACKED_ORDER || (ORDERS.length ? buildTrackingForOrder(ORDERS[0]) : null);
+    var o = TRACKED_ORDER || ORDERS[0];
     var container = document.getElementById("trackingContent");
-
-    if (!order) {
-      var neutralSteps = TRACK_STAGE_LABELS.map(function (label) {
-        return '<li class="pd-track-step"><div class="pd-track-dot"></div>' +
-          '<div><div class="pd-track-step-title">' + esc(label) + '</div>' +
-          '<div class="pd-track-step-time">&mdash;</div></div></li>';
-      }).join("");
-      container.innerHTML =
-        '<div class="pd-track-grid">' +
-          '<div><div class="pd-subtle" style="margin-bottom:14px;">Select an order from My Orders to see live tracking.</div>' +
-            '<ul class="pd-track-steps">' + neutralSteps + '</ul></div>' +
-          '<div class="pd-track-side">' +
-            '<div class="pd-card"><h4>Estimated Delivery</h4><p>&mdash;</p></div>' +
-            '<div class="pd-card"><h4>Delivery Address</h4><p>&mdash;</p></div>' +
-            '<div class="pd-card"><h4>Rider</h4><p>&mdash;</p>' +
-              '<button class="pd-btn" style="margin-top:10px;width:100%;justify-content:center;" disabled>View on Map</button></div>' +
-          '</div>' +
-        '</div>';
+    if (!o) {
+      container.innerHTML = '<div class="pd-card">You have no orders to track yet.</div>';
       return;
     }
-
-    if (order.cancelled) {
-      container.innerHTML =
-        '<div class="pd-track-cancelled">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>' +
-          '<div style="font-weight:700;">Order #' + esc(order.orderId) + ' was cancelled</div>' +
-          '<div class="pd-subtle" style="margin-top:4px;">Placed on ' + esc(order.placedOn) + '</div>' +
-        '</div>';
-      return;
-    }
-
-    var stepsHtml = order.steps.map(function (s) {
-      var cls = s.state === "done" ? "is-done" : s.state === "current" ? "is-current" : "";
-      var dot = s.state === "done"
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>'
-        : s.state === "current"
-          ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="8"/></svg>'
-          : "";
-      return '<li class="pd-track-step ' + cls + '">' +
-        '<div class="pd-track-dot">' + dot + '</div>' +
-        '<div><div class="pd-track-step-title">' + esc(s.label) + '</div>' +
-        '<div class="pd-track-step-time">' + esc(s.time) + '</div></div>' +
-      '</li>';
+    var times = o.times || {}, cancelled = o.status === "cancelled";
+    // Cancelled is always listed, since Admin or the rider can cancel at a late stage.
+    var keys = STAGE_ORDER.concat("cancelled");
+    var current = cancelled ? keys.length - 1 : Math.max(0, STAGE_ORDER.indexOf(o.status));
+    var steps = keys.map(function (key, i) {
+      var label = key === "cancelled" ? "Cancelled" : TRACK_STAGE_LABELS[STAGE_ORDER.indexOf(key)];
+      var reached = cancelled ? key === "cancelled" || key === "placed" || !!times[key] : i <= current;
+      var state = !reached ? "" : key === "cancelled" ? "is-cancelled" : i < current || key === "delivered" ? "is-done" : "is-current";
+      if (cancelled && state === "is-current") state = "is-done";
+      var when = reached ? times[key] || "Time not recorded" : cancelled ? "Not reached" : key === "cancelled" ? "Not cancelled" : "Pending";
+      var pill = i === current ? '<span class="pt-pill">' + STEP_PILL[key] + '</span>' : '';
+      if (key === "placed" && o.status === "placed") state = "is-new";
+      return '<li class="pd-track-step ' + state + '"><div class="pd-track-dot">' + ic(state === "is-done" ? "check" : STEP_ICON[key]) + '</div>' +
+        '<div class="pt-step"><div class="pd-track-step-title">' + label + '</div><div class="pd-track-step-time">' + esc(when) + '</div></div>' + pill + '</li>';
     }).join("");
+    var first = o.lines[0] || {};
 
     container.innerHTML =
       '<div class="pd-track-grid">' +
-        '<div><div class="pd-subtle" style="margin-bottom:14px;">Order #' + esc(order.orderId) + ' &middot; Placed on ' + esc(order.placedOn) + '</div>' +
-          '<ul class="pd-track-steps">' + stepsHtml + '</ul></div>' +
-        '<div class="pd-track-side">' +
-          '<div class="pd-card"><h4>Estimated Delivery</h4><p>' + esc(order.estimatedDelivery) + '</p></div>' +
-          '<div class="pd-card"><h4>Delivery Address</h4><p>' + esc(order.address) + '</p></div>' +
-          '<div class="pd-card"><h4>Rider</h4><p>' + esc(order.rider.name) + (order.rider.rating ? ' &middot; \u2605 ' + esc(order.rider.rating) : '') + '</p>' +
-            '<button class="pd-btn" style="margin-top:10px;width:100%;justify-content:center;">View on Map</button></div>' +
+        '<div class="pd-card pt-main">' +
+          '<div class="pt-head"><div class="pd-order-thumb">' + thumb(first) + '</div>' +
+            '<div class="pt-title"><b>Order #' + esc(o.id) + '</b><div class="pd-order-meta">Placed on ' + esc(o.date) + ' &middot; Qty: ' + o.items + '</div></div>' +
+            (cancelled ? '' : '<div class="pt-updated">' + ic("clock") + '<div><small>' + (o.status === "delivered" ? "Delivered" : "Estimated Delivery") + '</small>' +
+              (o.status === "delivered" ? '<b>' + esc((times.delivered || "Time not recorded").split(" \u2022 ")[0]) + '</b>' : '<b>' + esc(o.eta) + '</b><small>by 6:00 PM</small>') + '</div></div>') + '</div>' +
+          '<ul class="pd-track-steps">' + steps + '</ul>' +
+          (o.status === "placed" ? '<button class="pd-btn pd-btn-outline pt-cancel-order">' + ic("x") + 'Cancel Order</button>' : '') +
+        '</div>' +
+        '<div class="pd-card pt-side">' +
+          '<img class="pt-art" src="../assets/images/misc/delivery-rider.jpg" width="510" height="191" alt="">' +
+          '<h4>Delivery Details</h4><div class="pt-addr">' + ic("pin") + '<div><b>Delivery Address</b><p>' + ((o.shipLines || []).filter(Boolean).map(esc).join("<br>") || esc(o.address || "\u2014")) + '</p></div></div>' +
+          riderCard(o.rider) +
+          (o.address ? '<a class="pd-btn pd-btn-outline pt-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((o.shipLines || []).slice(1).filter(Boolean).join(", ") || o.address) + '">' + ic("map") + 'View on Map</a>' : '') +
         '</div>' +
       '</div>';
+    var cancel = container.querySelector(".pt-cancel-order");
+    if (cancel) cancel.onclick = function () { cancelOrder(o); };
   }
+
+  /* ── Rate your rider: asks once after delivery ── */
+  function askRiderRating() {
+    if (document.getElementById("pdModalScrim").classList.contains("is-open")) return;
+    var o = ORDERS.filter(function (x) {
+      return x.status === "delivered" && x.rider && !x.rider.rated && !skipped(x.order_id);
+    })[0];
+    if (!o) return;
+    var rating = 0, stars = "";
+    for (var n = 1; n <= 5; n++) stars += '<button type="button" data-star="' + n + '" aria-pressed="false" aria-label="' + n + ' of 5 stars">&#9733;</button>';
+    openModal('<div id="riderRate" role="dialog" aria-modal="true" aria-labelledby="rrTitle">' +
+      '<button type="button" class="pc-x" data-skip aria-label="Close">&times;</button>' +
+      '<div class="rr-art"></div><h3 id="rrTitle">Rate Your Rider</h3>' +
+      '<p class="pd-subtle">How was your delivery experience?</p>' +
+      '<p class="rr-who">Order #' + esc(o.id) + ' &middot; ' + esc(o.rider.name) + '</p>' +
+      '<div class="rr-stars">' + stars + '</div>' +
+      '<div class="rr-actions"><button type="button" class="pd-btn pd-btn-outline" data-skip>Cancel</button>' +
+      '<button type="button" class="pd-btn rr-send" disabled>Submit Review</button></div></div>', "[data-star]");
+    // Closing any way (button, Escape, backdrop) counts as "not now".
+    try { localStorage.setItem("paila.rate.skip." + o.order_id, "1"); } catch (e) {}
+    var box = document.getElementById("riderRate"), send = box.querySelector(".rr-send");
+    box.onclick = function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-skip")) return closeModal();
+      if (b.dataset.star) {
+        rating = Number(b.dataset.star);
+        box.querySelectorAll("[data-star]").forEach(function (s) {
+          s.classList.toggle("is-on", Number(s.dataset.star) <= rating);
+          s.setAttribute("aria-pressed", String(Number(s.dataset.star) === rating));
+        });
+        send.disabled = false;
+        return;
+      }
+      send.disabled = true;
+      fetch("api-rider-rate.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: o.order_id, rating: rating }) })
+        .then(function (r) { return r.json(); }).then(function (res) {
+          if (!res.ok) { send.disabled = false; return showToast(res.error || "Could not save your rating.", "error"); }
+          o.rider.rated = true;
+          closeModal();
+          showToast("Thanks for rating your rider.", "success");
+        }).catch(function () { send.disabled = false; showToast("Could not save your rating.", "error"); });
+    };
+  }
+  function skipped(id) { try { return !!localStorage.getItem("paila.rate.skip." + id); } catch (e) { return false; } }
 
   /* ── Wishlist ───────────────────────────────────────────────── */
   /* ── Live status: poll only while visible and an order can still change ── */
@@ -1312,13 +1502,21 @@ $dashboardData = [
     fetch("api-order-status.php", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (res) {
       if (!res.ok) return;
       var changed = [];
+      ORDERS.forEach(function (o) {
+        var d = res.details[o.order_id];
+        if (!d) return;
+        var moved = JSON.stringify(d.rider) !== JSON.stringify(o.rider);
+        o.times = d.times; o.rider = d.rider;
+        if (moved && TRACKED_ORDER === o) renderTracking();
+      });
       ORDERS.forEach(function (o) { var s = res.statuses[o.order_id]; if (s && s !== o.status) { o.status = s; changed.push(o); } });
-      if (!changed.length) return;
+      if (!changed.length) return askRiderRating();
       renderOrders((document.querySelector("#ordersTabs .is-active") || { dataset: {} }).dataset.filter);
       changed.forEach(function (o) {
         if (VIEWING === o && document.getElementById("odTrack") && document.getElementById("pdModalScrim").classList.contains("is-open")) viewOrder(o);
-        if (TRACKED_ORDER && TRACKED_ORDER.orderId === o.id) { TRACKED_ORDER = buildTrackingForOrder(o); renderTracking(); }
+        if ((TRACKED_ORDER || ORDERS[0]) === o) renderTracking();
       });
+      askRiderRating();
     }).catch(function () {}).then(function () { polling = false; });
   }
   setInterval(pollStatus, 10000);
@@ -1538,21 +1736,25 @@ $dashboardData = [
     a = a || { type: "", name: "", phone: "", street: "", city: "", zip: "" };
     var cities = SERVICE_CITIES.slice();
     if (a.city && cities.indexOf(a.city) === -1) cities.unshift(a.city); // keep an old value editable
-    var opts = '<option value="" disabled' + (a.city ? '' : ' selected') + '>Select city</option>' +
-      cities.map(function (c) { return '<option value="' + esc(c) + '"' + (c === a.city ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("");
+    var opts = [""].concat(cities).map(function (c) {
+      return '<label><input type="radio" name="city" value="' + esc(c) + '"' + (c === (a.city || "") ? ' checked' : '') + '>' + esc(c || "Select city") + '</label>';
+    }).join("");
     return '<h3>' + esc(heading) + '</h3>' +
       '<p class="pd-subtle">Delivery addresses appear on your Saved Addresses page and at checkout.</p>' +
-      '<form id="addressForm">' +
+      '<form id="addressForm" novalidate>' +
         '<div class="pd-field-row">' +
-          '<div class="pd-field"><label for="faType">Label</label><input id="faType" type="text" placeholder="Home, Office\u2026" value="' + esc(a.type) + '" required></div>' +
-          '<div class="pd-field"><label for="faPhone">Phone</label><input id="faPhone" type="tel" placeholder="98XXXXXXXX" value="' + esc(a.phone) + '" required></div>' +
+          '<div class="pd-field"><span class="pa-label" id="faCityLabel">City <b class="pa-req" aria-hidden="true">*</b></span>' +
+            '<details class="pc-select pa-city"><summary aria-labelledby="faCityLabel faCityValue"><span id="faCityValue">' + esc(a.city || "Select city") + '</span></summary>' +
+            '<div class="pc-list" role="radiogroup" aria-labelledby="faCityLabel">' + opts + '</div></details></div>' +
+          '<div class="pd-field"><label for="faType">Label <b class="pa-req" aria-hidden="true">*</b></label><input id="faType" type="text" placeholder="Home, Office\u2026" value="' + esc(a.type) + '" required></div>' +
         '</div>' +
-        '<div class="pd-field"><label for="faName">Full Name</label><input id="faName" type="text" value="' + esc(a.name) + '" required></div>' +
-        '<div class="pd-field"><label for="faAddress">Street / Area / Landmark</label><input id="faAddress" type="text" placeholder="e.g. House 12, Lakeside Road" value="' + esc(a.street) + '" required></div>' +
+        '<div class="pd-field"><label for="faName">Full Name <b class="pa-req" aria-hidden="true">*</b></label><input id="faName" type="text" value="' + esc(a.name) + '" required></div>' +
+        '<div class="pd-field"><label for="faAddress">Street / Area / Landmark <b class="pa-req" aria-hidden="true">*</b></label><input id="faAddress" type="text" placeholder="e.g. House 12, Lakeside Road" value="' + esc(a.street) + '" required></div>' +
         '<div class="pd-field-row">' +
-          '<div class="pd-field"><label for="faCity">City</label><select id="faCity" required>' + opts + '</select></div>' +
+          '<div class="pd-field"><label for="faPhone">Phone Number <b class="pa-req" aria-hidden="true">*</b></label><input id="faPhone" type="tel" placeholder="98XXXXXXXX" inputmode="numeric" pattern="9[78][0-9]{8}" title="10 digits, starting with 98 or 97" oninput="this.value=this.value.replace(/\\D/g,\'\').replace(/^977(?=9[78]\\d{8})/,\'\').slice(0,10)" value="' + esc(a.phone) + '" required></div>' +
           '<div class="pd-field"><label for="faZip">ZIP / Postal Code <span class="pd-opt">(optional)</span></label><input id="faZip" type="text" value="' + esc(a.zip) + '"></div>' +
         '</div>' +
+        '<div id="faFormError"></div>' +
         '<div class="pd-modal-actions">' +
           '<button type="button" class="pd-btn pd-btn-cancel" id="addressCancel">Cancel</button>' +
           '<button type="submit" class="pd-btn">Save Address</button>' +
@@ -1562,14 +1764,36 @@ $dashboardData = [
 
   function wireAddressForm(onSave) {
     document.getElementById("addressCancel").addEventListener("click", closeModal);
-    document.getElementById("addressForm").addEventListener("submit", function (e) {
+    var form = document.getElementById("addressForm"), city = form.querySelector(".pa-city"), summary = city.querySelector("summary");
+    function picked() { var r = form.querySelector("[name=city]:checked"); return r ? r.value : ""; }
+    function shut() { city.open = false; summary.focus(); }
+    form.addEventListener("change", function (e) {
+      if (e.target.name !== "city") return;
+      document.getElementById("faCityValue").textContent = e.target.value || "Select city";
+      if (e.target.value) pailaFieldError(city.parentNode, summary, "");
+    });
+    form.addEventListener("click", function (e) {
+      // detail > 0 = real pointer click; arrow keys on radios must not close the list
+      if (e.target.name === "city" && e.detail > 0) shut();
+      else if (!city.contains(e.target)) city.open = false;
+    });
+    form.addEventListener("keydown", function (e) {
+      if (!city.open) return;
+      if (e.key === "Enter" && e.target.name === "city") { e.preventDefault(); shut(); }
+      if (e.key === "Escape") { e.stopPropagation(); shut(); }
+    });
+    form.addEventListener("submit", function (e) {
       e.preventDefault();
+      var fieldsOk = pailaValidate(form);
+      pailaFieldError(city.parentNode, summary, picked() ? "" : "Please choose a city.");
+      if (!picked()) summary.focus();
+      if (!fieldsOk || !picked()) return;
       var data = {
         type: document.getElementById("faType").value.trim(),
         name: document.getElementById("faName").value.trim(),
         phone: document.getElementById("faPhone").value.trim(),
         street: document.getElementById("faAddress").value.trim(),
-        city: document.getElementById("faCity").value,
+        city: picked(),
         zip: document.getElementById("faZip").value.trim()
       };
       data.address = data.street + ", " + data.city;
@@ -1590,12 +1814,12 @@ $dashboardData = [
   }
 
   document.getElementById("addAddressBtn").addEventListener("click", function () {
-    openModal(addressFormHtml(null, "Add New Address"), "#faType");
+    openModal(addressFormHtml(null, "Add New Address"), ".pa-city summary");
     wireAddressForm(function (data) {
       fetch("api-address-save.php", {
         method: "POST", credentials: "same-origin", body: addressApiBody(data)
       }).then(function (r) { return r.json(); }).then(function (res) {
-        if (!res.ok) { showToast(res.error || "Could not save address."); return; }
+        if (!res.ok) { pailaFieldError(document.getElementById("faFormError"), document.getElementById("addressForm"), res.error || "Could not save address."); return; }
         ADDRESSES.push({
           address_id: res.address_id, type: data.type,
           isDefault: ADDRESSES.length === 0, name: data.name,
@@ -1647,7 +1871,7 @@ $dashboardData = [
         fetch("api-address-save.php", {
           method: "POST", credentials: "same-origin", body: addressApiBody(data, addr.address_id)
         }).then(function (r) { return r.json(); }).then(function (res) {
-          if (!res.ok) { showToast(res.error || "Could not update address."); return; }
+          if (!res.ok) { pailaFieldError(document.getElementById("faFormError"), document.getElementById("addressForm"), res.error || "Could not update address."); return; }
           ADDRESSES[idx].type = data.type;
           ADDRESSES[idx].name = data.name;
           ADDRESSES[idx].phone = data.phone;
@@ -1910,10 +2134,11 @@ $dashboardData = [
     if (!wanted) return;
     var match = ORDERS.filter(function (o) { return String(o.order_id) === wanted; })[0];
     if (!match) return;                       // unknown / not this customer's order: fall back to default view
-    TRACKED_ORDER = buildTrackingForOrder(match);
+    TRACKED_ORDER = match;
     if (location.hash !== "#tracking") location.hash = "tracking";
   })();
   showSection(currentSectionFromHash());
+  askRiderRating();
 
   /*
     TODO: session check, matching your existing account-section.html pattern —
@@ -1933,6 +2158,7 @@ $dashboardData = [
 </script>
 
 <script>window.PAILA_BASE='../';</script>
+<script src="../assets/js/paila-location.js?v=20261231"></script>
 <script src="../assets/js/paila-customer-shell.js?v=20261221"></script>
 </body>
 </html>
