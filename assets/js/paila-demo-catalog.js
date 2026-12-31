@@ -14,7 +14,7 @@
   });
   var NOW = new Date();
   var TAX = {}; try { TAX = JSON.parse(localStorage.getItem('paila.taxonomy')) || {}; } catch (e) {}
-  var meta = function (c) { return (TAX.meta || {})[c] || {}; };
+  var meta = function (c) { return (window.PAILA_CATMETA || TAX.meta || {})[c] || {}; };
   var sale = function (p) {
     var d = p.dsc;
     if (!(p.disc >= 5)) return p.price;

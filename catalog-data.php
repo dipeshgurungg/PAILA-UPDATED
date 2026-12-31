@@ -18,4 +18,12 @@ try {
     db_log('catalog-data', $e);
     $out = [];
 }
+try {
+    $meta = json_decode((string) db_val("SELECT setting_value FROM app_settings WHERE setting_key='category_meta'"), true) ?: [];
+    foreach (db_all("SELECT setting_value FROM app_settings WHERE setting_key LIKE 'catmeta\\_%'") as $r) {
+        $m = json_decode($r['setting_value'], true);
+        if (isset($m['name'])) $meta[$m['name']] = ['active' => $m['active'] ?? true];
+    }
+} catch (Throwable $e) { $meta = []; }
+echo 'window.PAILA_CATMETA=' . json_encode((object) $meta, JSON_HEX_TAG | JSON_HEX_AMP) . ';';
 echo 'window.PAILA_DB=' . json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . ';';

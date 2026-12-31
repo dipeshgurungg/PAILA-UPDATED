@@ -795,29 +795,30 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
 
   function render() {
     const rowsEl = document.getElementById("cart-rows");
+    const escText = v => String(v ?? '').replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
     rowsEl.innerHTML = items.map(item => `
       <div class="cart-row ${isAvailable(item) ? '' : 'is-unavailable'}" data-id="${item.id}">
         <button class="checkbox ${item.selected ? 'checked' : ''}" data-action="toggle-select" data-id="${item.id}">
           ${item.selected ? checkSvg() : ''}
         </button>
-        <div class="product-img" aria-label="${item.name}">${item.img ? `<img src="${item.img}" alt="">` : (PRODUCT_ICONS[item.icon] || '')}</div>
+        <div class="product-img" aria-label="${escText(item.name)}">${item.img ? `<img src="${escText(item.img)}" alt="">` : (PRODUCT_ICONS[item.icon] || '')}</div>
         <div class="product-info">
-          <span class="product-name">${item.name}</span>
+          <span class="product-name">${escText(item.name)}</span>
           ${item.hasOptions ? `
             <div class="option-row">
               <span>Color:</span>
               <div class="custom-select">
                 <button class="cs-trigger ${isOpen(item.id,'color') ? 'open' : ''}" data-action="toggle-dropdown" data-id="${item.id}" data-field="color">
                   <span class="swatch" style="background:${COLOR_SWATCHES[item.color] || '#CBD5E1'}"></span>
-                  ${item.color}
+                  ${escText(item.color)}
                   <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 ${isOpen(item.id,'color') ? `
                 <ul class="cs-menu">
                   ${item.colorOptions.map(c => `
-                    <li class="cs-option ${c === item.color ? 'selected' : ''}" data-action="select-option" data-id="${item.id}" data-field="color" data-value="${c}">
+                    <li class="cs-option ${c === item.color ? 'selected' : ''}" data-action="select-option" data-id="${item.id}" data-field="color" data-value="${escText(c)}">
                       <span class="swatch" style="background:${COLOR_SWATCHES[c] || '#CBD5E1'}"></span>
-                      ${c}
+                      ${escText(c)}
                       <span class="cs-check">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                       </span>
@@ -831,14 +832,14 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
               <span>Size:</span>
               <div class="custom-select">
                 <button class="cs-trigger ${isOpen(item.id,'size') ? 'open' : ''}" data-action="toggle-dropdown" data-id="${item.id}" data-field="size">
-                  ${item.size}
+                  ${escText(item.size)}
                   <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 ${isOpen(item.id,'size') ? `
                 <ul class="cs-menu" style="min-width:80px;">
                   ${item.sizeOptions.map(s => `
-                    <li class="cs-option ${s === item.size ? 'selected' : ''}" data-action="select-option" data-id="${item.id}" data-field="size" data-value="${s}">
-                      ${s}
+                    <li class="cs-option ${s === item.size ? 'selected' : ''}" data-action="select-option" data-id="${item.id}" data-field="size" data-value="${escText(s)}">
+                      ${escText(s)}
                       <span class="cs-check">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                       </span>
@@ -847,7 +848,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
                 </ul>` : ''}
               </div>
             </div>` : ''}
-          ` : item.size ? `<div class="option-row"><span>Size: ${item.size}</span></div>` : `<span class="no-options">No options available</span>`}
+          ` : item.size ? `<div class="option-row"><span>Size: ${escText(item.size)}</span></div>` : `<span class="no-options">No options available</span>`}
           ${isAvailable(item) ? `<span class="in-stock"><span class="dot"></span>In Stock</span>` : `<span class="no-options" style="color:#dc2626">${item.stock > 0 ? "Only " + item.stock + " in this city" : "Out of Stock"}</span>`}
         </div>
 

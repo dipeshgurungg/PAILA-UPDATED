@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="expect" href="#pgEnd" blocking="render"><script src="assets/ui-boot.js?v=20261229"></script><script src="assets/ui-demo-data.js"></script><script src="../assets/js/paila-demo-seed.js"></script><script src="assets/ui-tab-guard.js"></script><script>window.__PG="settings"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+<head><link rel="expect" href="#pgEnd" blocking="render"><script src="assets/ui-boot.js?v=20261231b"></script><script src="assets/ui-tab-guard.js"></script><script>window.__PG="settings"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__T=function(m,type){var d=document;if(!d.body)return;m=String(m==null?'':m);type=type||(/delet|remov|cancel|inactive|deactivat|disabled/i.test(m)?'warn':/fail|error|could not|invalid|only .* allowed|larger|full|unable|not found/i.test(m)?'err':'ok');if(type!=='warn'&&type!=='err')type='ok';
 var C=d.getElementById('ptc');if(!C){C=d.createElement('div');C.id='ptc';C.setAttribute('aria-live','polite');d.body.appendChild(C);}
 var IC={ok:'<path d="m5 12 4.5 4.5L19 7"/>',warn:'<path d="M12 7v6M12 17h.01"/>',err:'<path d="m7 7 10 10M17 7 7 17"/>'};
@@ -588,6 +588,7 @@ $('fGen').addEventListener('submit',function(ev){ ev.preventDefault();
   if(Object.keys(e).length){ toast('Please fix the highlighted fields','err'); return firstErr($('fGen')); }
   var on={}, c=cfg(); sw.forEach(function(i){ on[i.dataset.id]=i.checked; }); c.store={name:v.name,phone:v.phone}; c.cities=cities;
   var hubs=loadHubs().map(function(h){ return Object.assign({},h,{active:!!on[h.id]}); });
+  if(!window.pailaSaveHubs(hubs)) return toast('Delivery hubs were not saved. Refresh and try again.','err');
   if(!saveAll([[SKEY,c],[HKEY,hubs],[CAPKEY,+v.cap]])) return toast('Could not save: browser storage is full or blocked','err');
   T.mark(); T.saved(); gsum(); toast('Settings saved'); });
 $('fGen').querySelector('[data-reset]').addEventListener('click',function(){ fill(); toast('Changes discarded','warn'); });
@@ -725,7 +726,7 @@ function pwProblems(cur,nw,cf,has){ var e={}; if(has&&!cur) e.Cur='Enter your cu
   if(nw!==cf) e.Cf='Passwords do not match'; return e; }
 // shortcut: salted PBKDF2 hash kept in this browser only; real protection needs a server-side admin login
 async function hashPw(pw,salt){ var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']); return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},k,256)); }
-function pwState(){ var has=!!(admin().hash&&admin().salt); $('fCur').hidden=!has; $('pwSd').textContent=has?'Enter your current password to set a new one.':'No password set yet. Choose one below.'; sum('security',has?'Password set':'No password set yet'); }
+function pwState(){ var has=true; $('fCur').hidden=!has; $('pwSd').textContent=has?'Enter your current password to set a new one.':'No password set yet. Choose one below.'; sum('security',has?'Password set':'No password set yet'); }
 function paintMatch(){ var n=$('pNew').value, c=$('pCf').value, m=$('mMatch'); if(!c){ m.textContent=''; m.className='mm'; return; } var ok=n===c; m.textContent=ok?'Passwords match':'Passwords do not match'; m.className='mm '+(ok?'ok':'bad'); }
 /* one short, plain sentence about what would make it stronger; nothing is shown until the person starts typing */
 function pwTip(p){ if(!p) return ''; var r=pwScore(p), R=r.rules, miss=[];
@@ -739,13 +740,11 @@ function hideAll(){ [].forEach.call($('pw').querySelectorAll('.pwt'),function(b)
 $('pNew').addEventListener('input',paintPw); $('pCf').addEventListener('input',paintMatch);
 pwState();
 $('pw').addEventListener('submit',async function(ev){ ev.preventDefault();
-  if(!window.crypto||!crypto.subtle) return toast('Changing the password needs a secure (https) page','err');
-  var btn=$('pwBtn'), a=admin(), has=!!(a.hash&&a.salt), cur=$('pCur').value, nw=$('pNew').value, cf=$('pCf').value, e=pwProblems(cur,nw,cf,has); btn.disabled=true;
+  var btn=$('pwBtn'), cur=$('pCur').value, nw=$('pNew').value, cf=$('pCf').value, e=pwProblems(cur,nw,cf,true); btn.disabled=true;
   try{
-    if(!Object.keys(e).length&&has&&await hashPw(cur,unb64(a.salt))!==a.hash) e.Cur='Current password is incorrect';
     showErr(['Cur','New','Cf'],e); if(Object.keys(e).length) return toast('Password not changed','err');
-    var salt=crypto.getRandomValues(new Uint8Array(16)); a.salt=b64(salt); a.hash=await hashPw(nw,salt);
-    if(!saveAll([[AKEY,a]])) return toast('Could not save: browser storage is full or blocked','err');
+    var res=await fetch('api-password.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':window.PAILA_ADMIN_CSRF||''},body:JSON.stringify({current:cur,new:nw})}), j=await res.json();
+    if(!j.ok){ showErr(['Cur','New','Cf'],{Cur:j.error}); return toast('Password not changed','err'); }
     ['pCur','pNew','pCf'].forEach(function(i){ $(i).value=''; }); hideAll(); paintPw(); pwState(); toast('Password updated');
   }catch(x){ toast('Something went wrong, password not changed','err'); }
   finally{ btn.disabled=false; } });

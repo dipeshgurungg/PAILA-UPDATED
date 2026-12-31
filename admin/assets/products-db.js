@@ -68,3 +68,22 @@
     okToast('Product saved. The shop now shows these images.');
   });
 })();
+
+// Status changes and deletes go to the database too. Deleting hides the product; old orders keep it.
+// This file loads before the page script that defines saveD and D.
+addEventListener('DOMContentLoaded', function () {
+  if (typeof saveD !== 'function') return;
+  var state = function (p) { return p.del ? 'deleted' : p.status === 'inactive' ? 'inactive' : 'active'; };
+  var last = {}; D.forEach(function (p) { if (p.pid) last[p.pid] = state(p); });
+  var local = saveD;
+  saveD = function () {
+    local.apply(this, arguments);
+    D.forEach(function (p) {
+      if (!p.pid || last[p.pid] === undefined || last[p.pid] === state(p)) return;
+      var now = last[p.pid] = state(p);
+      fetch('products.php', { method: 'POST', body: new URLSearchParams({ pid: p.pid, set_state: now, csrf_token: window.PAILA_CSRF }) })
+        .then(function (r) { if (r.status !== 204) throw 0; })
+        .catch(function () { alert('"' + p.name + '" was not saved. Refresh and try again.'); });
+    });
+  };
+});

@@ -168,7 +168,7 @@ try {
     $uid = (int)$rider['user_id']; $t = kv_get("rider_time_$uid"); $gap = time() - ($t['seen'] ?? 0);
     if ((kv_get("rider_prefs_$uid")['online'] ?? true) && $gap > 0 && $gap <= 60) $t['days'][date('Y-m-d')] = ($t['days'][date('Y-m-d')] ?? 0) + $gap;
     $t['seen'] = time(); if (isset($t['days'])) $t['days'] = array_slice($t['days'], -40, null, true); kv_set("rider_time_$uid", $t);
-    echo json_encode(['ok'=>true, 'state'=>rider_state($rider), 'tickets'=>rider_tickets((int)$rider['user_id'])], JSON_INVALID_UTF8_SUBSTITUTE);
+    echo json_encode(['ok'=>true, 'state'=>rider_state($rider), 'tickets'=>safe_text(rider_tickets((int)$rider['user_id']))], JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $e) {
     try { getDB()->rollback(); } catch (Throwable) {}
     $known = get_class($e) === 'RuntimeException';

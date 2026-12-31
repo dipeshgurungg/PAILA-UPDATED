@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><link rel="expect" href="#pgEnd" blocking="render">
-<script src="assets/ui-boot.js?v=20261229"></script>
-<script src="assets/ui-demo-data.js"></script><script src="../assets/js/paila-demo-seed.js"></script><script>window.__PG="categories"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+<script src="assets/ui-boot.js?v=20261231b"></script>
+<script>window.__PG="categories"</script><script>try{if(localStorage.getItem('paila.theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}new MutationObserver(function(){try{localStorage.setItem('paila.theme',document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__T=function(m,type){var d=document;if(!d.body)return;m=String(m==null?'':m);type=type||(/delet|remov|cancel|inactive|deactivat|disabled/i.test(m)?'warn':/fail|error|could not|invalid|only .* allowed|larger|full|unable|not found/i.test(m)?'err':'ok');if(type!=='warn'&&type!=='err')type='ok';
 var C=d.getElementById('ptc');if(!C){C=d.createElement('div');C.id='ptc';C.setAttribute('aria-live','polite');d.body.appendChild(C);}
 var IC={ok:'<path d="m5 12 4.5 4.5L19 7"/>',warn:'<path d="M12 7v6M12 17h.01"/>',err:'<path d="m7 7 10 10M17 7 7 17"/>'};
@@ -854,15 +854,15 @@ var STALE=false;
 function tryCommit(snap){ if(refreshCats()) return true; TAX=JSON.parse(snap); TAX.meta=TAX.meta||{}; ORDER=Object.keys(TAX.cats); ORDER.forEach(reg); toast('Storage is full, nothing was saved.'); return false; }   /* undo the in-memory change so the page never shows what was not stored */
 function closeForm(){ FORM=null; if(STALE) location.reload(); else render(); }
 function touch(c,id){ TAX.meta[c]=Object.assign({},meta(c),{updated:Date.now()}); if(id){ var s=TAX.cats[c].filter(function(x){ return x.id===id; })[0]; if(s) s.updated=Date.now(); } }
-function whenS(t){ var d=new Date(t); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
+function whenS(t){ if(!t) return '—'; var d=new Date(t); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
 function ctile(c,cls){ var C=CAT[c], m=meta(c); return '<div class="'+cls+'" style="background:'+C[1]+';color:'+C[0]+'">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':tile(c))+'</div>'; }
 function stile(c,s){ var C=CAT[c]; return '<div class="ptile sm" style="background:'+C[1]+';color:'+C[0]+'">'+(s.img?'<img src="'+esc(s.img)+'" alt="">':'<svg class="icon" viewBox="0 0 24 24">'+GEN+'</svg>')+'</div>'; }
-function when(t){ var d=new Date(t); return '<b style="font-weight:500;color:var(--text)">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</b><small>'+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+'</small>'; }
+function when(t){ if(!t) return '—'; var d=new Date(t); return '<b style="font-weight:500;color:var(--text)">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</b><small>'+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+'</small>'; }
 function tile(c){ return '<svg class="icon" viewBox="0 0 24 24">'+ICO[c]+'</svg>'; }
 var I_BOX='<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>', I_LIST='<path d="M5 7h14M5 12h14M5 17h9"/>', I_OK='<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', I_WARN='<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>';
 var DOTS='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>', BACK='<svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
-var SEED_AT=Date.parse('2025-05-31T10:24');   /* the seeded categories have no edit history: all share the seed date, never "now" */
-(function(){ var ch=false; ORDER.forEach(function(k){ reg(k); if(!meta(k).updated){ TAX.meta[k]=Object.assign({},meta(k),{updated:SEED_AT}); ch=true; } TAX.cats[k].forEach(function(s){ if(!s.updated){ s.updated=SEED_AT; ch=true; } }); }); if(ch) refreshCats(); })();
+
+ORDER.forEach(reg); // no invented dates: a category without one shows a dash
 function pageHead(o){ return (o.back?'<a class="xback" href="#" data-a="'+o.back[1]+'"'+(o.back[2]||'')+'>'+BACK+o.back[0]+'</a>':'')
   +'<div class="xdh"><div class="xhead">'+(o.img||'')+'<div><h1>'+o.title+'</h1>'+(o.pill||'')+(o.sub?'<div class="xmeta"><span>'+o.sub+'</span></div>':'')+(o.sub2?'<div class="xmeta"><span>'+o.sub2+'</span></div>':'')+'</div></div>'+(o.acts?'<div class="xact">'+o.acts+'</div>':'')+'</div>'; }
 function stats(a){ return '<div class="stats static" id="stats">'+a.map(function(x){ return '<div class="stat"><div class="sico" style="background:'+x[2]+';color:'+x[3]+'"><svg class="icon" viewBox="0 0 24 24">'+x[4]+'</svg></div><div><div class="slabel">'+x[0]+'</div><div class="sval">'+x[1]+'</div></div></div>'; }).join('')+'</div>'; }
@@ -903,7 +903,7 @@ function subHtml(c,sid){ var s=subById(sid), raw=TAX.cats[c].filter(function(x){
    +'<div class="xg2"><section class="xc"><h3>Subcategory Information</h3><div style="margin-top:8px">'+kv('Name',esc(s.name))+kv('Parent Category',up)+kv('Total Products',k)+kv('Share of '+esc(c),(n?Math.round(k/n*100):0)+'%')+kv('Status',pill(s.active))+kv('Last Updated',whenS(raw.updated))+'</div></section>'
    +'<section class="xc"><h3>Manage</h3><div class="xsub">Switching off hides it from new products. Existing products keep it.</div><div class="xmanage"><button class="btn" data-a="act" data-id="'+sid+'">'+(s.active?'Deactivate':'Activate')+'</button><button class="btn danger" data-a="del" data-id="'+sid+'">Delete</button></div>'+'</section></div>'
    +'<section class="tcard"><div class="thead"><h2>Products in '+esc(s.name)+' ('+k+')</h2>'+(k?'<a class="btn" href="'+link(c,sid)+'" style="text-decoration:none">View all</a>':'')+'</div>'
-   +(k?'<div class="twrap"><table class="ptable ct"><colgroup><col style="width:30%"><col style="width:16%"><col style="width:12%"><col style="width:16%"><col style="width:26%"></colgroup><thead><tr><th>Product</th><th>Price (NPR)</th><th>Stock</th><th>Status</th><th class="hm">Last Updated</th></tr></thead><tbody>'+ps.slice(0,6).map(function(p){ var st=p.status==='inactive'?['Inactive','p-off']:p.stock===0?['Out of Stock','p-cancelled']:['Active','p-delivered']; return '<tr><td><b style="color:var(--ink)">'+esc(p.name)+'</b><small>'+esc(p.sku)+'</small></td><td><b>Rs. '+p.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b></td><td data-l="Stock">'+p.stock+'</td><td><span class="pill '+st[1]+'"><i></i>'+st[0]+'</span></td><td class="hm">'+whenS(p.upd)+'</td></tr>'; }).join('')+'</tbody></table></div><div class="tfoot"><div class="info">Showing '+Math.min(6,k)+' of '+plural(k,'product')+'</div></div>'
+   +(k?'<div class="twrap"><table class="ptable ct"><colgroup><col style="width:30%"><col style="width:16%"><col style="width:12%"><col style="width:16%"><col style="width:26%"></colgroup><thead><tr><th>Product</th><th>Price (NPR)</th><th>Stock</th><th>Status</th><th class="hm">Last Updated</th></tr></thead><tbody>'+ps.slice(0,6).map(function(p){ var st=p.status==='inactive'?['Inactive','p-off']:p.stock===0?['Out of Stock','p-cancelled']:['Active','p-delivered']; return '<tr><td>'+(p.img?'<img src="'+esc(p.img)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;float:left;margin-right:10px">':'')+'<b style="color:var(--ink)">'+esc(p.name)+'</b><small>'+esc(p.sku)+'</small></td><td><b>Rs. '+p.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b></td><td data-l="Stock">'+p.stock+'</td><td><span class="pill '+st[1]+'"><i></i>'+st[0]+'</span></td><td class="hm">'+whenS(p.upd)+'</td></tr>'; }).join('')+'</tbody></table></div><div class="tfoot"><div class="info">Showing '+Math.min(6,k)+' of '+plural(k,'product')+'</div></div>'
      :'<div class="xempty">No products use this subcategory yet. Assign it when adding or editing a product.</div>')+'</section>';
 }
 var RM=$('rmenu');
@@ -932,7 +932,11 @@ document.addEventListener('click',function(e){ var b=e.target.closest('.ddb'), o
   if(b){ var d=b.parentNode, op=d.classList.toggle('open'); b.setAttribute('aria-expanded',op); return; }
   if(o){ var d2=o.closest('.dd'), sel=d2._sel, i=+o.dataset.i; sel.selectedIndex=i; [].forEach.call(d2.querySelectorAll('.ddl button'),function(x,k){ x.setAttribute('aria-selected',k===i); }); d2.querySelector('.ddb span').textContent=o.textContent; closeDD(); d2.querySelector('.ddb').focus(); sel.dispatchEvent(new Event('change',{bubbles:true})); } });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDD(); });
-function render(){ render0(); enhance(); }
+var SEEN=null; // animate only when the view changes, not on search or filter re-renders
+function render(){ render0(); enhance();
+  var v=FORM?'form:'+FORM.kind+(FORM.id||FORM.c||''):VIEWC+'/'+VIEWS;
+  if(SEEN!==null&&v!==SEEN&&!matchMedia('(prefers-reduced-motion:reduce)').matches) $('root').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.3,1)'});
+  SEEN=v; }
 function render0(){ if(FORM){ $('root').innerHTML=formHtml(); document.title='PAILA Admin — '+formTitle(); if(FORM.focus){ FORM.focus=false; var f0=$('fName'); if(f0&&!f0.disabled) f0.focus(); } return; }
   var c=cur(), key=c+'/'+VIEWS;
   if(c){ if(!M||M.kind!=='view'||M.key!==key){ M={kind:'view',key:key,c:c,q:''}; }

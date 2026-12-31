@@ -18,6 +18,23 @@ if (!is_logged_in()) {
 $u      = get_session_user();
 $userId = (int) $u['user_id'];
 
+// A blocked customer's open session must stop working too.
+if (db_val('SELECT status FROM users WHERE user_id = ?', [$userId]) !== 'active') {
+    destroy_session();
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'error' => 'This account is not active.']);
+    exit;
+}
+
+// CSRF: browsers name the page that sent a POST; refuse other sites.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $origin !== ''
+    && preg_replace('#^https?://#', '', $origin) !== ($_SERVER['HTTP_HOST'] ?? '')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => 'Request refused.']);
+    exit;
+}
+
 function json_body(): array
 {
     $raw = file_get_contents('php://input');

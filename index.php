@@ -8626,6 +8626,9 @@
           }
         }
 
+        // Signed-in customers get their history on any device; guests keep it in this browser.
+        fetch("user/api-prefs.php").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.history) window.localStorage.setItem(mobileHistoryKey, JSON.stringify(j.history)); }).catch(function () {});
+
         function setSearchHistory(history) {
           try {
             window.localStorage.setItem(
@@ -8633,6 +8636,7 @@
               JSON.stringify(history.slice(0, 6))
             );
           } catch (error) {}
+          fetch("user/api-prefs.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ history: history.slice(0, 6) }) }).catch(function () {});
         }
 
         function pushSearchHistory(value) {

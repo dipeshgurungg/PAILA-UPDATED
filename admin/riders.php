@@ -13,13 +13,25 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['set_status'])){ // only ri
     db_exec('UPDATE users SET status=? WHERE user_id=?',[$st,$u['user_id']]);
     admin_log((int)admin_user()['user_id'],'updated','rider',$id,$st);http_response_code(204);exit;
 }
+if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['docs'])){ // rider documents
+    admin_require_csrf();
+    $uid=(int)db_val('SELECT user_id FROM riders WHERE rider_id=?',[(int)($_POST['id']??0)]);
+    $in=json_decode((string)$_POST['docs'],true);
+    if(!$uid||!is_array($in)||strlen((string)$_POST['docs'])>4000000){http_response_code(422);exit;}
+    $docs=[];foreach(['nid','dl','reg','ins'] as $k){if(!($d=$in[$k]??null))continue;$photo=(string)($d['photo']??'');if(!preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#',$photo))$photo='';$docs[$k]=admin_safe(['no'=>mb_substr((string)($d['no']??''),0,60),'exp'=>mb_substr((string)($d['exp']??''),0,10),'note'=>mb_substr((string)($d['note']??''),0,200),'st'=>in_array($d['st']??'',['verified','pending','rejected','expired'],true)?$d['st']:'pending'])+['photo'=>$photo];}
+    db_exec('CREATE TABLE IF NOT EXISTS rider_documents (user_id INT UNSIGNED PRIMARY KEY, docs LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    db_exec('INSERT INTO rider_documents (user_id,docs) VALUES (?,?) ON DUPLICATE KEY UPDATE docs=VALUES(docs)',[$uid,json_encode($docs)]);
+    http_response_code(204);exit;
+}
 if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, database rows instead of sample data
     $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
     $hubs=[];foreach(db_all('SELECT service_area_id,city_name,status FROM service_areas ORDER BY city_name') as $h)$hubs[]=['id'=>'h'.$h['service_area_id'],'name'=>$clean($h['city_name']),'active'=>$h['status']==='active'];
-    $riders=[];$by=[];
+    $riders=[];$by=[];$docs=[];
+    if(db_all("SHOW TABLES LIKE 'rider_documents'"))foreach(db_all('SELECT user_id,docs FROM rider_documents') as $d)$docs[$d['user_id']]=json_decode($d['docs'],true);
     foreach(db_all("SELECT r.*,u.full_name,u.email,u.status,u.profile_image,u.phone uphone,u.date_joined FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' ORDER BY r.rider_id") as $r){
-        $photo=(string)($r['profile_image']??'');
-        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>((json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_prefs_'.$r['user_id']]),true)['online']??true)?'online':'offline'),'photo'=>$photo,'email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>'','address'=>'','model'=>'','created'=>str_replace(' ','T',$r['date_joined'])];
+        $photo=(string)($r['profile_image']??'');$extra=json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_profile_'.$r['user_id']]),true)?:[];
+        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>((json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_prefs_'.$r['user_id']]),true)['online']??true)?'online':'offline'),'photo'=>$photo,'email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>$clean($extra['dob']??''),'address'=>$clean($extra['addr']??''),'model'=>$clean($extra['model']??''),'created'=>str_replace(' ','T',$r['date_joined'])];
+        if(!empty($docs[$r['user_id']]))$x['docs']=$docs[$r['user_id']];
         $riders[]=$x;$by[$r['rider_id']]=$x;
     }
     $orders=[];
@@ -28,8 +40,8 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, dat
         $orders[]=['id'=>'ORD-'.$o['order_id'],'customer'=>$clean($o['full_name']),'phone'=>$clean($o['phone']),'email'=>'','city'=>$clean($o['city']),'address'=>$clean($o['city']),'payment'=>$o['payment_method']==='cod'?'Cash on Delivery':'eSewa','date'=>str_replace(' ','T',$o['placed_at']),'deliveredAt'=>$o['delivered_at']?str_replace(' ','T',$o['delivered_at']):null,'status'=>$o['order_status'],'rating'=>0,'items'=>[['name'=>'Order total','variant'=>'','qty'=>1,'price'=>(float)$o['total_amount']]],'rider'=>['name'=>$x['name'],'phone'=>$x['phone'],'plate'=>$x['plate'],'vehicle'=>$x['vehicle']]];
     }
     $json=fn($v)=>json_encode($v,JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE);
-    $pre='lsSet(HKEY,'.$json($hubs).'); var RIDER_CSRF='.$json(admin_csrf_token()).', RR='.$json($riders).', RO='.$json($orders).', PS={}; RR.forEach(function(r){PS[r.id]=r.account;}); lsSet(RKEY,RR); var HUBS=loadHubs(), RD=RR,';
-    $save='function saveR(){ RD.forEach(function(r){ if(!(r.id in PS)||PS[r.id]===r.account)return; PS[r.id]=r.account; fetch("riders.php",{method:"POST",body:new URLSearchParams({id:r.id.slice(4),set_status:r.account==="active"?"active":"inactive",csrf_token:'.$json(admin_csrf_token()).'})}).then(function(x){if(x.status!==204)throw 0;}).catch(function(){alert("Status was not saved. Refresh and try again.");});});';
+    $pre='lsSet(HKEY,'.$json($hubs).'); var RIDER_CSRF='.$json(admin_csrf_token()).', RR='.$json($riders).', RO='.$json($orders).', PS={}; RR.forEach(function(r){PS[r.id]=r.account;}); lsSet(RKEY,RR); var PDOC={}; RR.forEach(function(r){PDOC[r.id]=JSON.stringify(r.docs||{});}); var HUBS=loadHubs(), RD=RR,';
+    $save='function saveR(){ RD.forEach(function(r){ var dj=JSON.stringify(r.docs||{}); if(r.id in PDOC&&PDOC[r.id]!==dj){ PDOC[r.id]=dj; fetch("riders.php",{method:"POST",body:new URLSearchParams({id:r.id.slice(4),docs:dj,csrf_token:'.json_encode(admin_csrf_token()).'})}).then(function(x){if(x.status!==204)throw 0;}).catch(function(){alert("Document was not saved. Refresh and try again.");}); } if(!(r.id in PS)||PS[r.id]===r.account)return; PS[r.id]=r.account; fetch("riders.php",{method:"POST",body:new URLSearchParams({id:r.id.slice(4),set_status:r.account==="active"?"active":"inactive",csrf_token:'.$json(admin_csrf_token()).'})}).then(function(x){if(x.status!==204)throw 0;}).catch(function(){alert("Status was not saved. Refresh and try again.");});});';
     $pre='setInterval(function(){ if(document.hidden)return; fetch("riders.php?avail=1",{cache:"no-store"}).then(function(x){return x.json();}).then(function(a){ var n=0; RD.forEach(function(r){ if(a[r.id]&&a[r.id]!==r.avail){r.avail=a[r.id];n++;} }); if(n){render(); if(location.hash.indexOf("#rider-")===0)detail();} }).catch(function(){}); },10000); '.$pre;
     $html=file_get_contents(__DIR__.'/ui/riders.html');
     foreach(['var HUBS=loadHubs(), RD=loadRiders(),'=>$pre,'function saveR(){'=>$save] as $from=>$to){if(substr_count($html,$from)!==1){http_response_code(500);exit('Riders page template changed; data not connected.');}$html=str_replace($from,$to,$html);}

@@ -42,6 +42,17 @@ function admin_take_flash(): ?array {
 
 function admin_redirect(string $path): never { header('Location: ' . $path); exit; }
 
+/** Neutralises markup in every string of a JSON reply, for pages that build HTML from it. */
+function admin_safe(mixed $v): mixed {
+    if (is_array($v)) return array_map('admin_safe', $v);
+    return is_string($v) ? strtr($v, ['<' => '‹', '>' => '›', '"' => '”']) : $v;
+}
+
+function setting_json(string $k): array { return json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$k]), true) ?: []; }
+function setting_save(string $k, array $v): void { db_exec('INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$k, json_encode($v)]); }
+
+function category_image(string $p): string { return $p === '' || preg_match('#^(https?:|data:|/|\.\./)#', $p) ? $p : '../' . $p; }
+
 function h(?string $value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 
 function admin_log(int $adminId, string $action, string $entity, ?int $entityId = null, ?string $detail = null): void {

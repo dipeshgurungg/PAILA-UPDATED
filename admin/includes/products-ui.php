@@ -28,6 +28,10 @@ function paila_serve_products_ui(): never
         foreach ($p['vcol'] as $k => $name)
             if (!in_array($name, $builtIn, true)) $colors[$name] = [$name, $p['vhex'][$k] ?: '#8A93A6'];
 
+    $products = array_values(array_filter($products, fn($p) => !in_array($p['pid'], setting_json('deleted_products'), true)));
+    foreach ($products as $i => &$p) $p['i'] = $i;
+    unset($p);
+
     $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
     $js = 'window.PAILA_CSRF=' . json_encode(admin_csrf_token()) . ';window.PAILA_AREAS=' . json_encode($areaIds) . ';';
     foreach (['paila.products.v2' => $products, 'paila.colors' => array_values($colors),
@@ -39,7 +43,7 @@ function paila_serve_products_ui(): never
     $at = strpos($html, $marker);
     $at = $at === false ? false : strrpos(substr($html, 0, $at), '<script>');
     if ($at === false) { http_response_code(500); exit('Page template changed; data not connected.'); }
-    $html = substr_replace($html, '<script>' . $js . '</script><script src="assets/products-db.js?v=2"></script>', $at, 0);
+    $html = substr_replace($html, '<script>' . $js . '</script><script src="assets/products-db.js?v=3"></script>', $at, 0);
     header('Cache-Control: no-store');
     echo $html;
     exit;

@@ -34,3 +34,5 @@ node_modules/
 
 # Database backups
 database/backups/
+uploads/riders/*
+!uploads/riders/.htaccess

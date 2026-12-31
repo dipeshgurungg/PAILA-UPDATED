@@ -1449,7 +1449,7 @@ $dashboardData = [
       '<div class="rr-actions"><button type="button" class="pd-btn pd-btn-outline" data-skip>Cancel</button>' +
       '<button type="button" class="pd-btn rr-send" disabled>Submit Review</button></div></div>', "[data-star]");
     // Closing any way (button, Escape, backdrop) counts as "not now".
-    try { localStorage.setItem("paila.rate.skip." + o.order_id, "1"); } catch (e) {}
+    SKIPPED.push(Number(o.order_id)); fetch("api-prefs.php", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({skip: o.order_id})});
     var box = document.getElementById("riderRate"), send = box.querySelector(".rr-send");
     box.onclick = function (e) {
       var b = e.target.closest("button");
@@ -1475,7 +1475,8 @@ $dashboardData = [
         }).catch(function () { send.disabled = false; showToast("Could not save your rating.", "error"); });
     };
   }
-  function skipped(id) { try { return !!localStorage.getItem("paila.rate.skip." + id); } catch (e) { return false; } }
+  var SKIPPED = <?= json_encode(array_map('intval', json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', ['customer_prefs_' . (int) get_session_user()['user_id']]), true)['skip'] ?? [])) ?>;
+  function skipped(id) { return SKIPPED.indexOf(Number(id)) > -1; }
 
   /* ── Wishlist ───────────────────────────────────────────────── */
   /* ── Live status: poll only while visible and an order can still change ── */

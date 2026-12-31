@@ -22,16 +22,26 @@ $area = (int)($in['service_area_id'] ?? 0);
 $vehicle = trim((string)($in['vehicle_type'] ?? 'Bike'));
 $plate = trim((string)($in['vehicle_number'] ?? ''));
 $password = (string)($in['password'] ?? '');
+$id = (int)($in['id'] ?? 0); // set when editing an existing rider
 $photo = $in['photo'] ?? '';
 
-if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$area || mb_strlen($phone) > 30 || mb_strlen($vehicle) > 50 || mb_strlen($plate) > 50) {
+if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name . $plate . $vehicle) || mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$area || mb_strlen($phone) > 30 || mb_strlen($vehicle) > 50 || mb_strlen($plate) > 50) {
     rider_reply(['ok' => false, 'error' => 'Enter a valid name, email, phone and delivery location.'], 422);
 }
-if (strlen($password) < 8) rider_reply(['ok' => false, 'error' => 'Use a password with at least 8 characters.'], 422);
+if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) rider_reply(['ok' => false, 'error' => 'Enter a valid mobile number, e.g. 98XXXXXXXX.'], 422);
+$old = null;
+if ($id) {
+    $old = db_row("SELECT r.user_id, u.profile_image FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' WHERE r.rider_id=?", [$id]);
+    if (!$old) rider_reply(['ok' => false, 'error' => 'Rider not found.'], 404);
+}
+$self = (int)($old['user_id'] ?? 0);
+if (db_val('SELECT 1 FROM users WHERE email=? AND user_id<>?', [$email, $self])) rider_reply(['ok' => false, 'error' => 'That email is already used by another account.'], 409);
+if ($phone !== '' && db_val('SELECT 1 FROM users WHERE phone=? AND user_id<>?', [$phone, $self])) rider_reply(['ok' => false, 'error' => 'That phone number is already used by another account.'], 409);
+if (!$id && strlen($password) < 8) rider_reply(['ok' => false, 'error' => 'Use a password with at least 8 characters.'], 422);
 if (!db_row("SELECT service_area_id FROM service_areas WHERE service_area_id=? AND status='active'", [$area])) rider_reply(['ok' => false, 'error' => 'Choose an active delivery location.'], 422);
 
-$photoPath = null;
-if (is_string($photo) && $photo !== '') {
+$photoPath = is_string($photo) && $photo !== '' ? ($old['profile_image'] ?? null) : null; // unchanged unless a new image is sent
+if (is_string($photo) && $photo !== '' && $photo !== $photoPath) {
     if (strlen($photo) > 1500000 || !preg_match('#^data:image/(jpeg|png|webp);base64,#', $photo)) rider_reply(['ok' => false, 'error' => 'Upload a JPG, PNG or WEBP image under 1 MB.'], 422);
     $bytes = base64_decode(substr($photo, strpos($photo, ',') + 1), true);
     $info = $bytes === false ? false : @getimagesizefromstring($bytes);
@@ -47,6 +57,20 @@ if (is_string($photo) && $photo !== '') {
 
 try {
     getDB()->begin_transaction();
+    if ($id) {
+        $status = ($in['account'] ?? 'active') === 'active' ? 'active' : 'inactive';
+        db_exec('UPDATE users SET full_name=?,email=?,phone=?,status=?,profile_image=? WHERE user_id=?', [$name, $email, $phone ?: null, $status, $photoPath, $self]);
+        db_exec('UPDATE riders SET service_area_id=?,phone=?,vehicle_type=?,vehicle_number=? WHERE rider_id=?', [$area, $phone ?: null, $vehicle, $plate ?: null, $id]);
+        $keep = function (string $key, array $new): void {
+            $now = json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$key]), true) ?: [];
+            db_exec('INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$key, json_encode($new + $now)]);
+        };
+        $keep("rider_profile_$self", ['dob' => mb_substr((string)($in['dob'] ?? ''), 0, 10), 'addr' => mb_substr((string)($in['address'] ?? ''), 0, 150), 'model' => mb_substr((string)($in['model'] ?? ''), 0, 150)]);
+        $keep("rider_prefs_$self", ['online' => ($in['avail'] ?? '') !== 'offline']);
+        getDB()->commit();
+        admin_log((int)$admin['user_id'], 'updated', 'rider', $id, $name);
+        rider_reply(['ok' => true, 'id' => $id]);
+    }
     db_exec("INSERT INTO users(full_name,email,phone,password_hash,role,status,profile_image) VALUES(?,?,?,?, 'rider','active',?)", [$name, $email, $phone ?: null, password_hash($password, PASSWORD_DEFAULT), $photoPath]);
     $userId = db_insert_id();
     db_exec('INSERT INTO riders(user_id,service_area_id,phone,vehicle_type,vehicle_number,rider_status) VALUES(?,?,?,?,?,\'available\')', [$userId, $area, $phone ?: null, $vehicle, $plate ?: null]);

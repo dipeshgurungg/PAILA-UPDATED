@@ -57,7 +57,8 @@ function paila_admin_orders(): array {
         foreach (db_all("SELECT * FROM order_items WHERE order_id IN ($marks) ORDER BY order_item_id", $ids) as $i) {
             $items[$i['order_id']][] = ['name' => paila_ui_text($i['product_name']),
                 'variant' => paila_ui_text(implode(' / ', array_filter([$i['color_name'], $i['size_value']]))),
-                'qty' => (int) $i['quantity'], 'price' => (float) $i['unit_price']];
+                'qty' => (int) $i['quantity'], 'price' => (float) $i['unit_price'],
+                'img' => category_image((string) db_val('SELECT g.image_url FROM product_images g JOIN product_variants a ON a.variant_id=g.variant_id JOIN product_variants b ON b.product_id=a.product_id WHERE b.variant_id=? ORDER BY (a.variant_id=b.variant_id) DESC, g.is_primary DESC, g.display_order LIMIT 1', [$i['variant_id']]))];
         }
     }
     return array_map(fn($o) => [

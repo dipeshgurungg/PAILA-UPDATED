@@ -29,6 +29,12 @@ $confirm   = $_POST['confirm']   ?? '';
 if ($full_name === '' || $email === '' || $password === '') {
     fail_reg('All required fields must be filled.');
 }
+if (mb_strlen($full_name) < 2 || mb_strlen($full_name) > 100 || preg_match('/[<>]/', $full_name)) {
+    fail_reg('Please enter your name (2 to 100 characters).');
+}
+if ($phone !== null && !preg_match('/^9[78][0-9]{8}$/D', $phone)) {
+    fail_reg('Enter a valid phone number: 10 digits, starting with 98 or 97.');
+}
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     fail_reg('Please enter a valid email address.');
 }

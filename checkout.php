@@ -1925,7 +1925,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       var el = document.createElement('div');
       el.className = 'combo-option' + (i === searchActiveIndex ? ' active' : '');
       el.setAttribute('role', 'option');
-      el.innerHTML = parts.main + (parts.sub ? '<span class="combo-option-sub">' + parts.sub + '</span>' : '');
+      el.innerHTML = escapeHtml(parts.main) + (parts.sub ? '<span class="combo-option-sub">' + escapeHtml(parts.sub) + '</span>' : '');
       el.addEventListener('mousedown', function(e){
         e.preventDefault();
         pickLocationResult(item);

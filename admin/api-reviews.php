@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/core.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
-function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode($d, JSON_INVALID_UTF8_SUBSTITUTE); exit; }
+function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode(admin_safe($d), JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 
 $u = get_session_user();
 if (!$u || $u['role'] !== 'admin') reply(['ok' => false, 'error' => 'Please sign in as Admin.'], 401);
