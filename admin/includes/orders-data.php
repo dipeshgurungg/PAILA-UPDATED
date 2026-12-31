@@ -91,3 +91,104 @@ function paila_admin_notes(): array {
         'msg' => $n['notification_type'] === 'rider_update' ? paila_ui_text($n['title']) : ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'], 2)
             . ' · ' . ($n['payment_method'] === 'esewa' ? 'eSewa' : 'COD')], $rows);
 }
+
+
+/** Active colours the admin can put on a phone/walk-in order. Price shown is the current sale price. */
+function paila_admin_variants(): array {
+    return array_map(fn($v) => ['id' => (int) $v['variant_id'],
+        'label' => paila_ui_text($v['product_name'] . ($v['color_name'] ? ' — ' . $v['color_name'] : '')),
+        'price' => round(paila_sale_price((float) $v['price'], (float) $v['discount_percentage']), 2),
+        'sizes' => $v['sizes'] ? array_map('paila_ui_text', explode(',', $v['sizes'])) : []],
+        db_all('SELECT pv.variant_id, pv.color_name, p.product_name, p.price, p.discount_percentage,
+                       (SELECT GROUP_CONCAT(s.size_value) FROM product_size_options s WHERE s.product_id=p.product_id) sizes
+                FROM product_variants pv JOIN products p ON p.product_id=pv.product_id
+                WHERE p.is_active=1 AND pv.is_active=1 ORDER BY p.product_name, pv.variant_id LIMIT 1000'));
+}
+
+/**
+ * Admin "Create Order": same rules as a customer checkout (DB prices, per-city stock, address snapshot),
+ * but the customer is found by phone/email or created. Call inside a transaction.
+ */
+function paila_admin_create_order(array $in, int $adminId): int {
+    $t = fn(string $k): string => is_string($in[$k] ?? null) ? trim($in[$k]) : '';
+    $name = $t('name'); $notes = mb_substr($t('notes'), 0, 250);
+    $phone = preg_replace('/^\+?977/', '', preg_replace('/[\s-]/', '', $t('phone')));
+    $email = strtolower($t('email')) ?: "$phone@walkin.paila.invalid"; // users.email is required and unique
+    $method = ['eSewa' => 'esewa', 'Cash on Delivery' => 'cod'][$t('pay')] ?? '';
+    if (mb_strlen($name) < 2 || mb_strlen($name) > 100) throw new PailaOrderError('Enter the customer name.');
+    if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) throw new PailaOrderError('Enter a valid phone number: 10 digits, starting with 98 or 97.');
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new PailaOrderError('Enter a valid email address.');
+    if (!$method) throw new PailaOrderError('Choose eSewa or Cash on Delivery.');
+
+    $lines = [];
+    foreach (array_slice((array) ($in['items'] ?? []), 0, 10) as $l) {
+        $vid = (int) ($l['variant_id'] ?? 0); $qty = (int) ($l['qty'] ?? 0);
+        if ($vid < 1 || $qty < 1 || $qty > PAILA_MAX_QTY_PER_LINE) throw new PailaOrderError('Each item needs a product and a quantity of 1 to ' . PAILA_MAX_QTY_PER_LINE . '.');
+        $key = $vid . '|' . trim((string) ($l['size'] ?? ''));
+        $lines[$key] = ['variant_id' => $vid, 'size' => trim((string) ($l['size'] ?? '')), 'qty' => ($lines[$key]['qty'] ?? 0) + $qty];
+    }
+    if (!$lines) throw new PailaOrderError('Add at least one item.');
+
+    $c = db_row('SELECT user_id, role, status FROM users WHERE phone=? OR email=? LIMIT 1 FOR UPDATE', [$phone, $email]);
+    if ($c && ($c['role'] !== 'customer' || $c['status'] !== 'active')) throw new PailaOrderError('That phone or email belongs to an account that cannot receive customer orders.');
+    if ($c) $uid = (int) $c['user_id'];
+    else {
+        db_exec("INSERT INTO users(full_name,email,phone,password_hash,role,status) VALUES(?,?,?,?, 'customer','active')",
+                [$name, $email, $phone, password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT)]);
+        $uid = (int) db_insert_id();
+        db_exec('INSERT INTO carts (user_id) VALUES (?)', [$uid]);
+        db_exec('INSERT INTO wishlists (user_id) VALUES (?)', [$uid]);
+    }
+    [$addressId, $areaId] = paila_order_address($uid, ['recipient_name' => $name, 'recipient_phone' => $phone, 'street_address' => $t('addr'), 'city' => $t('city')]);
+
+    $gross = 0.0; $total = 0.0; $rows = []; $need = [];
+    foreach ($lines as $l) {
+        $v = db_row('SELECT pv.variant_id, pv.color_name, pv.is_active vact, p.product_id, p.product_name, p.price, p.discount_percentage, p.is_active pact,
+                            EXISTS(SELECT 1 FROM product_size_options s WHERE s.product_id=p.product_id) has_sizes
+                     FROM product_variants pv JOIN products p ON p.product_id=pv.product_id WHERE pv.variant_id=?', [$l['variant_id']]);
+        if (!$v || !$v['vact'] || !$v['pact']) throw new PailaOrderError('A chosen product is no longer available.');
+        $size = null;
+        if ($v['has_sizes']) {
+            $size = db_row('SELECT size_id, size_value FROM product_size_options WHERE product_id=? AND size_value=?', [$v['product_id'], $l['size']]);
+            if (!$size) throw new PailaOrderError("Enter a size for {$v['product_name']} in the Variant box.");
+        }
+        $sale = paila_sale_price((float) $v['price'], (float) $v['discount_percentage']);
+        if ($sale <= 0) throw new PailaOrderError("{$v['product_name']} has no valid price right now.");
+        $gross += (float) $v['price'] * $l['qty']; $total += $sale * $l['qty'];
+        $need[$v['variant_id']] = ($need[$v['variant_id']] ?? 0) + $l['qty'];
+        $rows[] = [$v, $size, $l['qty']];
+    }
+    $stock = [];
+    foreach ($need as $vid => $qty) {
+        $have = db_val('SELECT stock_quantity FROM variant_location_stock WHERE variant_id=? AND service_area_id=? FOR UPDATE', [$vid, $areaId]);
+        if ($have === null || (int) $have < $qty) throw new PailaOrderError('Not enough stock in the delivery city for one of the items.', 409);
+        $stock[$vid] = (int) $have;
+    }
+    $gross = round($gross, 2); $total = round($total, 2);
+    db_exec("INSERT INTO orders(user_id,address_id,service_area_id,subtotal,automatic_discount_amount,delivery_fee,total_amount,payment_method,order_status) VALUES(?,?,?,?,?,0,?,?,'placed')",
+            [$uid, $addressId, $areaId, $gross, round($gross - $total, 2), $total, $method]);
+    $orderId = (int) db_insert_id();
+    if (paila_has_column('order_address_snapshots', 'order_id')) {
+        db_exec('INSERT INTO order_address_snapshots(order_id,recipient_name,recipient_phone,province,district,city,ward_no,tole,street_address,address_detail,landmark,delivery_note,latitude,longitude)
+                 SELECT ?,recipient_name,recipient_phone,province,district,city,ward_no,tole,street_address,address_detail,landmark,?,latitude,longitude FROM addresses WHERE address_id=?',
+                [$orderId, $notes === '' ? null : $notes, $addressId]);
+    }
+    foreach ($rows as [$v, $size, $qty]) {
+        $old = $stock[$v['variant_id']]; $new = $stock[$v['variant_id']] = $old - $qty;
+        db_exec('INSERT INTO order_items(order_id,variant_id,size_id,size_value,product_name,color_name,quantity,unit_price,discount_percentage,subtotal) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                [$orderId, $v['variant_id'], $size['size_id'] ?? null, $size['size_value'] ?? null, $v['product_name'], $v['color_name'], $qty, $v['price'], $v['discount_percentage'], round((float) $v['price'] * $qty, 2)]);
+        db_exec('UPDATE variant_location_stock SET stock_quantity=? WHERE variant_id=? AND service_area_id=?', [$new, $v['variant_id'], $areaId]);
+        db_exec("INSERT INTO stock_movements(variant_id,service_area_id,quantity_change,previous_quantity,new_quantity,reason,order_id) VALUES(?,?,?,?,?,'order_placed',?)", [$v['variant_id'], $areaId, -$qty, $old, $new, $orderId]);
+    }
+    db_exec("INSERT INTO payments(order_id,payment_method,payment_status,amount,transaction_id) VALUES(?,?,'pending',?,?)",
+            [$orderId, $method, $total, $method === 'esewa' ? 'PAILA-' . $orderId . '-' . bin2hex(random_bytes(8)) : null]);
+    admin_log($adminId, 'created', 'order', $orderId, $name);
+    return $orderId;
+}
+
+function paila_admin_set_note(int $orderId, string $note, int $adminId): void {
+    if (!db_val('SELECT 1 FROM orders WHERE order_id=?', [$orderId])) throw new RuntimeException('Order not found.');
+    $note = mb_substr(trim($note), 0, 250);
+    db_exec('UPDATE order_address_snapshots SET delivery_note=? WHERE order_id=?', [$note === '' ? null : $note, $orderId]);
+    admin_log($adminId, 'changed note', 'order', $orderId);
+}

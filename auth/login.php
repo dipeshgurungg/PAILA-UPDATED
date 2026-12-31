@@ -47,10 +47,15 @@ if ($user['role'] === 'admin') {
     fail('Admin accounts cannot sign in here. Use the Admin login page.');
 }
 
-// The rider sign-in page is for riders only.
-if (($_POST['from'] ?? '') === 'rider' && $user['role'] !== 'rider') {
+// Each sign-in page takes only its own role: riders use the rider page, customers the customer page.
+$isRider = ($_POST['from'] ?? '') === 'rider';
+if ($isRider && $user['role'] !== 'rider') {
     fail('This is not a rider account. Customers must use the customer login page.');
 }
+if (!$isRider && $user['role'] !== 'customer') {
+    fail('Rider accounts cannot sign in here. Use the Rider login page.');
+}
+if ($isRider) define('PAILA_RIDER', true); // rider gets the paila_rider cookie, not the customer one
 
 // 4. Check account status
 if ($user['status'] !== 'active') {
@@ -70,7 +75,7 @@ if ($remember_me) {
         [hash('sha256', $token), $expires, $user['user_id']]
     );
 
-    setcookie(REMEMBER_COOKIE, $token,
+    setcookie(remember_cookie(), $token,
               strtotime('+' . REMEMBER_DAYS . ' days'),
               '/', '', isset($_SERVER['HTTPS']), true);
 }

@@ -23,6 +23,7 @@ function req(string $path, ?array $post = null): array {
 function check(string $name, bool $ok): void { global $failed; $failed += !$ok; echo ($ok ? 'PASS ' : 'FAIL ') . "$name\n"; }
 $a = ['identifier' => ask('Test admin email'), 'password' => ask('Test admin password')];
 $c = ['identifier' => ask('Test customer email'), 'password' => ask('Test customer password')];
+$rd = ['identifier' => ask('Test rider email'), 'password' => ask('Test rider password')];
 $adminIn = fn() => req('admin/index.php')[0] === 200;
 $custIn = fn() => (json_decode(req('auth/check-session.php')[2], true)['email'] ?? '') === $c['identifier'];
 
@@ -33,6 +34,10 @@ check('two different session cookies', isset($jar['paila_admin'], $jar['paila_se
 check('admin refused at customer login', str_contains(req('auth/login.php', $a)[1], 'error='));
 check('customer refused at admin login', str_contains(req('auth/admin-login.php', $c)[1], 'error='));
 check('admin POST without CSRF token is refused', req('admin/orders.php', ['action' => 'status'])[0] === 403);
+check('rider refused at customer login', str_contains(req('auth/login.php', $rd)[1], 'error=') && !isset($jar['paila_rider']));
+check('customer refused at rider login', str_contains(req('auth/login.php', $c + ['from' => 'rider'])[1], 'error='));
+$r = req('auth/login.php', $rd + ['from' => 'rider']); check('rider signs in on rider page, own cookie', !str_contains($r[1], 'error=') && isset($jar['paila_rider']) && $jar['paila_rider'] !== $jar['paila_sess']);
+check('rider cookie does not open customer area', $custIn());
 req('auth/logout.php'); check('customer logout keeps admin', !$custIn() && $adminIn());
 req('auth/login.php', $c); req('admin/logout.php'); check('admin logout keeps customer', !$adminIn() && $custIn());
 echo $failed ? "$failed check(s) FAILED\n" : "All checks passed\n"; exit($failed ? 1 : 0);

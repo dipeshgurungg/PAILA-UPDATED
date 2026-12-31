@@ -329,6 +329,34 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
   .footer-item svg { color: #2563EB; flex-shrink: 0; }
   .footer-item .fi-title { font-size: 14px; font-weight: 600; color: #0F172A; }
   .footer-item .fi-sub { font-size: 12px; color: #64748B; }
+  /* ── Phone layout for the cart ── */
+  @media (max-width: 600px) {
+    main { padding-left: 14px; padding-right: 14px; }
+    /* the desktop column tracks are wider than a phone and clip the rows */
+    .cart-panel { display: block; padding: 0 14px; }
+    /* checkbox | image | details, then price and quantity on one line underneath */
+    .cart-row { display: grid; grid-template-columns: var(--checkbox-size) var(--img-size) minmax(0, 1fr); column-gap: 12px; row-gap: 10px; }
+    .product-img { align-self: start; }
+    .product-info { min-width: 0; max-width: none; gap: 6px; padding-right: 32px; overflow-wrap: anywhere; }
+    .row-right { grid-column: 2 / -1; flex: none; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; margin: 0; gap: 8px; }
+    .qty-control { padding: 0 4px; gap: 4px; }
+    .qty-control button { width: 36px; height: 36px; align-items: center; justify-content: center; }
+    .delete-btn { top: 8px; right: -8px; width: 40px; height: 40px; align-items: center; justify-content: center; }
+  }
+  @media (max-width: 600px) {
+    .title-actions { width: 100%; justify-content: space-between; gap: 12px; }
+    .title-divider { display: none; }
+    .continue-btn, .remove-selected-btn { min-height: 36px; white-space: nowrap; }
+    .summary-panel { padding: 20px 16px; }
+  }
+  @media (max-width: 360px) {
+    main { --img-size: 64px; }
+    .row-right { grid-column: 1 / -1; }
+  }
+  /* white header icons: they were dark on the blue header (this page only) */
+  @media (max-width: 767px) {
+    .navbar-logo-left .paila-mobile-nav-icons img { filter: brightness(0) invert(1) !important; }
+  }
 </style>
 </head>
 <body>

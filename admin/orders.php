@@ -5,7 +5,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){admin_require_csrf();$id=request_int('or
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) { // approved UI with real records; ?legacy=1 shows the rider/status page
     require_once __DIR__.'/../config/order.php'; require_once __DIR__.'/includes/orders-data.php';
     $page = file_get_contents(__DIR__ . '/ui/orders.html');
-    try { $live = ['orders' => paila_admin_orders(), 'riders' => paila_admin_riders(), 'csrf' => admin_csrf_token()]; }
+    try { $live = ['orders' => paila_admin_orders(), 'riders' => paila_admin_riders(), 'variants' => paila_admin_variants(), 'csrf' => admin_csrf_token()]; }
     catch (Throwable $e) { error_log('PAILA admin orders: '.$e->getMessage()); $live = ['orders' => [], 'csrf' => admin_csrf_token(), 'error' => 'Could not load orders from the database.']; }
     header('Cache-Control: no-store');
     $at = strpos($page, '<head>') + 6;

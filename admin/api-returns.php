@@ -41,7 +41,7 @@ try {
     }
 
     $orders = []; $cancels = []; $customers = [];
-    foreach (db_all("SELECT o.order_id, o.user_id, o.placed_at, o.cancelled_at, o.cancellation_reason, p.payment_method, p.payment_status, p.amount, p.refund_due_at, p.refunded_at, p.refund_reference,
+    foreach (db_all("SELECT o.order_id, o.user_id, o.placed_at, o.cancelled_at, o.cancellation_reason, o.rider_id, o.out_for_delivery_at, p.payment_method, p.payment_status, p.amount, p.refund_due_at, p.refunded_at, p.refund_reference,
         c.full_name, c.email, c.phone, a.street_address, a.city,
         (SELECT product_name FROM order_items i WHERE i.order_id=o.order_id ORDER BY order_item_id LIMIT 1) item,
         (SELECT COUNT(*) FROM order_items i WHERE i.order_id=o.order_id) n
@@ -55,10 +55,14 @@ try {
             'payStatus' => $done || $o['payment_status'] === 'paid' ? 'Paid' : 'Unpaid', 'amount' => $amt,
             'item' => ['name' => $o['item'] . ($o['n'] > 1 ? ' + ' . ($o['n'] - 1) . ' more' : ''), 'variant' => '', 'qty' => 1, 'price' => $amt]];
         $at = $iso($o['cancelled_at'] ?? $o['placed_at']);
-        $cancels[] = ['id' => 'CAN-' . $o['order_id'], 'orderId' => $oid, 'source' => 'Store', 'reason' => $o['cancellation_reason'] ?: 'Not recorded', 'notes' => '', 'orderStatus' => 'Cancelled',
+        // shortcut: no cancelled_by column yet, so infer it; an Admin cancel of an out-for-delivery order shows as Rider. Add the column to make it exact.
+        $why = (string) $o['cancellation_reason'];
+        $byCust = $why === 'Cancelled by customer' || preg_match('/^(' . implode('|', ['Changed my mind', 'Found a better price', 'Ordered by mistake', 'Delivery delay', 'Other']) . ')(: |$)/', $why);
+        $by = $byCust ? 'Customer' : (($o['rider_id'] && $o['out_for_delivery_at']) ? 'Rider' : 'Admin');
+        $cancels[] = ['id' => 'CAN-' . $o['order_id'], 'orderId' => $oid, 'source' => $by, 'reason' => $o['cancellation_reason'] ?: 'Not recorded', 'notes' => '', 'orderStatus' => 'Cancelled',
             'createdAt' => $at, 'status' => $done ? 'Refund Completed' : ($due ? 'Refund Pending' : 'Cancelled'), 'refundStatus' => $done ? 'Completed' : ($due ? 'Pending' : 'Not Applicable'),
             'refunds' => $done ? [['id' => 'RF-' . $o['order_id'], 'amount' => $amt, 'method' => 'eSewa', 'ref' => (string) $o['refund_reference'], 'at' => $iso($o['refunded_at']), 'by' => 'Admin']] : [],
-            'hist' => [['at' => $at, 'by' => 'Store', 'ev' => 'Order cancelled', 'note' => '']]];
+            'hist' => [['at' => $at, 'by' => $by, 'ev' => 'Order cancelled', 'note' => '']]];
     }
     $returns = admin_returns($orders, $customers);
     reply(['ok' => true, 'csrf' => admin_csrf_token(), 'data' => ['v' => 1, 'orders' => (object) $orders, 'cancels' => $cancels, 'returns' => $returns, 'riders' => [], 'customers' => array_values($customers)]]);

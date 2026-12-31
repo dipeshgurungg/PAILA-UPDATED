@@ -10,21 +10,37 @@ define('SESSION_NAME',    'paila_sess');
 define('REMEMBER_DAYS',   30);
 define('REMEMBER_COOKIE', 'paila_remember');
 
-/** Admin and customer sign-ins live in separate cookies, chosen by route. */
+/** Admin, rider and customer sign-ins live in separate cookies, chosen by route (riders: /rider/ or PAILA_RIDER). */
 function is_admin_request(): bool
 {
     return defined('PAILA_ADMIN') || str_contains(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''), '/admin/');
 }
 
+function session_area(): string
+{
+    if (is_admin_request()) return 'admin';
+    return defined('PAILA_RIDER') || str_contains(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''), '/rider/') ? 'rider' : 'customer';
+}
+
+function role_area(string $role): string
+{
+    return $role === 'admin' || $role === 'rider' ? $role : 'customer';
+}
+
 function role_matches_area(): bool
 {
-    return (($_SESSION['role'] ?? '') === 'admin') === is_admin_request();
+    return role_area((string) ($_SESSION['role'] ?? '')) === session_area();
+}
+
+function remember_cookie(): string
+{
+    return session_area() === 'rider' ? REMEMBER_COOKIE . '_rider' : REMEMBER_COOKIE;
 }
 
 function paila_session_start(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
-        session_name(is_admin_request() ? 'paila_admin' : SESSION_NAME);
+        session_name(['admin' => 'paila_admin', 'rider' => 'paila_rider', 'customer' => SESSION_NAME][session_area()]);
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
@@ -60,7 +76,7 @@ function is_logged_in(): bool
 /** "Remember me": re-create the session from a valid, unexpired cookie token (stored hashed). */
 function restore_remembered_session(): void
 {
-    $token = $_COOKIE[REMEMBER_COOKIE] ?? '';
+    $token = $_COOKIE[remember_cookie()] ?? '';
     if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) return;
     try {
         $user = db_row(
@@ -72,7 +88,7 @@ function restore_remembered_session(): void
         db_log('remember-me', $e);
         return;
     }
-    if ($user && $user['role'] !== 'admin') create_session($user);
+    if ($user && $user['role'] !== 'admin' && role_area($user['role']) === session_area()) create_session($user);
 }
 
 function get_session_user(): ?array
@@ -111,7 +127,7 @@ function destroy_session(): void
                   $p['path'], $p['domain'], $p['secure'], $p['httponly']);
     }
     session_destroy();
-    if (!is_admin_request()) setcookie(REMEMBER_COOKIE, '', time() - 3600, '/'); // customer's cookie
+    if (!is_admin_request()) setcookie(remember_cookie(), '', time() - 3600, '/'); // this area's cookie only
 }
 
 function role_redirect(string $role): void

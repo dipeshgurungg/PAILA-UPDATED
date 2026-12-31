@@ -156,6 +156,7 @@ if ($user['status'] !== 'active') {
 }
 
 if (!$adminMode && $user['role'] === 'admin') google_fail('Please use the admin login page.');
+if (!$adminMode && $user['role'] === 'rider') google_fail('Rider accounts cannot sign in here. Use the Rider login page.');
 
 // ── STEP 4: Create session & redirect ─────────────────────────────
 if ($adminMode) switch_to_admin_session();

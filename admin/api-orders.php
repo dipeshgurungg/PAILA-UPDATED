@@ -21,10 +21,13 @@ try {
             paila_confirm_order((int) ($b['order_id'] ?? 0), (int) $u['user_id']);
             reply(['ok' => true]);
         }
-        if (in_array($b['action'] ?? '', ['assign', 'status'], true)) {
+        if (in_array($b['action'] ?? '', ['assign', 'status', 'create', 'note'], true)) {
+            $newId = null;
             getDB()->begin_transaction();
             try {
-                paila_admin_change_order((int) ($b['order_id'] ?? 0), $b['action'], $b, (int) $u['user_id']);
+                if ($b['action'] === 'create') $newId = paila_admin_create_order($b, (int) $u['user_id']);
+                elseif ($b['action'] === 'note') paila_admin_set_note((int) ($b['order_id'] ?? 0), (string) ($b['note'] ?? ''), (int) $u['user_id']);
+                else paila_admin_change_order((int) ($b['order_id'] ?? 0), $b['action'], $b, (int) $u['user_id']);
                 getDB()->commit();
             } catch (Throwable $e) {
                 getDB()->rollback();
@@ -32,7 +35,7 @@ try {
                 if ($e instanceof RuntimeException && !$e instanceof mysqli_sql_exception) reply(['ok' => false, 'error' => $e->getMessage()], 409);
                 throw $e;
             }
-            reply(['ok' => true]);
+            reply(['ok' => true, 'order_id' => $newId]);
         }
         if (($b['action'] ?? '') === 'read') {
             foreach (array_slice((array) ($b['ids'] ?? []), 0, 200) as $id) {
