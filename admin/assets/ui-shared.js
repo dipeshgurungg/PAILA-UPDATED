@@ -9,8 +9,6 @@ function sync(){
  function push(kind,msg,page,oid,who,ref){if(n.inapp&&n[kind])add.push({id:'N'+Date.now()+Math.random().toString(36).slice(2,6),to:'admin',type:kind,msg:msg,who:who,page:page,oid:oid,ref:ref,at:Date.now(),read:false})}
  function diff(sec,key,val,cb){var list=J(key,null);if(!Array.isArray(list))return;var old=st[sec],now=Object.assign({},old);
   list.forEach(function(x){if(!x||!x.id)return;var v=val(x);if(old)cb(x,old[x.id],v);now[x.id]=v});st[sec]=now}
- diff('t','paila.tickets.v1',function(t){return (t.messages||[]).filter(function(m){return m.from==='c'}).length},function(t,was,is){
-  if(was===undefined)push('tickets','New ticket '+t.id+': '+t.subject,'support-tickets','',t.name,t.id);else if(is>was)push('tickets','Customer replied on '+t.id+': '+t.subject,'support-tickets','',t.name,t.id)});
  diff('r','paila.reviews.v2',function(){return 1},function(r,was){if(!was)push('reviews',r.customer+' left a '+r.rating+'-star review for '+r.product,'reviews','',r.customer,r.id)});
  var P=J('paila.products.v2',null);
  if(Array.isArray(P)){
@@ -38,15 +36,15 @@ function edit(fn){var a=J(NK,[]),ids=[];a.forEach(function(x){if(x.to!=='admin')
 /* new-order alerts come from the database; localStorage only caches them for this panel */
 function server(){if(document.hidden)return;fetch('api-orders.php?notes=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401)location.href='login.php';return r.json()}).then(function(d){
  if(!d.ok)return;csrf=d.csrf;var gone={},n=cfg(),a=J(NK,[]);a.forEach(function(x){if(x.gone)gone[x.id]=1});
- var srv=n.inapp&&n.orders?d.notes:[];srv.forEach(function(x){if(gone[x.id])x.gone=true});
- W(NK,srv.concat(a.filter(function(x){return !(x.to==='admin'&&x.type==='orders')})));paint()}).catch(function(){})}
+ var srv=n.inapp?d.notes.filter(function(x){return n[x.type]}):[];srv.forEach(function(x){if(gone[x.id])x.gone=true});
+ W(NK,srv.concat(a.filter(function(x){return !(x.to==='admin'&&(x.type==='orders'||x.id.charAt(0)==='S'))})));paint()}).catch(function(){})}
 setTimeout(server,400);setInterval(server,20000);
 var missing=null,all=false;
 function openNote(x){var to=dest(x);missing=to?null:x.id;edit(function(y){if(y.id===x.id)y.read=true});if(to)location.href=({orders:'orders.php',products:'products.php',reviews:'soon.php?p=reviews','support-tickets':'support.php?v=support-tickets',returns:'returns.php'}[to[0]]||'index.php')+to[1];return to}
 /* [page,hash] for the exact record, or null when it cannot be identified or no longer exists */
 function dest(x){
  var m=String(x.msg);
- if(x.id.charAt(0)==='S')return ['orders','#order/'+x.oid];
+ if(x.id.charAt(0)==='S')return x.type==='tickets'?['support-tickets','#'+x.ref]:['orders','#order/'+x.oid];
  function find(k,fn){var a=J(k,null);return Array.isArray(a)?a.find(fn):null}
  if(x.oid)return !Array.isArray(J('paila.orders.v1',null))||find('paila.orders.v1',function(o){return o.id===x.oid})?['orders','#order/'+x.oid]:null;
  if(x.type==='tickets'){var id=x.ref||(m.match(/TKT-\d+/)||[])[0],t=find('paila.tickets.v1',function(y){return y.id===id});return t?['support-tickets','#'+t.id]:null}

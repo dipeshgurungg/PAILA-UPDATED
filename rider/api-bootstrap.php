@@ -138,7 +138,7 @@ function rider_action(array $r, array $b): void {
         rider_alert("Rider support: $cat", 'complaint', $new);
     } elseif ($a === 'reply' || $a === 'read') {
         if (!db_val('SELECT 1 FROM complaints WHERE complaint_id=? AND user_id=? AND is_deleted=0', [$id, $uid])) throw new RuntimeException('Request not found.');
-        if ($a === 'reply') rider_message($id, $uid, $text, (array)($b['files'] ?? []));
+        if ($a === 'reply') { rider_message($id, $uid, $text, (array)($b['files'] ?? [])); rider_alert('Rider replied', 'complaint', $id); }
         else { $prefs['read'][$id] = (int)db_val('SELECT MAX(message_id) FROM ticket_messages WHERE complaint_id=?', [$id]); kv_set("rider_prefs_$uid", $prefs); }
     } else throw new RuntimeException('Unknown action.');
 }

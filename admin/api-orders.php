@@ -39,7 +39,7 @@ try {
         }
         if (($b['action'] ?? '') === 'read') {
             foreach (array_slice((array) ($b['ids'] ?? []), 0, 200) as $id) {
-                db_exec("UPDATE admin_notifications SET is_read=1 WHERE notification_id=? AND notification_type IN ('new_order','refund_due','rider_update')", [(int) $id]);
+                db_exec("UPDATE admin_notifications SET is_read=1 WHERE notification_id=? AND notification_type IN ('new_order','refund_due','rider_update','support')", [(int) $id]);
             }
             reply(['ok' => true]);
         }

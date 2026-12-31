@@ -26,6 +26,7 @@ try {
             if (in_array($status, ['resolved', 'closed'], true)) fail('This complaint is closed.', 409);
             db_exec('INSERT INTO ticket_messages (complaint_id,user_id,body,attachments) VALUES (?,?,?,?)', [$id, $userId, $text ?: 'Attached photos', $photos ? json_encode($photos) : null]);
             db_exec('UPDATE complaints SET updated_at=NOW() WHERE complaint_id=?', [$id]);
+            db_exec("INSERT INTO admin_notifications(notification_type,title,entity_type,entity_id) VALUES('support',?,'complaint',?)", ['Customer replied', $id]);
             out(['ok' => true]);
         }
 

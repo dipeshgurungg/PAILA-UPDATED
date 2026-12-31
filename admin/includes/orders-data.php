@@ -83,10 +83,16 @@ function paila_admin_orders(): array {
 
 function paila_admin_notes(): array {
     // Unread first, so the badge stays right up to 200 unread.
-    $rows = db_all("SELECT n.notification_id, n.notification_type, n.title, n.entity_id, n.is_read, UNIX_TIMESTAMP(n.created_at) at, u.full_name, o.total_amount, o.payment_method
-        FROM admin_notifications n JOIN orders o ON o.order_id=n.entity_id JOIN users u ON u.user_id=o.user_id
-        WHERE n.notification_type IN ('new_order','refund_due') OR (n.notification_type='rider_update' AND n.entity_type='order') ORDER BY n.is_read, n.notification_id DESC LIMIT 200");
-    return array_map(fn($n) => ['id' => 'S' . $n['notification_id'], 'to' => 'admin', 'type' => 'orders', 'page' => 'orders',
+    $rows = db_all("SELECT n.notification_id, n.notification_type, n.title, n.entity_id, n.is_read, UNIX_TIMESTAMP(n.created_at) at, u.full_name, o.total_amount, o.payment_method, c.complaint_id
+        FROM admin_notifications n
+        LEFT JOIN orders o ON n.entity_type='order' AND o.order_id=n.entity_id
+        LEFT JOIN complaints c ON n.entity_type='complaint' AND c.complaint_id=n.entity_id AND c.is_deleted=0
+        JOIN users u ON u.user_id=COALESCE(o.user_id,c.user_id)
+        WHERE (o.order_id IS NOT NULL AND n.notification_type IN ('new_order','refund_due','rider_update')) OR (c.complaint_id IS NOT NULL AND n.notification_type IN ('support','rider_update'))
+        ORDER BY n.is_read, n.notification_id DESC LIMIT 200");
+    return array_map(fn($n) => $n['complaint_id'] ? ['id' => 'S' . $n['notification_id'], 'to' => 'admin', 'type' => 'tickets', 'page' => 'support-tickets',
+        'ref' => 'TKT-' . $n['complaint_id'], 'oid' => '', 'who' => paila_ui_text($n['full_name']), 'at' => $n['at'] * 1000, 'read' => (bool) $n['is_read'],
+        'msg' => paila_ui_text($n['title']) . ' · TKT-' . $n['complaint_id']] : ['id' => 'S' . $n['notification_id'], 'to' => 'admin', 'type' => 'orders', 'page' => 'orders',
         'oid' => paila_ui_id((int) $n['entity_id']), 'who' => paila_ui_text($n['full_name']), 'at' => $n['at'] * 1000, 'read' => (bool) $n['is_read'],
         'msg' => $n['notification_type'] === 'rider_update' ? paila_ui_text($n['title']) : ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'], 2)
             . ' · ' . ($n['payment_method'] === 'esewa' ? 'eSewa' : 'COD')], $rows);

@@ -1419,7 +1419,7 @@ const badFile=f=>!PHOTO.types.includes(f.type)?'only JPG, PNG or WEBP photos are
 
 const SUP=(()=>{const num=id=>id.slice(4),get=async id=>S.tickets.find(t=>t.id==id)||null;
  return{list:async()=>S.tickets,get,
-  async create({cat,text,files}){const had=S.tickets.map(t=>t.id);await send({action:'ticket',cat,text:text.trim(),files:await pack(files)});return S.tickets.find(t=>!had.includes(t.id))},
+  async create({cat,text,files,order}){const had=S.tickets.map(t=>t.id);await send({action:'ticket',id:order,cat,text:text.trim(),files:await pack(files)});return S.tickets.find(t=>!had.includes(t.id))},
   async send(id,text,files){await send({action:'reply',id:num(id),text:text.trim(),files:await pack(files)});return get(id)},
   async read(id){await send({action:'read',id:num(id)});return get(id)}}})();
 
@@ -1518,6 +1518,7 @@ function openRequest(){
   <label id="sc-l">What do you need help with? <em>*</em></label><div id="h-sc"></div><div class="err" id="e-sc" role="alert"></div>
   <label for="sx">Give your reason <em>*</em></label><textarea class="fc" id="sx" maxlength="500" placeholder="Tell us what happened, so our support team can help you."></textarea>
   <div class="cnt"><div class="err" id="e-sx" role="alert"></div><span id="cn">0/500</span></div>
+  ${S.orders.length?`<label for="so">Related order (Optional)</label><select class="fc" id="so"><option value="">No related order</option>${S.orders.map(o=>`<option value="${o.id}">#${o.id} · ${esc(o.c)}</option>`).join('')}</select>`:''}
   <label>Attach Photos (Optional)</label>
   <label class="drop" id="drop"><input type="file" id="sf" class="vh" multiple accept="${PHOTO.types.join()}"><span class="dri">📎</span><span><b>Click to upload or drag and drop</b><small>JPG, PNG, WEBP · max ${PHOTO.mb}MB each · up to ${PHOTO.max}</small></span></label>
   <div class="err" id="e-sf" role="alert"></div><ul class="phl" id="pl"></ul>
@@ -1534,7 +1535,7 @@ function openRequest(){
   need('sc',cat?'':'Choose one from the list.',pick.btn);need('sx',badText(text),q('#sx'));
   if(wrong.length){wrong[0].scrollIntoView({block:'center'});wrong[0].focus();return}
   busy=true;err('all');const go=q('#go');go.disabled=true;go.textContent='Submitting…';
-  try{await pics.busy;const made=await SUP.create({cat,text,files:pics.get()});
+  try{await pics.busy;const made=await SUP.create({cat,text,files:pics.get(),order:q('#so')?.value});
    sdDirty=()=>false;note('Support request submitted',`#${made.id} — ${safe(made.title)}`,made.id);await supRefresh();await openTicket(made.id,true)}
   catch(x){busy=false;go.disabled=false;go.innerHTML=ic('✈ Submit Request');err('all','Your request wasn’t saved. Check that the browser allows storage and try again.')}};
  if(!sd.open)sd.showModal();pick.btn.focus()}

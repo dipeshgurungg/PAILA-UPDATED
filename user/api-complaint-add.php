@@ -24,6 +24,7 @@ try {
         db_exec('INSERT INTO complaints (user_id, order_id, issue, details, status) VALUES (?, ?, ?, ?, "open")', [$userId, $orderId, $issue, $details]);
         $id = db_insert_id();
         if ($photos) db_exec('INSERT INTO ticket_messages (complaint_id, user_id, body, attachments) VALUES (?, ?, "Attached photos", ?)', [$id, $userId, json_encode($photos)]);
+        db_exec("INSERT INTO admin_notifications(notification_type,title,entity_type,entity_id) VALUES('support',?,'complaint',?)", ['New customer ticket', $id]);
         $db->commit();
     } catch (Throwable $e) { $db->rollback(); throw $e; }
 } catch (InvalidArgumentException $e) {
