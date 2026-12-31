@@ -15,7 +15,7 @@ function paila_serve_ui(string $page): never {
         $cat=$clean($p['category_name']);
         $products[]=['name'=>$clean($p['product_name']),'cat'=>$cat,'category'=>$cat,'price'=>(float)$p['price'],'stock'=>(int)$p['stock'],'status'=>$p['is_active']?'active':'inactive'];
     }
-    $riders=[];foreach(db_all('SELECT r.rider_id,r.phone,u.full_name,u.status FROM riders r JOIN users u ON u.user_id=r.user_id') as $r)$riders[]=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']),'account'=>$r['status'],'avail'=>'online'];
+    $riders=[];foreach(db_all('SELECT r.rider_id,r.user_id,r.phone,u.full_name,u.status FROM riders r JOIN users u ON u.user_id=r.user_id') as $r)$riders[]=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']),'account'=>$r['status'],'avail'=>((json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_prefs_'.$r['user_id']]),true)['online']??true)?'online':'offline')];
     $hubs=[];foreach(db_all("SELECT city_name FROM service_areas WHERE status='active' ORDER BY city_name") as $h)$hubs[]=['name'=>$clean($h['city_name'])];
     $js='';
     foreach(['paila.orders.v1'=>$orders,'paila.products.v2'=>$products,'paila.riders.v1'=>$riders,'paila.hubs.v1'=>$hubs] as $k=>$v)

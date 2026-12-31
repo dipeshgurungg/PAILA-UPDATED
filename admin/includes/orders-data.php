@@ -12,8 +12,9 @@ function paila_status_label(string $s): string {
 
 /** Riders the Admin can offer for an order (same service area is checked again on save). */
 function paila_admin_riders(): array {
-    return array_map(fn($r) => ['id' => (int) $r['rider_id'], 'name' => paila_ui_text($r['full_name']), 'area' => (int) $r['service_area_id']],
-        db_all("SELECT r.rider_id,u.full_name,r.service_area_id FROM riders r JOIN users u ON u.user_id=r.user_id
+    return array_map(fn($r) => ['id' => (int) $r['rider_id'], 'name' => paila_ui_text($r['full_name']), 'area' => (int) $r['service_area_id'],
+        'online' => (bool) (json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', ['rider_prefs_' . $r['user_id']]), true)['online'] ?? true)],
+        db_all("SELECT r.rider_id,r.user_id,u.full_name,r.service_area_id FROM riders r JOIN users u ON u.user_id=r.user_id
                 WHERE r.rider_status IN ('available','busy') AND u.status='active' ORDER BY u.full_name"));
 }
 
@@ -24,10 +25,10 @@ function paila_admin_change_order(int $id, string $action, array $in, int $admin
     $ready = $confirmReady ? 'confirmed' : 'placed';
     $statuses = $confirmReady ? ['placed','confirmed','assigned','accepted','out_for_delivery','delivered','cancelled']
         : ['placed','assigned','accepted','out_for_delivery','delivered','cancelled'];
-    if($action==='assign'){$rider=(int)($in['rider_id']??0);if(!db_row("SELECT r.rider_id FROM riders r JOIN orders o ON o.order_id=? WHERE r.rider_id=? AND r.rider_status IN ('available','busy') AND r.service_area_id=o.service_area_id FOR UPDATE",[$id,$rider]))throw new RuntimeException('Choose an available rider serving this order location.');if(!in_array(esewa_gate($id),['cod','paid'],true))throw new RuntimeException('eSewa payment is not verified.');$assigned=db_exec("UPDATE orders SET rider_id=?,order_status='assigned',assigned_at=NOW() WHERE order_id=? AND order_status=?", [$rider,$id,$ready]);if($assigned!==1)throw new RuntimeException('This order can no longer be assigned.');db_exec("UPDATE riders SET rider_status='busy' WHERE rider_id=?", [$rider]);admin_log((int)$u['user_id'],'assigned rider','order',$id,"Rider #$rider");}
+    if($action==='assign'){$rider=(int)($in['rider_id']??0);if(!db_row("SELECT r.rider_id FROM riders r JOIN orders o ON o.order_id=? WHERE r.rider_id=? AND r.rider_status IN ('available','busy') AND r.service_area_id=o.service_area_id FOR UPDATE",[$id,$rider]))throw new RuntimeException('Choose an available rider serving this order location.');if(!(json_decode((string)db_val("SELECT s.setting_value FROM riders r JOIN app_settings s ON s.setting_key=CONCAT('rider_prefs_',r.user_id) WHERE r.rider_id=?",[$rider]),true)['online']??true))throw new RuntimeException('This rider is offline. Choose another rider.');if(!in_array(esewa_gate($id),['cod','paid'],true))throw new RuntimeException('eSewa payment is not verified.');$assigned=db_exec("UPDATE orders SET rider_id=?,order_status='assigned',assigned_at=NOW() WHERE order_id=? AND order_status=?", [$rider,$id,$ready]);if($assigned!==1)throw new RuntimeException('This order can no longer be assigned.');db_exec("UPDATE riders SET rider_status='busy' WHERE rider_id=?", [$rider]);admin_log((int)$u['user_id'],'assigned rider','order',$id,"Rider #$rider");}
 elseif($action==='refund'){paila_confirm_refund($id,(int)$u['user_id']);}
 elseif($action==='status'){$status=$in['order_status']??'';if(!in_array($status,$statuses,true))throw new RuntimeException('Invalid order status.');$order=db_row('SELECT rider_id,service_area_id,stock_restored,order_status FROM orders WHERE order_id=? FOR UPDATE',[$id]);if(!$order)throw new RuntimeException('Order not found.');
-$next=['placed'=>['cancelled'],'confirmed'=>[],'assigned'=>['accepted',$ready,'cancelled'],'accepted'=>['out_for_delivery','cancelled'],'out_for_delivery'=>['delivered','cancelled']];
+$next=['placed'=>['cancelled'],'confirmed'=>[],'assigned'=>[$ready,'cancelled'],'accepted'=>['out_for_delivery','cancelled'],'out_for_delivery'=>['delivered','cancelled']];
 $from=$order['order_status'];$reason=trim((string)($in['reason']??''));
 if(!in_array($status,$next[$from]??[],true))throw new RuntimeException('That status change is not allowed.');
 if($from!=='placed'&&($status==='cancelled'||$status===$ready)&&$reason==='')throw new RuntimeException('Enter the rider rejection or delivery failure reason.');
@@ -82,11 +83,11 @@ function paila_admin_orders(): array {
 
 function paila_admin_notes(): array {
     // Unread first, so the badge stays right up to 200 unread.
-    $rows = db_all("SELECT n.notification_id, n.notification_type, n.entity_id, n.is_read, UNIX_TIMESTAMP(n.created_at) at, u.full_name, o.total_amount, o.payment_method
+    $rows = db_all("SELECT n.notification_id, n.notification_type, n.title, n.entity_id, n.is_read, UNIX_TIMESTAMP(n.created_at) at, u.full_name, o.total_amount, o.payment_method
         FROM admin_notifications n JOIN orders o ON o.order_id=n.entity_id JOIN users u ON u.user_id=o.user_id
-        WHERE n.notification_type IN ('new_order','refund_due') ORDER BY n.is_read, n.notification_id DESC LIMIT 200");
+        WHERE n.notification_type IN ('new_order','refund_due') OR (n.notification_type='rider_update' AND n.entity_type='order') ORDER BY n.is_read, n.notification_id DESC LIMIT 200");
     return array_map(fn($n) => ['id' => 'S' . $n['notification_id'], 'to' => 'admin', 'type' => 'orders', 'page' => 'orders',
         'oid' => paila_ui_id((int) $n['entity_id']), 'who' => paila_ui_text($n['full_name']), 'at' => $n['at'] * 1000, 'read' => (bool) $n['is_read'],
-        'msg' => ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'], 2)
+        'msg' => $n['notification_type'] === 'rider_update' ? paila_ui_text($n['title']) : ($n['notification_type'] === 'refund_due' ? 'Refund due: order #' : 'New order #') . paila_ui_id((int) $n['entity_id']) . ' from ' . paila_ui_text($n['full_name']) . ' · Rs. ' . number_format((float) $n['total_amount'], 2)
             . ' · ' . ($n['payment_method'] === 'esewa' ? 'eSewa' : 'COD')], $rows);
 }

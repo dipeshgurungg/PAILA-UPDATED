@@ -770,8 +770,8 @@ function orders(){ var v=ls(OKEY); v=Array.isArray(v)?v:[]; return v.concat(DEMO
 function own(o,r){ return !!o.rider&&String(o.rider.name).toLowerCase()===r.name.toLowerCase(); }
 function live(o){ return o.status!=='delivered'&&o.status!=='cancelled'; }
 var STL={placed:'Placed',assigned:'Assigned',accepted:'Accepted',out_for_delivery:'Out for Delivery',pending:'Pending',confirmed:'Confirmed',processing:'Processing',packed:'Packed',shipped:'Shipped','out-for-delivery':'Out for Delivery',delivered:'Delivered',cancelled:'Cancelled'}, STC={placed:'p-pending',assigned:'p-processing',accepted:'p-packed',out_for_delivery:'p-ofd',pending:'p-pending',confirmed:'p-confirmed',processing:'p-processing',packed:'p-packed',shipped:'p-shipped','out-for-delivery':'p-ofd',delivered:'p-delivered',cancelled:'p-cancelled'};
-function stats(r,O){ var a=0,d=0,t={}; (O||[]).forEach(function(o){ var c=own(o,r); if(c) t[o.id]=1; if(c&&live(o)) a++; if(c&&o.status==='delivered') d++; }); return {act:a,done:d,total:Object.keys(t).length}; }
-function availOf(r,s){ if(s.act>0) return 'on-delivery'; return (r.account!=='active'||r.avail==='offline')?'offline':'available'; }
+function stats(r,O){ var b=0,a=0,d=0,t={}; (O||[]).forEach(function(o){ var c=own(o,r); if(c) t[o.id]=1; if(c&&live(o)) a++; if(c&&(o.status==='accepted'||o.status==='out_for_delivery')) b++; if(c&&o.status==='delivered') d++; }); return {busy:b,act:a,done:d,total:Object.keys(t).length}; }
+function availOf(r,s){ if(s.busy>0) return 'on-delivery'; return (r.account!=='active'||r.avail==='offline')?'offline':'available'; }
 var AVL={available:['Available','p-delivered'],'on-delivery':['On Delivery','p-ofd'],offline:['Offline','p-off']};
 function pillA(a){ return '<span class="pill '+AVL[a][1]+'"><i></i>'+AVL[a][0]+'</span>'; }
 function pillS(r){ return '<span class="pill '+(r.account==='active'?'p-delivered':'p-cancelled')+'"><i></i>'+(r.account==='active'?'Active':'Suspended')+'</span>'; }

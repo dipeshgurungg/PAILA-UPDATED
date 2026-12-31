@@ -1,5 +1,10 @@
 <?php
+if(isset($_GET['avail']))define('PAILA_BACKGROUND',true); // a poll must not postpone the idle sign-out
 require_once __DIR__ . '/includes/layout.php';$u=admin_user();
+if(isset($_GET['avail'])){ // live online/offline for the open page
+    $a=[];foreach(db_all('SELECT rider_id,user_id FROM riders') as $r)$a['RID-'.$r['rider_id']]=(json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_prefs_'.$r['user_id']]),true)['online']??true)?'online':'offline';
+    header('Content-Type: application/json');header('Cache-Control: no-store');echo json_encode($a);exit;
+}
 if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['set_status'])){ // only rider accounts, only active/inactive
     admin_require_csrf();
     $id=(int)($_POST['id']??0);$st=$_POST['set_status']==='inactive'?'inactive':'active';
@@ -14,7 +19,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, dat
     $riders=[];$by=[];
     foreach(db_all("SELECT r.*,u.full_name,u.email,u.status,u.profile_image,u.phone uphone,u.date_joined FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' ORDER BY r.rider_id") as $r){
         $photo=(string)($r['profile_image']??'');
-        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>'online','photo'=>$photo,'email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>'','address'=>'','model'=>'','created'=>str_replace(' ','T',$r['date_joined'])];
+        $x=['id'=>'RID-'.$r['rider_id'],'name'=>$clean($r['full_name']),'phone'=>$clean($r['phone']?:$r['uphone']),'hub'=>'h'.$r['service_area_id'],'account'=>$r['status'],'avail'=>((json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?',['rider_prefs_'.$r['user_id']]),true)['online']??true)?'online':'offline'),'photo'=>$photo,'email'=>$clean($r['email']),'vehicle'=>$clean($r['vehicle_type']),'plate'=>$clean($r['vehicle_number']),'dob'=>'','address'=>'','model'=>'','created'=>str_replace(' ','T',$r['date_joined'])];
         $riders[]=$x;$by[$r['rider_id']]=$x;
     }
     $orders=[];
@@ -25,6 +30,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, dat
     $json=fn($v)=>json_encode($v,JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE);
     $pre='lsSet(HKEY,'.$json($hubs).'); var RIDER_CSRF='.$json(admin_csrf_token()).', RR='.$json($riders).', RO='.$json($orders).', PS={}; RR.forEach(function(r){PS[r.id]=r.account;}); lsSet(RKEY,RR); var HUBS=loadHubs(), RD=RR,';
     $save='function saveR(){ RD.forEach(function(r){ if(!(r.id in PS)||PS[r.id]===r.account)return; PS[r.id]=r.account; fetch("riders.php",{method:"POST",body:new URLSearchParams({id:r.id.slice(4),set_status:r.account==="active"?"active":"inactive",csrf_token:'.$json(admin_csrf_token()).'})}).then(function(x){if(x.status!==204)throw 0;}).catch(function(){alert("Status was not saved. Refresh and try again.");});});';
+    $pre='setInterval(function(){ if(document.hidden)return; fetch("riders.php?avail=1",{cache:"no-store"}).then(function(x){return x.json();}).then(function(a){ var n=0; RD.forEach(function(r){ if(a[r.id]&&a[r.id]!==r.avail){r.avail=a[r.id];n++;} }); if(n){render(); if(location.hash.indexOf("#rider-")===0)detail();} }).catch(function(){}); },10000); '.$pre;
     $html=file_get_contents(__DIR__.'/ui/riders.html');
     foreach(['var HUBS=loadHubs(), RD=loadRiders(),'=>$pre,'function saveR(){'=>$save] as $from=>$to){if(substr_count($html,$from)!==1){http_response_code(500);exit('Riders page template changed; data not connected.');}$html=str_replace($from,$to,$html);}
     $html=preg_replace('/^function orders\(\)\{.*$/m','function orders(){ return RO; }',$html,1,$n);

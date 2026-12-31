@@ -1,10 +1,10 @@
 <?php
-require_once '../config/session.php';
+require_once __DIR__ . '/auth.php';
 
-// If already logged in, skip straight to the right place
-if (is_logged_in()) {
-    $u = get_session_user();
-    role_redirect($u['role']);
+// Only an active rider skips the form; anyone else can sign in as a rider here.
+if (current_rider()) {
+    header('Location: index.php');
+    exit;
 }
 
 $error   = $_GET['error'] ?? '';
@@ -58,7 +58,7 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
       </div>
 
       <div class="login-form-wrap">
-        <h2>Welcome <span class="accent">Customer!</span></h2>
+        <h2>Welcome <span class="accent">Rider!</span></h2>
         <p class="subtitle">Login to your PAILA account</p>
 
         <?php if ($error): ?>
@@ -69,6 +69,7 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
         <?php endif; ?>
 
         <form id="loginForm" action="../auth/login.php" method="POST" novalidate>
+          <input type="hidden" name="from" value="rider" />
 
           <div class="field" id="identifierField">
             <label for="identifier">Email or Phone</label>

@@ -13,7 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 function fail(string $msg): never {
-    header('Location: ../login/index.php?error=' . urlencode($msg));
+    // Send riders back to the rider sign-in page, everyone else to the customer one.
+    $page = ($_POST['from'] ?? '') === 'rider' ? '../rider/login.php' : '../login/index.php';
+    header('Location: ' . $page . '?error=' . urlencode($msg));
     exit;
 }
 
@@ -43,6 +45,11 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
 
 if ($user['role'] === 'admin') {
     fail('Admin accounts cannot sign in here. Use the Admin login page.');
+}
+
+// The rider sign-in page is for riders only.
+if (($_POST['from'] ?? '') === 'rider' && $user['role'] !== 'rider') {
+    fail('This is not a rider account. Customers must use the customer login page.');
 }
 
 // 4. Check account status

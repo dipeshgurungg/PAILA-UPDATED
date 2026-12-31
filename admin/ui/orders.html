@@ -918,7 +918,7 @@ function liveMenu(s){
   var x=['cancelled','Cancel Order','danger'];
   return ({placed:[['confirmed','Confirm Order'],x],
     confirmed:[['assign','Assign Rider']],
-    assigned:[['accepted','Mark Accepted'],['rejected','Rider Rejected'],x],
+    assigned:[['rejected','Rider Rejected'],x],
     accepted:[['out_for_delivery','Out for Delivery'],x],
     out_for_delivery:[['delivered','Mark Delivered'],x]})[s]||[]; }
 function livePost(body){ return fetch('api-orders.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':PL.csrf},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
@@ -1174,7 +1174,7 @@ function liveAssignDialog(id){ var o=ORDERS.find(function(x){ return x.id===id; 
   var L=(PL.riders||[]).filter(function(r){ return r.area===o.areaId; }), yes=document.getElementById('asgYes'); ASG={id:id,rid:null};
   document.getElementById('asgT').textContent='Assign Rider \u2014 #'+o.id;
   document.getElementById('asgB').innerHTML='<p class="asg-h">Riders in <b>'+esc(o.city)+'</b>.</p>'
-   +(L.length?L.map(function(r){ return '<label class="asg-r"><input type="radio" name="asgR" value="'+r.id+'"><span class="asg-n"><b>'+esc(r.name)+'</b></span></label>'; }).join(''):'<div class="asg-e">No active rider serves '+esc(o.city)+'.</div>')+'<div class="asg-err" id="asgErr" role="alert"></div>';
+   +(L.length?L.map(function(r){ return '<label class="asg-r"><input type="radio" name="asgR" value="'+r.id+'"'+(r.online?'':' disabled')+'><span class="asg-n"><b>'+esc(r.name)+(r.online?'':' (Offline)')+'</b></span></label>'; }).join(''):'<div class="asg-e">No active rider serves '+esc(o.city)+'.</div>')+'<div class="asg-err" id="asgErr" role="alert"></div>';
   yes.disabled=true; document.getElementById('asgOv').classList.add('open'); uiOpen('assign',function(){ document.getElementById('asgOv').classList.remove('open'); ASG=null; }); }
 document.getElementById('asgB').addEventListener('change',function(e){ if(e.target.name==='asgR'){ ASG.rid=e.target.value; document.getElementById('asgYes').disabled=false; } });
 document.getElementById('asgYes').onclick=function(){ if(!ASG||!ASG.rid) return;
