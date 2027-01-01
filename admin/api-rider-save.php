@@ -34,7 +34,8 @@ $password = (string)($in['password'] ?? '');
 $id = (int)($in['id'] ?? 0); // set when editing an existing rider
 $photo = $in['photo'] ?? '';
 
-if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name . $plate . $vehicle) || mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !$area || mb_strlen($phone) > 30 || mb_strlen($vehicle) > 50 || mb_strlen($plate) > 50) {
+if ($bad = email_problem($email)) rider_reply(['ok' => false, 'error' => $bad], 422);
+if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name . $plate . $vehicle) || mb_strlen($email) > 150 || !$area || mb_strlen($phone) > 30 || mb_strlen($vehicle) > 50 || mb_strlen($plate) > 50) {
     rider_reply(['ok' => false, 'error' => 'Enter a valid name, email, phone and delivery location.'], 422);
 }
 if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) rider_reply(['ok' => false, 'error' => 'Enter a valid mobile number, e.g. 98XXXXXXXX.'], 422);

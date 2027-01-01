@@ -32,6 +32,9 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['docs'])){ // rider documen
     $in=json_decode((string)$_POST['docs'],true);
     if(!$uid||!is_array($in)||strlen((string)$_POST['docs'])>4000000){http_response_code(422);exit;}
     $docs=[];foreach(['nid','dl','reg','ins'] as $k){if(!($d=$in[$k]??null))continue;$photo=(string)($d['photo']??'');if(!preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#',$photo))$photo='';$docs[$k]=admin_safe(['no'=>mb_substr((string)($d['no']??''),0,60),'exp'=>mb_substr((string)($d['exp']??''),0,10),'note'=>mb_substr((string)($d['note']??''),0,200),'st'=>in_array($d['st']??'',['verified','pending','rejected','expired'],true)?$d['st']:'pending'])+['photo'=>$photo];}
+    foreach($docs as $k=>&$d){if($d['st']==='verified'&&($d['no']===''||$d['exp']===''||$d['exp']<date('Y-m-d')))$d['st']='pending';}unset($d);
+    $nk=fn($v)=>strtolower(preg_replace('/[\s-]/','',(string)$v));
+    foreach(db_all("SHOW TABLES LIKE 'rider_documents'")?db_all('SELECT user_id,docs FROM rider_documents WHERE user_id<>?',[$uid]):[] as $o){$od=json_decode($o['docs'],true)?:[];foreach($docs as $k=>$d){if($d['no']!==''&&isset($od[$k]['no'])&&$nk($od[$k]['no'])===$nk($d['no'])){http_response_code(422);exit;}}}
     db_exec('CREATE TABLE IF NOT EXISTS rider_documents (user_id INT UNSIGNED PRIMARY KEY, docs LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     db_exec('INSERT INTO rider_documents (user_id,docs) VALUES (?,?) ON DUPLICATE KEY UPDATE docs=VALUES(docs)',[$uid,json_encode($docs)]);
     http_response_code(204);exit;
