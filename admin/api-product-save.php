@@ -74,6 +74,18 @@ try {
     }
     unset($c);
 
+    // Subcategory (needs migration 07). Resolved by id ("s12") or by the admin's name-based id; a wrong one is ignored.
+    $hasSub = false; $subId = null;
+    if (array_key_exists('sub', $in)) {
+        try { $hasSub = (bool) db_all("SHOW COLUMNS FROM products LIKE 'subcategory_id'") && (bool) db_all("SHOW TABLES LIKE 'subcategories'"); } catch (Throwable $e) { $hasSub = false; }
+        $sub = (string) $in['sub'];
+        if ($hasSub && $sub !== '') {
+            if (preg_match('/^s(\d+)$/', $sub, $m)) $subId = (int) db_val('SELECT subcategory_id FROM subcategories WHERE subcategory_id = ? AND category_id = ?', [(int) $m[1], $categoryId]) ?: null;
+            else foreach (db_all('SELECT subcategory_id, name FROM subcategories WHERE category_id = ?', [$categoryId]) as $r)
+                if (trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(str_replace('&', 'and', $category . ' ' . $r['name']))), '-') === $sub) { $subId = (int) $r['subcategory_id']; break; }
+        }
+    }
+
     $db = getDB();
     $db->begin_transaction();
     $args = [$categoryId, $name, text($in['desc'] ?? '', 5000), $price, $disc, $active];
@@ -84,6 +96,7 @@ try {
         db_exec('INSERT INTO products (category_id, product_name, description, price, discount_percentage, is_active) VALUES (?,?,?,?,?,?)', $args);
         $pid = db_insert_id();
     }
+    if ($hasSub) db_exec('UPDATE products SET subcategory_id = ? WHERE product_id = ?', [$subId, $pid]);
 
     $variants = db_all('SELECT * FROM product_variants WHERE product_id = ? ORDER BY variant_id', [$pid]);
     $byId = array_column($variants, null, 'variant_id');

@@ -12,6 +12,14 @@ function paila_ensure_review_tables(): void {
     }
 }
 
+/** True when this customer has a (non-cancelled) order containing this product. Same rule as the "Verified Purchase" badge. */
+function paila_has_purchased(int $userId, int $productId): bool {
+    return $userId > 0 && (bool) db_row(
+        "SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
+           JOIN product_variants pv ON pv.variant_id = oi.variant_id
+          WHERE o.user_id = ? AND pv.product_id = ? AND o.order_status <> 'cancelled' LIMIT 1", [$userId, $productId]);
+}
+
 function paila_reviews_ready(): bool {
     return db_row("SHOW TABLES LIKE 'reviews'") && db_row("SHOW TABLES LIKE 'review_reports'");
 }

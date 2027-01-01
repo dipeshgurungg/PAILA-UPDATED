@@ -1146,6 +1146,7 @@ $('dv').addEventListener('click',function(e){ if(e.target.closest('#pdEdit')) lo
 (function(){ var q=new URLSearchParams(location.search), c=q.get('cat'), sb=q.get('sub'); if(c&&CAT[c]) $('fC').value=c; fillSubs(); if(sb&&subsOf(c&&CAT[c]?c:'').some(function(x){ return x.id===sb; })) $('fSub').value=sb; render(); })();
 document.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); var h=a.getAttribute('href'); if(h==='#'||h===''){ if(location.hash&&location.hash!=='#') location.hash=''; else route(); } else if(location.hash===h) route(); else location.hash=h; });
 window.addEventListener('hashchange',route); route();
+(function(){ try{ var u=new URLSearchParams(location.search), c=u.get('cat'), s=u.get('sub'), has=function(id,v){ return [].some.call($(id).options,function(o){ return o.value===v; }); }; if(c&&has('fC',c)){ $('fC').value=c; fillSubs(); if(s&&has('fSub',s)) $('fSub').value=s; page=1; render(); } }catch(e){} })();
 
 /* ============ Shared chrome ============ */
 document.getElementById('themeBtn').addEventListener('click',function(){ document.documentElement.classList.toggle('dark'); });

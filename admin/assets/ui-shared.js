@@ -40,7 +40,7 @@ function server(){if(document.hidden)return;fetch('api-orders.php?notes=1',{cred
  W(NK,srv.concat(a.filter(function(x){return !(x.to==='admin'&&(x.type==='orders'||x.id.charAt(0)==='S'))})));paint()}).catch(function(){})}
 setTimeout(server,400);setInterval(server,20000);
 var missing=null,all=false;
-function openNote(x){var to=dest(x);missing=to?null:x.id;edit(function(y){if(y.id===x.id)y.read=true});if(to)location.href=({orders:'orders.php',products:'products.php',reviews:'soon.php?p=reviews','support-tickets':'support.php?v=support-tickets',returns:'returns.php'}[to[0]]||'index.php')+to[1];return to}
+function openNote(x){var to=dest(x);missing=to?null:x.id;edit(function(y){if(y.id===x.id)y.read=true});if(to)location.href=({orders:'orders.php',products:'products.php',reviews:'reviews.php','support-tickets':'support.php?v=support-tickets',returns:'returns.php'}[to[0]]||'index.php')+to[1];return to}
 /* [page,hash] for the exact record, or null when it cannot be identified or no longer exists */
 function dest(x){
  var m=String(x.msg);
@@ -151,17 +151,18 @@ function globalRecs(){var r=[],add=function(t,pg,f,go){r.push({t:t,pg:pg,f:f,go:
  PG.forEach(function(p){add('Page',p[1],[[p[0]]],function(){nav(p[1])})});
  var gone=((raw('paila.customers.v1')||{}).x)||[],seenC={},sh=raw('paila.shared.v3')||{},tax=raw('paila.taxonomy')||{};
  store('paila.orders.v1').forEach(function(o){if(!o||!o.id)return;add('Order','orders',[['#'+o.id,o.id],[o.customer],[o.phone]],function(){nav('orders','#order/'+o.id)});
-  var k=String(o.phone||'').replace(/\D/g,'').slice(-10);if(k&&!seenC[k]&&gone.indexOf(k)<0){seenC[k]=1;add('Customer','customers',[[o.customer],[o.phone],[o.email]])}});   /* customers are one per phone number, built from orders */
- store('paila.products.v2').forEach(function(p){if(!p||!p.name||p.del)return;add('Product','products',[[p.name],[p.sku]]);if(p.dsc)add('Discount','discounts',[[p.name],[p.sku]])});
+  var k=String(o.phone||'').replace(/\D/g,'').slice(-10);if(k&&!seenC[k]&&gone.indexOf(k)<0){seenC[k]=1;add('Customer','customers',[[o.customer],[o.phone],[o.email]],k.length>6?function(){nav('customers','#customer/'+k)}:null)}});   /* customers are one per phone number, built from orders */
+ store('paila.products.v2').forEach(function(p){if(!p||!p.name||p.del)return;add('Product','products',[[p.name],[p.sku]],p.i!=null?function(){nav('products','#product-'+p.i)}:null);if(p.dsc)add('Discount','discounts',[[p.name],[p.sku]])});
  DISC.forEach(function(p){add('Discount','discounts',[[p.name],[p.sku]])});
- store('paila.riders.v1').forEach(function(x){add('Rider','riders',[[x.name],[x.id],[x.phone],[x.email]])});
- store('paila.reviews.v2').forEach(function(x){add('Review','reviews',[[x.customer],[x.product],[x.id]])});
- store('paila.tickets.v1').forEach(function(x){add('Ticket','support-tickets',[[x.id],[x.subject],[x.name],[x.order]])});
- ((sh.SUP)||[]).forEach(function(x){add('Supplier','suppliers',[[x.name],[x.id],[x.phone],[x.email]])});
+ store('paila.riders.v1').forEach(function(x){add('Rider','riders',[[x.name],[x.id],[x.phone],[x.email]],function(){nav('riders','#rider-'+x.id)})});
+ store('paila.reviews.v2').forEach(function(x){add('Review','reviews',[[x.customer],[x.product],[x.id]],function(){nav('reviews','#review-'+x.id)})});
+ store('paila.tickets.v1').forEach(function(x){add('Ticket','support-tickets',[[x.id],[x.subject],[x.name],[x.order]],function(){nav('support-tickets','#'+x.id)})});
+ ((sh.SUP)||[]).forEach(function(x){add('Supplier','suppliers',[[x.name],[x.id],[x.phone],[x.email]],function(){nav('suppliers','#profile/'+x.id+'/overview')})});
  ((sh.EXP)||[]).forEach(function(x){add('Expense','expenses',[[x.desc],[x.id],[x.cat]])});
- ((sh.PUR)||[]).forEach(function(x){add('Purchase','expenses',[[x.id],[x.ref]])});
- ((raw('paila.rcm.v1')||{}).returns||[]).forEach(function(x){add('Return','returns',[[x.id],[x.orderId],[x.reason]])});
- Object.keys(tax.cats||{}).forEach(function(c){add('Category','categories',[[c]])});
+ ((sh.PUR)||[]).forEach(function(x){add('Purchase','expenses',[[x.id],[x.ref]],x.sup?function(){nav('expenses','#purchase/'+x.id+'/sup/'+x.sup)}:null)});
+ ((raw('paila.rcm.v1')||{}).returns||[]).forEach(function(x){add('Return','returns',[[x.id],[x.orderId],[x.reason]],function(){nav('returns','#return/'+x.id)})});
+ ((raw('paila.rcm.v1')||{}).cancels||[]).forEach(function(x){if(x&&x.id)add('Cancellation','returns',[[x.id],[x.orderId],[x.reason]],function(){nav('returns','#cancel/'+x.id)})});
+ Object.keys(tax.cats||{}).forEach(function(c){add('Category','categories',[[c]],function(){nav('categories','#'+encodeURIComponent(c))})});
  return r}
 /* sections open on first use otherwise have no saved records yet, so load them once, unseen, in the background */
 var DISC=[];   /* discounts are only kept in the Discounts page until someone saves a change, so copy them out when it loads */
@@ -172,9 +173,17 @@ function enhance(d){if(!d||!d.body||d.__sg)return;d.__sg=1;var w=d.defaultView;g
   box(d,g,s,globalRecs,function(h){g.value='';(h.rec.go||function(){openWith(h.rec.pg,h.v)})()},2,10)}
  var q=d.getElementById('q'),src=SEC[w.__PG];
  if(q&&src&&q.closest('.fsearch'))box(d,q,q.closest('.fsearch'),function(){return src(w)},function(h,i){i.value=h.v;i.dispatchEvent(new w.Event('input',{bubbles:true}))})}
-function nav(n,h){location.href=({'admin-dashboard':'index.php',orders:'orders.php',customers:'customers.php',transactions:'transactions.php',returns:'returns.php',products:'products.php',categories:'categories.php',riders:'riders.php',analytics:'analytics.php',reports:'reports.php',settings:'settings.php','support-tickets':'support.php?v=support-tickets','audit-logs':'logs.php?v=audit-logs'}[n]||'soon.php?p='+n)+(h||'')}
+function nav(n,h){location.href=({'admin-dashboard':'index.php',orders:'orders.php',customers:'customers.php',transactions:'transactions.php',returns:'returns.php',products:'products.php',categories:'categories.php',riders:'riders.php',analytics:'analytics.php',reports:'reports.php',settings:'settings.php','support-tickets':'support.php?v=support-tickets','audit-logs':'logs.php?v=audit-logs',reviews:'reviews.php',suppliers:'suppliers.php',expenses:'expenses.php',profile:'profile.php'}[n]||'soon.php?p='+n)+(h||'')}
 enhance(document);var q=sessionStorage.getItem('paila.q');if(q){sessionStorage.removeItem('paila.q');setTimeout(function(){fill(q)},200)}
 })();
 
 /* real use of the page keeps the Admin signed in */
 (function(){var s=document.createElement('script');s.src='assets/activity.js';document.head.appendChild(s)})();
+/* name -> record links (no-ops when the record can't be found) */
+(function(){
+ var st=document.createElement('style'); st.textContent='.lk{color:inherit;text-decoration:none}.lk:hover,.lk:focus-visible{color:var(--blue);text-decoration:underline}'; document.head.appendChild(st);
+ function ls(k){ try{ var a=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+ function a(h,t){ return h?'<a class="lk" href="'+h+'">'+t+'</a>':t; }
+ window.__lkc=function(phone,t){ var k=String(phone||'').replace(/\D/g,'').slice(-10); return a(k.length>6?'customers.php#customer/'+k:'',t); };
+ window.__lkp=function(key,t){ var p=ls('paila.products.v2').filter(function(x){ return x&&!x.del&&x.i!=null&&(x.name===key||x.sku===key); })[0]; return a(p?'products.php#product-'+p.i:'',t); };
+})();

@@ -45,7 +45,7 @@
         var u = img(p), s = subs.filter(function (x) { return x.id === p.sub || slug(name + ' ' + x.name) === p.sub; })[0];
         IMG[u] = u;
         var discountPct = p.price > 0 && p.disc >= 5 ? (p.price - sale(p)) / p.price * 100 : 0;
-        return [p.name, p.desc || '', sale(p), u, s ? s.name : '', 0, p.brand || '', p.stock <= 0, discountPct];
+        return [p.name, p.desc || '', sale(p), u, s ? s.name : (p.subName || ''), 0, p.brand || '', p.stock <= 0, discountPct];
       });
     },
     deals: function (g, sample, IMG) {

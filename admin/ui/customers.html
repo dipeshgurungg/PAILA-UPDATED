@@ -869,7 +869,7 @@ var PH=matchMedia('(max-width:640px)'), LP=false;
 var QI=null, LSCROLL=0, content=$('cp').closest('.content');
 function openFull(i,focusNote){ go('customer/'+i); if(focusNote){ var t=$('cp').querySelector('textarea'); if(t) t.focus(); } }
 function go(h){ try{ history.pushState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){ try{ location.hash=h; }catch(e2){} } route(h); }
-function route(h){ var m=/^#?customer\/(\d+)(\/orders)?$/.exec(h===undefined?location.hash:h), c=m&&D[+m[1]]&&!D[+m[1]].del?D[+m[1]]:null;
+function route(h){ var m=/^#?customer\/(\d+)(\/orders)?$/.exec(h===undefined?location.hash:h), q0=m&&(m[1].length>6?D.filter(function(x){ return x.k===m[1]; })[0]:D[+m[1]]), c=q0&&!q0.del?q0:null;
   if(c){ closeQuick(true); var fresh=!content.classList.contains('det'), ns=m[2]?'orders':null, cpn=$('cp'); cur=c.i; tab='h'; sub=ns; panel(); cpn.classList.remove('enter'); if(fresh){ void cpn.offsetWidth; cpn.classList.add('enter'); setTimeout(function(){ cpn.classList.remove('enter'); },700); } if(fresh){ LSCROLL=scrollY; content.classList.add('det'); } scrollTo(0,0); document.title='PAILA Admin — '+c.name; var hd=$('cp').querySelector('h2'); hd.tabIndex=-1; hd.focus({preventScroll:true}); }
   else if(content.classList.contains('det')){ content.classList.remove('det'); document.title='PAILA Admin — Customers'; scrollTo(0,LSCROLL); } }   /* the list is only hidden, so filters, page and selection are kept */
 window.addEventListener('hashchange',function(){ route(); }); window.addEventListener('popstate',function(){ route(); });
@@ -908,7 +908,7 @@ function openRM(btn){ var c=D[+btn.dataset.m]; RM.dataset.i=c.i; rmClose(); if(Q
   RM.classList.add('open'); uiOpen('menu',rmClose); var b=btn.getBoundingClientRect(), w=RM.offsetWidth, h=RM.offsetHeight;
   RM.style.left=Math.max(8,Math.min(b.right-w+4,innerWidth-w-8))+'px'; RM.style.top=(b.bottom+h+8>innerHeight?b.top-h-6:b.bottom+6)+'px'; }
 RM.addEventListener('click',function(e){ if(e.target.closest('.rm-x')){ uiClose(); return; } var a=e.target.closest('button[data-r]'); if(!a) return; var c=D[+RM.dataset.i], k=a.dataset.r;
-  if(k==='o') uiClose(function(){ __go('orders.php'); });
+  if(k==='o') uiClose(function(){ try{ sessionStorage.setItem('paila.q',c.phone||c.name); }catch(e){} __go('orders.php'); });
   else if(k==='t'){ uiClose(); setAct(c); }
   else if(k==='d') openConfirm('Delete '+c.name+'?','This customer will be removed from the list and can\u2019t be restored.','Keep customer','Yes, delete customer',function(){ c.del=1; sel.delete(c.i); render(); toast(c.name+' deleted'); });
   else uiClose(function(){ openFull(c.i,k==='n'); }); });

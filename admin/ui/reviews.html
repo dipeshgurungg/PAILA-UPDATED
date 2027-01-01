@@ -1522,9 +1522,9 @@ function openView(id){
   var v = r.status === 'visible';
   openModal(
     '<div class="mh2"><h2>View Review</h2>' + X + '</div>'
-    + '<div class="mprod">' + art(r) + '<div><b>' + esc(r.product) + '</b><small>' + esc(r.sku) + '</small>' + stars(r.rating) + '<span class="rate-val">' + r.rating.toFixed(1) + '</span></div></div>'
+    + '<div class="mprod">' + art(r) + '<div><b>' + (window.__lkp?__lkp(r.product,esc(r.product)):esc(r.product)) + '</b><small>' + esc(r.sku) + '</small>' + stars(r.rating) + '<span class="rate-val">' + r.rating.toFixed(1) + '</span></div></div>'
     + '<div class="mgrid">'
-      + '<div class="mbox"><small>Customer</small><div class="rwho">' + ava(r.customer) + '<div><b>' + esc(r.customer) + '</b><small style="margin:2px 0 0">' + esc(r.phone) + '</small></div></div></div>'
+      + '<div class="mbox"><small>Customer</small><div class="rwho">' + ava(r.customer) + '<div><b>' + (window.__lkc?__lkc(r.phone,esc(r.customer)):esc(r.customer)) + '</b><small style="margin:2px 0 0">' + esc(r.phone) + '</small></div></div></div>'
       + '<div class="mbox"><small>Review Date</small><b>' + esc(r.date) + '</b><div class="tm" style="font-size:12.5px;color:var(--muted);margin-top:4px">' + esc(ago(r)) + '</div></div>'
     + '</div>'
     + '<div class="mq"><small>Customer Review</small>' + esc(r.review) + '</div>'

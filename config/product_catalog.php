@@ -35,6 +35,9 @@ function paila_catalog(string $prefix = ''): array
             'vis'=>(bool)$d['show_on_homepage'],'on'=>(bool)$d['is_enabled']];
     }
 
+    $subNames = []; // needs migration 07; without it every product has no subcategory
+    try { foreach (db_all('SELECT subcategory_id, name FROM subcategories') as $r) $subNames[(int) $r['subcategory_id']] = $clean($r['name']); } catch (Throwable $e) {}
+
     $out = [];
     foreach (db_all('SELECT p.*, c.category_name FROM products p JOIN categories c ON c.category_id = p.category_id
                       ORDER BY p.updated_at DESC, p.product_id DESC') as $p) {
@@ -73,7 +76,7 @@ function paila_catalog(string $prefix = ''): array
         $discount = (float) $p['discount_percentage'];
         if ($discount > 0 && $discount < 5) $discount = 0;
         $out[] = [
-            'pid' => $id, 'name' => $clean($p['product_name']), 'cat' => $p['category_name'], 'desc' => $clean($p['description']),
+            'pid' => $id, 'sub' => !empty($p['subcategory_id']) ? 's' . (int) $p['subcategory_id'] : '', 'subName' => $subNames[(int) ($p['subcategory_id'] ?? 0)] ?? '', 'name' => $clean($p['product_name']), 'cat' => $p['category_name'], 'desc' => $clean($p['description']),
             'price' => (float) $p['price'], 'disc' => $discount, 'dsc' => $deals[$id] ?? null,
             'status' => $p['is_active'] ? 'active' : 'inactive', 'brand' => $brand,
             'sku' => $clean($vs[0]['sku'] ?? '') ?: 'PID-' . $id,

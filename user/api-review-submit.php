@@ -19,6 +19,8 @@ if ($title === '' || mb_strlen($title) > 100)            $fail(422, 'Please add 
 if (mb_strlen($body) < 10 || mb_strlen($body) > 1000)    $fail(422, 'Your review should be between 10 and 1000 characters.');
 if (!db_row('SELECT product_id FROM products WHERE product_id = ? AND is_active = 1', [$productId])) $fail(404, 'Product not found.');
 
+if (!paila_has_purchased((int) $userId, $productId)) $fail(403, 'Only customers who bought this product can review it.');
+
 $moderation = paila_review_settings();
 if (!$moderation['enabled']) $fail(403, 'Reviews are currently disabled.');
 $reviewText = mb_strtolower($title . "\n" . $body);

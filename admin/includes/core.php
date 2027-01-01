@@ -61,5 +61,15 @@ function admin_log(int $adminId, string $action, string $entity, ?int $entityId 
 
 function admin_page_title(string $section): string { return $section . ' · PAILA Admin'; }
 
+/** A rider may be active / assigned only when all 4 documents are verified, numbered and not expired. */
+function rider_docs_ok(int $userId): bool {
+    try { $docs = json_decode((string) db_val('SELECT docs FROM rider_documents WHERE user_id=?', [$userId]), true); } catch (Throwable $e) { return false; }
+    if (!is_array($docs)) return false;
+    foreach (['nid', 'dl', 'reg', 'ins'] as $k) {
+        $d = $docs[$k] ?? null;
+        if (!is_array($d) || ($d['st'] ?? '') !== 'verified' || ($d['no'] ?? '') === '' || (($d['exp'] ?? '') !== '' && $d['exp'] < date('Y-m-d'))) return false;
+    }
+    return true;
+}
 function request_int(string $key): int { return filter_input(INPUT_POST, $key, FILTER_VALIDATE_INT) ?: 0; }
 

@@ -8,7 +8,7 @@
     var locations = {};
     LOC.forEach(function (city, j) { locations[city] = !!f.locs[j]; });
     var body = {
-      pid: p ? p.pid : null, name: v.name, category: f.cat, desc: v.desc, price: v.price, disc: v.disc, status: f.status,
+      pid: p ? p.pid : null, name: v.name, category: f.cat, sub: f.sub || '', desc: v.desc, price: v.price, disc: v.disc, status: f.status,
       useVar: f.useVar, vid: (f.vid || [])[0] || null, image: f.img, images: f.cat === 'Footwear' ? [] : f.imgs,
       colors: f.useVar ? f.vcol.map(function (name, i) {
         return { vid: (f.vid || [])[i] || null, name: name, hex: sw(name), image: f.vimg[i] || '', gallery: (f.vgal || [])[i] || [], stock: parseInt(f.vstock[i], 10) || 0 };

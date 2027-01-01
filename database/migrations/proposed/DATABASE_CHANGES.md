@@ -40,3 +40,4 @@ Recipient name and phone, street, city, zip, latitude and longitude on `addresse
 - Without 2: Confirm Order is refused.
 - Without 3: cancelling a **paid** order is refused; other cancellations work.
 - Without 4: orders work, but no snapshot; ward, landmark, note and **photo are not saved**.
+- Without 7 (optional): Admin Categories shows the storefront's subcategory lists but cannot save changes to them, and products cannot be assigned a subcategory.

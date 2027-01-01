@@ -75,7 +75,7 @@ function paila_pd_load(int $id, int $viewerId = 0): ?array {
         'sizes' => $sizes, 'sold' => $sold,
         'product' => $p, 'variants' => $variants, 'selected' => $selected,
         'specs' => db_all('SELECT spec_label, spec_value FROM product_specifications WHERE product_id = ? ORDER BY display_order', [$id]),
-        'reviews' => $reviews, 'similar' => $similar,
+        'reviews' => $reviews, 'similar' => $similar, 'canReview' => paila_has_purchased((int) $viewerId, (int) $id),
         'stats' => ['count' => $count, 'avg' => $count ? round($sum / $count, 1) : 0, 'dist' => $dist],
         'price' => $price, 'sale' => $sale, 'discount' => $disc,
         'categoryHref' => paila_category_href($p['category_name']),

@@ -44,6 +44,16 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])&&!isset($_GET['ed
     if(db_all("SHOW TABLES LIKE 'subcategories'"))foreach(db_all('SELECT s.*,c.category_name FROM subcategories s JOIN categories c ON c.category_id=s.category_id ORDER BY s.display_order,s.name') as $r){
         $tax[$r['category_name']][]=['id'=>'s'.$r['subcategory_id'],'name'=>$clean($r['name']),'active'=>(bool)$r['is_active']]+array_intersect_key(setting_json('subextra_'.$r['subcategory_id']),['desc'=>1,'img'=>1,'updated'=>1]);$S['s'.$r['subcategory_id']]=(int)$r['subcategory_id'];
     }
+    // No subcategory rows yet (table missing or empty): show the same lists the storefront category pages use.
+    if(!array_filter($tax)){
+        foreach(['Tech'=>'tech','Footwear'=>'footwear','Bags'=>'bags','Travel'=>'travel','Books'=>'books','Furniture'=>'furniture'] as $cn=>$sl){
+            $f=__DIR__.'/../app/data/categories/'.$sl.'.json';
+            $d=is_file($f)?json_decode((string)file_get_contents($f),true):null;
+            if(!is_array($d)||!isset($tax[$cn]))continue;
+            $first=reset($d);
+            foreach((array)($first['sub']??[]) as $n)$tax[$cn][]=['id'=>trim(preg_replace('/[^a-z0-9]+/','-',strtolower(str_replace('&','and',$cn.' '.$n))),'-'),'name'=>$clean($n),'active'=>true];
+        }
+    }
     $products=[];
     foreach(db_all('SELECT p.*,c.category_name,COUNT(v.variant_id) vars,COALESCE(SUM(v.stock_quantity),0) stock FROM products p JOIN categories c ON c.category_id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.product_id GROUP BY p.product_id,c.category_name') as $n=>$p)
         $products[]=['i'=>$n,'name'=>$clean($p['product_name']),'cat'=>$p['category_name'],'sku'=>'','price'=>(float)$p['price'],'vars'=>(int)$p['vars'],'stock'=>(int)$p['stock'],'status'=>$p['is_active']?'active':'inactive','subId'=>!empty($p['subcategory_id'])?'s'.$p['subcategory_id']:'','brand'=>$clean($p['brand']??''),'desc'=>'','upd'=>strtotime($p['updated_at'])*1000,'created'=>strtotime($p['created_at'])*1000,

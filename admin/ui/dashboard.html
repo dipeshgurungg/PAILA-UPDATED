@@ -729,7 +729,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
       var cl=e.target.closest('.card-link'); if(cl){ var t=cl.textContent.trim(), ti=cl.closest('.card').querySelector('.card-title').textContent.trim();
         if(/Recent Orders/.test(ti)) go('orders.php'); else if(/Inventory/.test(ti)) go('products.php'); else go('analytics.php'); return; }
       var oi=e.target.closest('.order-id'); if(oi){ go('orders.php#order/'+oi.textContent.trim().replace('#','')); return; }
-      if(e.target.closest('.alert-row')){ go('products.php'); return; }
+      var ar=e.target.closest('.alert-row'); if(ar){ go('products.php'+(ar.dataset.pi?'#product-'+ar.dataset.pi:'')); return; }
       var ni=e.target.closest('.notif-item'); if(ni){ var m=/#(PAI-\d+)/.exec(ni.textContent); if(m) go('orders.php#order/'+m[1]); else { notifPanel.classList.remove('open'); go('products.php'); } return; }
       if(e.target.closest('.notif-viewall')){ notifPanel.classList.remove('open'); go('logs.php?v=audit-logs'); return; }
       if(e.target.closest('.topbar .admin')){ go('settings.php'); return; }
@@ -793,7 +793,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
     tb.innerHTML=R.length?R.map(function(o){ var s=ST[o.status]||['b-pending',o.status]; return '<tr><td class="prod-cell">'+th+'<a class="order-id" href="orders.php#order/'+esc(o.id)+'" style="text-decoration:none">#'+esc(o.id)+'</a></td><td>'+esc(o.customer)+'</td><td>'+new Date(o.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</td><td>'+money(tot(o))+'</td><td><span class="badge '+s[0]+'">'+s[1]+'</span></td><td>'+esc(o.city)+'</td></tr>'; }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">No orders in this date range.</td></tr>';
     /* inventory alerts: straight from the product list */
     var PR=js('paila.products.v2',[]).filter(function(p){ return p&&!p.del&&p.status!=='inactive'&&p.stock<=5; }).sort(function(a,b){ return a.stock-b.stock; }).slice(0,4), al=document.querySelector('.alerts'), at=al.__t||(al.__t=al.querySelector('.thumb').outerHTML);
-    al.innerHTML=PR.length?PR.map(function(p){ return '<div class="alert-row">'+(p.thumb?'<div class="thumb" style="overflow:hidden"><img alt="" src="'+p.thumb+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>':at)+'<div><div class="name">'+esc(p.name)+'</div><div class="loc">'+esc(p.cat)+'</div></div><span class="stock-badge '+(p.stock===0?'s-out':'s-low')+'">'+(p.stock===0?'Out of stock':'Only '+p.stock+' left')+'</span></div>'; }).join(''):'<div style="color:var(--muted);padding:14px 4px">No stock alerts.</div>';
+    al.innerHTML=PR.length?PR.map(function(p){ return '<div class="alert-row"'+(p.i!=null?' data-pi="'+p.i+'"':'')+'>'+(p.thumb?'<div class="thumb" style="overflow:hidden"><img alt="" src="'+p.thumb+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>':at)+'<div><div class="name">'+esc(p.name)+'</div><div class="loc">'+esc(p.cat)+'</div></div><span class="stock-badge '+(p.stock===0?'s-out':'s-low')+'">'+(p.stock===0?'Out of stock':'Only '+p.stock+' left')+'</span></div>'; }).join(''):'<div style="color:var(--muted);padding:14px 4px">No stock alerts.</div>';
     window.__dash={L:L,range:r};
   }
   /* chart: revenue per day / week / month, counted back from May 31, 2025 */

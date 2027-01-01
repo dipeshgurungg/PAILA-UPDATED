@@ -31,7 +31,7 @@ if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name
 if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) rider_reply(['ok' => false, 'error' => 'Enter a valid mobile number, e.g. 98XXXXXXXX.'], 422);
 $old = null;
 if ($id) {
-    $old = db_row("SELECT r.user_id, u.profile_image FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' WHERE r.rider_id=?", [$id]);
+    $old = db_row("SELECT r.user_id, u.profile_image, u.status FROM riders r JOIN users u ON u.user_id=r.user_id AND u.role='rider' WHERE r.rider_id=?", [$id]);
     if (!$old) rider_reply(['ok' => false, 'error' => 'Rider not found.'], 404);
 }
 $self = (int)($old['user_id'] ?? 0);
@@ -59,6 +59,7 @@ try {
     getDB()->begin_transaction();
     if ($id) {
         $status = ($in['account'] ?? 'active') === 'active' ? 'active' : 'inactive';
+        if ($status === 'active' && $old['status'] !== 'active' && !rider_docs_ok($self)) { getDB()->rollback(); rider_reply(['ok' => false, 'error' => 'All 4 documents (ID, license, registration, insurance) must be verified before this rider can be active.'], 422); }
         db_exec('UPDATE users SET full_name=?,email=?,phone=?,status=?,profile_image=? WHERE user_id=?', [$name, $email, $phone ?: null, $status, $photoPath, $self]);
         db_exec('UPDATE riders SET service_area_id=?,phone=?,vehicle_type=?,vehicle_number=? WHERE rider_id=?', [$area, $phone ?: null, $vehicle, $plate ?: null, $id]);
         $keep = function (string $key, array $new): void {
@@ -71,7 +72,7 @@ try {
         admin_log((int)$admin['user_id'], 'updated', 'rider', $id, $name);
         rider_reply(['ok' => true, 'id' => $id]);
     }
-    db_exec("INSERT INTO users(full_name,email,phone,password_hash,role,status,profile_image) VALUES(?,?,?,?, 'rider','active',?)", [$name, $email, $phone ?: null, password_hash($password, PASSWORD_DEFAULT), $photoPath]);
+    db_exec("INSERT INTO users(full_name,email,phone,password_hash,role,status,profile_image) VALUES(?,?,?,?, 'rider','inactive',?)", [$name, $email, $phone ?: null, password_hash($password, PASSWORD_DEFAULT), $photoPath]);
     $userId = db_insert_id();
     db_exec('INSERT INTO riders(user_id,service_area_id,phone,vehicle_type,vehicle_number,rider_status) VALUES(?,?,?,?,?,\'available\')', [$userId, $area, $phone ?: null, $vehicle, $plate ?: null]);
     $riderId = db_insert_id();

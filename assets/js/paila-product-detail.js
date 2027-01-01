@@ -318,6 +318,7 @@
   all("[data-action='open-write-review']").forEach(function (b) {
     b.onclick = function () {
       if (d.demo != null) return toast("info", "Demo product", "Reviews are not connected for demo products yet.");
+      if (d.loggedIn && !d.canReview) return toast("info", "Buy to review", "Only customers who bought this product can write a review.");
       prompt_.hidden = true; panel.hidden = false; $("pmx-review-success").hidden = true;
       form.hidden = !d.loggedIn; $("pmx-login-prompt").hidden = d.loggedIn;
       $("pmx-login-link").href = "login/index.php?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search);

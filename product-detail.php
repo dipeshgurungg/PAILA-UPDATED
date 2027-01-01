@@ -15,7 +15,7 @@ if ($demo === null) {
         'variants' => array_map(fn($v) => ['id' => (int) $v['variant_id'], 'name' => (string) $v['color_name'],
             'hex' => (string) $v['color_code'], 'stock' => (int) $v['stock_quantity'], 'images' => $v['images']], $d['variants']),
         'specs' => array_map(fn($r) => [$r['spec_label'], $r['spec_value']], $d['specs']),
-        'reviews' => $d['reviews'],
+        'reviews' => $d['reviews'], 'canReview' => $d['canReview'],
         'similar' => array_map(fn($r) => [
             'id' => (int) $r['product_id'], 'url' => 'product.php?id=' . (int) $r['product_id'], 'name' => $r['product_name'],
             'desc' => (string) $r['description'], 'image' => $r['image_url'] ?: 'assets/images/logos/paila-mark.png',
