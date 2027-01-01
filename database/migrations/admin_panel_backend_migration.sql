@@ -155,6 +155,10 @@ ALTER TABLE expenses ADD COLUMN IF NOT EXISTS method VARCHAR(40), ADD COLUMN IF 
 
 -- Supplier form fields
 ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS profile LONGTEXT;
+-- Both migrations create `suppliers`; make either order end with the columns the app reads.
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS name VARCHAR(150) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS supplier_name VARCHAR(150) NOT NULL DEFAULT '';
+ALTER TABLE suppliers MODIFY supplier_name VARCHAR(150) NOT NULL DEFAULT '';
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL;
 
 -- Purchase form fields; cities are stored per item
 ALTER TABLE purchases MODIFY service_area_id INT UNSIGNED NULL,
@@ -166,6 +170,8 @@ ALTER TABLE purchase_items ADD COLUMN IF NOT EXISTS allocation TEXT;
 -- Support page fields
 ALTER TABLE complaints ADD COLUMN IF NOT EXISTS priority VARCHAR(10), ADD COLUMN IF NOT EXISTS category VARCHAR(20), ADD COLUMN IF NOT EXISTS is_deleted TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE ticket_messages ADD COLUMN IF NOT EXISTS is_note TINYINT(1) NOT NULL DEFAULT 0;
+
+ALTER TABLE complaints MODIFY priority VARCHAR(10) NULL;
 
 -- Review removal keeps the row
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS is_deleted TINYINT(1) NOT NULL DEFAULT 0;

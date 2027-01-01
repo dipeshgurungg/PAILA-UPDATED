@@ -96,7 +96,7 @@ try {
         db_exec('INSERT INTO products (category_id, product_name, description, price, discount_percentage, is_active) VALUES (?,?,?,?,?,?)', $args);
         $pid = db_insert_id();
     }
-    if ($hasSub) db_exec('UPDATE products SET subcategory_id = ? WHERE product_id = ?', [$subId, $pid]);
+    if ($hasSub && ($sub === '' || $subId)) db_exec('UPDATE products SET subcategory_id = ? WHERE product_id = ?', [$subId, $pid]);
 
     $variants = db_all('SELECT * FROM product_variants WHERE product_id = ? ORDER BY variant_id', [$pid]);
     $byId = array_column($variants, null, 'variant_id');

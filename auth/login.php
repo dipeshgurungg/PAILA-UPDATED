@@ -38,8 +38,15 @@ $user = db_row(
     [$identifier, $identifier]
 );
 
+// Five wrong passwords lock that email/phone for 15 minutes.
+$failKey = 'login_fail_' . sha1(strtolower($identifier));
+try { $tries = json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$failKey]), true) ?: ['n'=>0, 'at'=>0]; } catch (mysqli_sql_exception) { $tries = null; }
+if ($tries && time() - $tries['at'] > 900) $tries = ['n'=>0, 'at'=>0];
+if ($tries && $tries['n'] >= 5) fail('Too many wrong tries. Wait 15 minutes and try again.');
+
 // 3. Verify password
 if (!$user || !password_verify($password, $user['password_hash'])) {
+    if ($tries) db_exec('INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$failKey, json_encode(['n'=>$tries['n'] + 1, 'at'=>time()])]);
     fail('Invalid email/phone or password.');
 }
 
@@ -63,6 +70,7 @@ if ($user['status'] !== 'active') {
 }
 
 // 5. Create session
+if ($tries && $tries['n']) db_exec('DELETE FROM app_settings WHERE setting_key=?', [$failKey]);
 create_session($user);
 
 // 6. Handle "Remember me"

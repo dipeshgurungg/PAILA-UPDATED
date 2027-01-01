@@ -66,9 +66,20 @@ function switch_to_admin_session(): void
     paila_session_start();
 }
 
+/** Signs this session out when the account's password was changed somewhere else. */
+function password_unchanged(): void
+{
+    if (empty($_SESSION['user_id'])) return;
+    try { $hash = (string) db_val('SELECT password_hash FROM users WHERE user_id = ?', [$_SESSION['user_id']]); }
+    catch (Throwable $e) { db_log('session', $e); return; }
+    $_SESSION['pw'] ??= sha1($hash); // sessions opened before this check stay signed in
+    if ($_SESSION['pw'] !== sha1($hash)) $_SESSION = [];
+}
+
 function is_logged_in(): bool
 {
     paila_session_start();
+    password_unchanged();
     if (empty($_SESSION['user_id']) && !is_admin_request()) restore_remembered_session();
     return !empty($_SESSION['user_id']) && role_matches_area();
 }
@@ -94,6 +105,7 @@ function restore_remembered_session(): void
 function get_session_user(): ?array
 {
     paila_session_start();
+    password_unchanged();
     if (empty($_SESSION['user_id']) || !role_matches_area()) return null;
     return [
         'user_id'   => $_SESSION['user_id'],
@@ -111,6 +123,8 @@ function create_session(array $user): void
     $_SESSION['full_name'] = $user['full_name'];
     $_SESSION['email']     = $user['email'];
     $_SESSION['role']      = $user['role'];
+    // Lets a later password change sign out other devices.
+    $_SESSION['pw']        = sha1((string) db_val('SELECT password_hash FROM users WHERE user_id = ?', [$user['user_id']]));
 }
 
 function destroy_session(): void

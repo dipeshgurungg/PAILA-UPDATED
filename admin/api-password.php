@@ -12,5 +12,6 @@ if (!password_verify((string) ($b['current'] ?? ''), (string) db_val('SELECT pas
 if (strlen($new) < 8) reply(['ok' => false, 'error' => 'Use at least 8 characters'], 422);
 db_exec('UPDATE users SET password_hash=?, remember_token=NULL, remember_token_expires=NULL WHERE user_id=?', [password_hash($new, PASSWORD_DEFAULT), $u['user_id']]);
 session_regenerate_id(true);
+$_SESSION['pw'] = sha1((string) db_val('SELECT password_hash FROM users WHERE user_id=?', [$u['user_id']])); // keep this device signed in
 admin_log((int) $u['user_id'], 'changed password', 'admin', (int) $u['user_id']);
 reply(['ok' => true]);

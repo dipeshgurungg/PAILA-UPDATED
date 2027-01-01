@@ -6,7 +6,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode($d, JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 // Allow-list. Orders, products, riders etc. are not here: their own tables are the truth.
-const KEYS = ['paila.admin.v1','paila.audit.v1','paila.dnotif.v1','paila.nstate.v1','paila.notifs.v1','paila.settings.v1','paila.subcats',
+const KEYS = ['paila.admin.v1','paila.theme','paila.motion','paila.audit.v1','paila.dnotif.v1','paila.nstate.v1','paila.notifs.v1','paila.settings.v1','paila.subcats',
     'paila.subs.v2','paila.subOverride','paila.catactive','paila.rcm.v1','paila.payments.v1','paila.shared.v3','paila.rider.maxactive','paila.dash.range'];
 
 // Objects stay objects, so {} and [] survive the round trip.
@@ -24,7 +24,7 @@ $u = get_session_user();
 if (!$u || $u['role'] !== 'admin') reply(['ok' => false, 'error' => 'Please sign in as Admin.'], 401);
 $uid = (int) $u['user_id'];
 // The profile belongs to one admin; the rest is shared by the store.
-$row = fn(string $k) => $k === 'paila.admin.v1' ? "$k:$uid" : $k;
+$row = fn(string $k) => in_array($k, ['paila.admin.v1','paila.theme','paila.motion'], true) ? "$k:$uid" : $k;
 
 try {
     db_exec('CREATE TABLE IF NOT EXISTS admin_ui_state (state_key VARCHAR(100) PRIMARY KEY, state_value LONGTEXT NOT NULL, updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');

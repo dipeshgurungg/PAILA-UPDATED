@@ -4,9 +4,12 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../config/order.php';
 require_once __DIR__ . '/../config/esewa.php';
 require_once __DIR__ . '/../config/support.php';
+require_once __DIR__ . '/../config/rider_ratings.php';
 
 function kv_get(string $k): array { return json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$k]), true) ?: []; }
 function kv_set(string $k, array $v): void { db_exec('INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$k, json_encode($v)]); }
+function name_text(array $a): array { return array_map(fn($v) => str_replace(['<','>','"'], '', (string)$v), $a); } // keeps apostrophes: these values are saved back
+function rider_docs(int $uid): array { try { return json_decode((string)db_val('SELECT docs FROM rider_documents WHERE user_id=?', [$uid]), true) ?: []; } catch (mysqli_sql_exception) { return []; } }
 function safe_text(mixed $v): mixed { return is_array($v) ? array_map('safe_text', $v) : (is_string($v) ? strtr($v, ['<'=>'‹','>'=>'›','"'=>'”',"'"=>'’','\\'=>'/']) : $v); }
 function t_iso(?string $v): ?string { return $v ? str_replace(' ', 'T', $v) : null; }
 
@@ -14,25 +17,37 @@ function rider_state(array $r): array {
     $uid = (int) $r['user_id']; $prefs = kv_get("rider_prefs_$uid"); $extra = kv_get("rider_profile_$uid");
     // Cash orders already delivered were collected: mark them paid.
     db_exec("UPDATE payments p JOIN orders o ON o.order_id=p.order_id SET p.payment_status='paid', p.paid_at=o.delivered_at WHERE o.rider_id=? AND o.order_status='delivered' AND p.payment_method='cod' AND p.payment_status='pending'", [$r['rider_id']]);
+    paila_ensure_rider_ratings();
+    $gone = $prefs['gone'] ?? []; // orders this rider rejected or cancelled
+    $also = $gone ? ' OR o.order_id IN (' . implode(',', array_map('intval', array_keys($gone))) . ')' : '';
     $rows = db_all('SELECT o.*, p.payment_status, a.recipient_name, a.recipient_phone, a.street_address, a.tole, a.city, a.landmark, a.delivery_note, a.latitude, a.longitude, a.landmark_photo, sa.city_name, u.full_name cust, u.phone cust_phone
         FROM orders o JOIN users u ON u.user_id=o.user_id LEFT JOIN payments p ON p.order_id=o.order_id LEFT JOIN order_address_snapshots a ON a.order_id=o.order_id LEFT JOIN service_areas sa ON sa.service_area_id=o.service_area_id
-        WHERE o.rider_id=? ORDER BY o.placed_at DESC', [$r['rider_id']]);
+        WHERE o.rider_id=?' . $also . ' ORDER BY o.placed_at DESC', [$r['rider_id']]);
     $items = [];
-    foreach (db_all('SELECT i.*, (SELECT image_url FROM product_images g WHERE g.variant_id=i.variant_id ORDER BY g.is_primary DESC, g.display_order LIMIT 1) img FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE o.rider_id=?', [$r['rider_id']]) as $i)
+    foreach (db_all('SELECT i.*, (SELECT image_url FROM product_images g WHERE g.variant_id=i.variant_id ORDER BY g.is_primary DESC, g.display_order LIMIT 1) img FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE (o.rider_id=?' . $also . ')', [$r['rider_id']]) as $i)
         $items[$i['order_id']][] = ['n'=>$i['product_name'], 'qty'=>(int)$i['quantity'], 'col'=>(string)$i['color_name'], 'price'=>(float)$i['unit_price'], 'img'=>$i['img'] ? (preg_match('#^(https?:|data:|/)#', $i['img']) ? $i['img'] : '../'.$i['img']) : ''];
     $orders = [];
-    foreach ($rows as $o) $orders[] = safe_text(['id'=>'PA'.$o['order_id'], 'db'=>$o['order_status'], 'items'=>$items[$o['order_id']] ?? [],
+    foreach ($rows as $o) {
+        if ((int)$o['rider_id'] !== (int)$r['rider_id']) { // no longer theirs: show as cancelled, without customer details
+            $g = $gone[$o['order_id']];
+            $o = array_merge($o, ['order_status'=>'cancelled', 'out_for_delivery_at'=>null, 'delivered_at'=>null, 'cancelled_at'=>$g['at'], 'cancellation_reason'=>$g['why'],
+                'recipient_phone'=>'', 'cust_phone'=>'', 'street_address'=>null, 'tole'=>null, 'landmark'=>null, 'latitude'=>null, 'longitude'=>null, 'landmark_photo'=>null, 'delivery_note'=>null]);
+        }
+        $orders[] = safe_text(['id'=>'PA'.$o['order_id'], 'db'=>$o['order_status'], 'items'=>$items[$o['order_id']] ?? [],
         'c'=>$o['recipient_name'] ?: $o['cust'], 'ph'=>(string)($o['recipient_phone'] ?: $o['cust_phone']),
         'ad'=>implode(', ', array_filter([$o['street_address'], $o['tole'], $o['landmark'], $o['city']])),
-        'pay'=>$o['payment_method']==='esewa' ? 'eSewa' : 'COD', 'pr'=>(float)$o['total_amount'], 'earn'=>(float)$o['delivery_fee'],
+        'pay'=>$o['payment_method']==='esewa' ? 'eSewa' : 'COD', 'pr'=>(float)$o['total_amount'],
         'note'=>$o['delivery_note'] ?: '—', 'sa'=>(string)$o['city_name'], 'why'=>(string)$o['cancellation_reason'],
         'cl'=>$o['latitude'] !== null && $o['longitude'] !== null ? [(float)$o['latitude'], (float)$o['longitude']] : null,
         'photo'=>$o['landmark_photo'] ? 'api-bootstrap.php?photo='.$o['order_id'] : '',
         'placed'=>t_iso($o['placed_at']), 'assigned'=>t_iso($o['assigned_at']), 'accepted'=>t_iso($o['accepted_at']), 'picked'=>t_iso($o['out_for_delivery_at']), 'delivered'=>t_iso($o['delivered_at']), 'cancelled'=>t_iso($o['cancelled_at']),
         'returned'=>$prefs['returned'][$o['order_id']] ?? null]);
+    }
+    $docs = rider_docs($uid);
+    $rating = db_val('SELECT ROUND(AVG(rating),1) FROM rider_ratings WHERE rider_id=?', [$r['rider_id']]);
     return ['orders'=>$orders, 'time'=>(object)(kv_get("rider_time_$uid")['days'] ?? []),
-        'P'=>safe_text(['name'=>$r['full_name'], 'phone'=>(string)$r['phone'], 'email'=>$r['email'], 'dob'=>$extra['dob'] ?? '', 'addr'=>$extra['addr'] ?? (string)$r['city_name']]),
-        'V'=>safe_text(['type'=>(string)$r['vehicle_type'], 'no'=>(string)$r['vehicle_number'], 'lic'=>$extra['lic'] ?? '', 'model'=>$extra['model'] ?? '', 'ins'=>$extra['ins'] ?? '']),
+        'P'=>name_text(['rating'=>$rating, 'city'=>$r['city_name'], 'name'=>$r['full_name'], 'phone'=>(string)$r['phone'], 'email'=>$r['email'], 'dob'=>$extra['dob'] ?? '', 'addr'=>$extra['addr'] ?? (string)$r['city_name']]),
+        'V'=>name_text(['type'=>(string)$r['vehicle_type'], 'no'=>(string)$r['vehicle_number'], 'lic'=>($docs['dl']['no'] ?? '') ?: ($extra['lic'] ?? ''), 'model'=>$extra['model'] ?? '', 'ins'=>($docs['ins']['exp'] ?? '') ?: ($extra['ins'] ?? '')]),
         'online'=>$prefs['online'] ?? true, 'notif'=>$prefs['notif'] ?? true, 'dark'=>$prefs['dark'] ?? false, 'seen'=>$prefs['seen'] ?? '', 'cleared'=>$prefs['cleared'] ?? ''];
 }
 
@@ -76,24 +91,37 @@ function rider_action(array $r, array $b): void {
     $ready = paila_can_confirm() ? 'confirmed' : 'placed';
     if ($a === 'accept') {
         if (!($prefs['online'] ?? true)) throw new RuntimeException('Go online to accept deliveries.');
-        if (db_val("SELECT 1 FROM orders WHERE rider_id=? AND order_status IN ('accepted','out_for_delivery')", [$rid])) throw new RuntimeException('Finish your active delivery first.');
         rider_order($r, $id, ['assigned']);
         db_exec("UPDATE orders SET order_status='accepted', accepted_at=NOW() WHERE order_id=?", [$id]);
     } elseif ($a === 'reject' || $a === 'cancel') {
         rider_order($r, $id, [$a === 'reject' ? 'assigned' : 'accepted']);
         db_exec('UPDATE orders SET order_status=?, rider_id=NULL, assigned_at=NULL, accepted_at=NULL WHERE order_id=?', [$ready, $id]);
+        $prefs['gone'][$id] = ['at'=>date('Y-m-d H:i:s'), 'why'=>$a === 'reject' ? 'You rejected this request' : "You cancelled: $text"];
+        $prefs['gone'] = array_slice($prefs['gone'], -50, null, true); kv_set("rider_prefs_$uid", $prefs);
         rider_alert("Rider {$r['full_name']} gave back order #$id. $text", 'order', $id); rider_free($rid);
     } elseif ($a === 'pickup') {
         rider_order($r, $id, ['accepted']);
         db_exec("UPDATE orders SET order_status='out_for_delivery', out_for_delivery_at=NOW() WHERE order_id=?", [$id]);
+        if (str_ends_with((string)db_val('SELECT u.email FROM users u JOIN orders o ON o.user_id=u.user_id WHERE o.order_id=?', [$id]), '@walkin.paila.invalid'))
+            rider_alert("Walk-in order #$id: phone the customer with delivery code " . paila_delivery_code($id), 'order', $id);
     } elseif ($a === 'deliver') {
         rider_order($r, $id, ['out_for_delivery']);
+        $try = kv_get("delivery_tries_$id"); if (time() - ($try['at'] ?? 0) > 900) $try = ['n'=>0];
+        if ($try['n'] >= 5) throw new RuntimeException('Too many wrong codes. Wait 15 minutes.');
+        if (!hash_equals(paila_delivery_code($id), (string)($b['code'] ?? ''))) {
+            kv_set("delivery_tries_$id", ['n'=>$try['n'] + 1, 'at'=>time()]); getDB()->commit(); // keep the count
+            throw new RuntimeException('Wrong code. Ask the customer for the 4-digit code on their order page.');
+        }
         db_exec("UPDATE orders SET order_status='delivered', delivered_at=NOW() WHERE order_id=?", [$id]); rider_free($rid);
         db_exec("UPDATE payments SET payment_status='paid', paid_at=NOW() WHERE order_id=? AND payment_method='cod' AND payment_status='pending'", [$id]); // rider collected the cash
     } elseif ($a === 'fail') { // same effects as the admin's "cancelled": reason, stock back, refund flag
-        $o = rider_order($r, $id, ['out_for_delivery']);
+        rider_order($r, $id, ['out_for_delivery']);
         db_exec("UPDATE orders SET order_status='cancelled', cancelled_at=NOW(), cancellation_reason=? WHERE order_id=?", [mb_substr($text, 0, 255), $id]);
         paila_flag_refund($id);
+        rider_alert("Delivery failed for order #$id. $text", 'order', $id); rider_free($rid);
+    } elseif ($a === 'returned') {
+        $o = rider_order($r, $id, ['cancelled']);
+        if (!$o['out_for_delivery_at'] || isset($prefs['returned'][$id])) throw new RuntimeException('This return is already recorded or not needed.');
         if (!$o['stock_restored']) {
             foreach (db_all('SELECT variant_id,quantity FROM order_items WHERE order_id=?', [$id]) as $i) {
                 $old = (int)db_val('SELECT stock_quantity FROM variant_location_stock WHERE variant_id=? AND service_area_id=? FOR UPDATE', [$i['variant_id'], $o['service_area_id']]);
@@ -102,9 +130,7 @@ function rider_action(array $r, array $b): void {
             }
             db_exec('UPDATE orders SET stock_restored=1 WHERE order_id=?', [$id]);
         }
-        rider_alert("Delivery failed for order #$id. $text", 'order', $id); rider_free($rid);
-    } elseif ($a === 'returned') {
-        rider_order($r, $id, ['cancelled']); $prefs['returned'][$id] = date('Y-m-d\TH:i:s'); kv_set("rider_prefs_$uid", $prefs);
+        $prefs['returned'][$id] = date('Y-m-d\TH:i:s'); kv_set("rider_prefs_$uid", $prefs);
         rider_alert("Package for order #$id returned to store", 'order', $id);
     } elseif ($a === 'location') {
         db_exec('UPDATE riders SET current_latitude=?, current_longitude=? WHERE rider_id=?', [(float)($b['lat'] ?? 0), (float)($b['lng'] ?? 0), $rid]);
@@ -115,18 +141,30 @@ function rider_action(array $r, array $b): void {
     } elseif ($a === 'profile') {
         $v = array_map(fn($x) => mb_substr(trim((string)$x), 0, 150), (array)($b['data'] ?? []));
         if (isset($v['name'])) {
+            if (mb_strlen($v['name']) < 2 || !preg_match('/^9\d{9}$/D', $v['phone'] ?? '')) throw new RuntimeException('Enter your name and a 10-digit phone number.');
             if (!filter_var($v['email'] ?? '', FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Enter a valid email.');
             if (db_val('SELECT 1 FROM users WHERE (email=? OR phone=?) AND user_id<>?', [$v['email'], $v['phone'], $uid])) throw new RuntimeException('That email or phone is already used.');
             db_exec('UPDATE users SET full_name=?, phone=?, email=? WHERE user_id=?', [$v['name'], $v['phone'], $v['email'], $uid]);
             db_exec('UPDATE riders SET phone=? WHERE rider_id=?', [$v['phone'], $rid]);
-        } else db_exec('UPDATE riders SET vehicle_type=?, vehicle_number=? WHERE rider_id=?', [mb_substr($v['type'] ?? '', 0, 50), mb_substr($v['no'] ?? '', 0, 50), $rid]);
+        } else {
+            $docs = rider_docs($uid); $extra = kv_get("rider_profile_$uid"); $changed = [];
+            // A changed vehicle, licence or insurance has to be verified by Admin again.
+            if (($v['no'] ?? '') !== (string)$r['vehicle_number'] || ($v['type'] ?? '') !== (string)$r['vehicle_type']) $changed['reg'] = ['no', $v['no'] ?? ''];
+            if (($v['lic'] ?? '') !== (($docs['dl']['no'] ?? '') ?: ($extra['lic'] ?? ''))) $changed['dl'] = ['no', $v['lic'] ?? ''];
+            if (($v['ins'] ?? '') !== (($docs['ins']['exp'] ?? '') ?: ($extra['ins'] ?? ''))) $changed['ins'] = ['exp', $v['ins'] ?? ''];
+            foreach ($changed as $k => [$field, $value]) if (isset($docs[$k])) { $docs[$k][$field] = $value; $docs[$k]['st'] = 'pending'; }
+            if ($changed && $docs) { db_exec('UPDATE rider_documents SET docs=? WHERE user_id=?', [json_encode($docs), $uid]); }
+            db_exec('UPDATE riders SET vehicle_type=?, vehicle_number=? WHERE rider_id=?', [mb_substr($v['type'] ?? '', 0, 50), mb_substr($v['no'] ?? '', 0, 50), $rid]);
+        }
         kv_set("rider_profile_$uid", array_intersect_key($v, array_flip(['dob','addr','lic','model','ins'])) + kv_get("rider_profile_$uid"));
     } elseif ($a === 'password') {
         $new = (string)($b['new'] ?? '');
         if (!password_verify((string)($b['current'] ?? ''), (string)db_val('SELECT password_hash FROM users WHERE user_id=?', [$uid]))) throw new RuntimeException('Current password is incorrect.');
         if (strlen($new) < 8) throw new RuntimeException('New password needs at least 8 characters.');
-        db_exec('UPDATE users SET password_hash=? WHERE user_id=?', [password_hash($new, PASSWORD_DEFAULT), $uid]);
+        db_exec('UPDATE users SET password_hash=?, remember_token=NULL, remember_token_expires=NULL WHERE user_id=?', [password_hash($new, PASSWORD_DEFAULT), $uid]);
+        $_SESSION['pw'] = sha1((string)db_val('SELECT password_hash FROM users WHERE user_id=?', [$uid])); // keep this device signed in
     } elseif ($a === 'logout') {
+        $prefs['online'] = false; kv_set("rider_prefs_$uid", $prefs);
         destroy_session();
     } elseif ($a === 'ticket') {
         if ($text === '') throw new RuntimeException('Write a message.');
@@ -166,12 +204,12 @@ try {
     }
     // Online time: add the gap between the page's regular refreshes while the rider is online.
     $uid = (int)$rider['user_id']; $t = kv_get("rider_time_$uid"); $gap = time() - ($t['seen'] ?? 0);
-    if ((kv_get("rider_prefs_$uid")['online'] ?? true) && $gap > 0 && $gap <= 60) $t['days'][date('Y-m-d')] = ($t['days'][date('Y-m-d')] ?? 0) + $gap;
+    if ((kv_get("rider_prefs_$uid")['online'] ?? true) && $gap > 0 && $gap <= 120) $t['days'][date('Y-m-d')] = ($t['days'][date('Y-m-d')] ?? 0) + $gap;
     $t['seen'] = time(); if (isset($t['days'])) $t['days'] = array_slice($t['days'], -40, null, true); kv_set("rider_time_$uid", $t);
     echo json_encode(['ok'=>true, 'state'=>rider_state($rider), 'tickets'=>safe_text(rider_tickets((int)$rider['user_id']))], JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $e) {
     try { getDB()->rollback(); } catch (Throwable) {}
-    $known = get_class($e) === 'RuntimeException';
+    $known = ($e instanceof RuntimeException && !$e instanceof mysqli_sql_exception) || $e instanceof InvalidArgumentException;
     if (!$known) error_log('PAILA rider: ' . $e->getMessage());
     http_response_code($known ? 409 : 500);
     echo json_encode(['ok'=>false, 'error'=>$known ? $e->getMessage() : 'Could not save. Please try again.']);

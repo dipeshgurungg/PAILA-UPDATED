@@ -13,7 +13,7 @@ function paila_status_label(string $s): string {
 /** Riders the Admin can offer for an order (same service area is checked again on save). */
 function paila_admin_riders(): array {
     return array_map(fn($r) => ['id' => (int) $r['rider_id'], 'name' => paila_ui_text($r['full_name']), 'area' => (int) $r['service_area_id'],
-        'online' => (bool) (json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', ['rider_prefs_' . $r['user_id']]), true)['online'] ?? true)],
+        'online' => rider_online((int) $r['user_id'])],
         db_all("SELECT r.rider_id,r.user_id,u.full_name,r.service_area_id FROM riders r JOIN users u ON u.user_id=r.user_id
                 WHERE r.rider_status IN ('available','busy') AND u.status='active' ORDER BY u.full_name"));
 }
@@ -25,7 +25,7 @@ function paila_admin_change_order(int $id, string $action, array $in, int $admin
     $ready = $confirmReady ? 'confirmed' : 'placed';
     $statuses = $confirmReady ? ['placed','confirmed','assigned','accepted','out_for_delivery','delivered','cancelled']
         : ['placed','assigned','accepted','out_for_delivery','delivered','cancelled'];
-    if($action==='assign'){$rider=(int)($in['rider_id']??0);if(!db_row("SELECT r.rider_id FROM riders r JOIN orders o ON o.order_id=? WHERE r.rider_id=? AND r.rider_status IN ('available','busy') AND r.service_area_id=o.service_area_id FOR UPDATE",[$id,$rider]))throw new RuntimeException('Choose an available rider serving this order location.');if(!(json_decode((string)db_val("SELECT s.setting_value FROM riders r JOIN app_settings s ON s.setting_key=CONCAT('rider_prefs_',r.user_id) WHERE r.rider_id=?",[$rider]),true)['online']??true))throw new RuntimeException('This rider is offline. Choose another rider.');if(!rider_docs_ok((int)db_val('SELECT user_id FROM riders WHERE rider_id=?',[$rider])))throw new RuntimeException('This rider\'s documents are not all verified.');if(!in_array(esewa_gate($id),['cod','paid'],true))throw new RuntimeException('eSewa payment is not verified.');$assigned=db_exec("UPDATE orders SET rider_id=?,order_status='assigned',assigned_at=NOW() WHERE order_id=? AND order_status=?", [$rider,$id,$ready]);if($assigned!==1)throw new RuntimeException('This order can no longer be assigned.');db_exec("UPDATE riders SET rider_status='busy' WHERE rider_id=?", [$rider]);admin_log((int)$u['user_id'],'assigned rider','order',$id,"Rider #$rider");}
+    if($action==='assign'){$rider=(int)($in['rider_id']??0);if(!db_row("SELECT r.rider_id FROM riders r JOIN orders o ON o.order_id=? WHERE r.rider_id=? AND r.rider_status IN ('available','busy') AND r.service_area_id=o.service_area_id AND EXISTS(SELECT 1 FROM users u WHERE u.user_id=r.user_id AND u.status='active') FOR UPDATE",[$id,$rider]))throw new RuntimeException('Choose an available rider serving this order location.');if(!rider_online((int)db_val('SELECT user_id FROM riders WHERE rider_id=?',[$rider])))throw new RuntimeException('This rider is offline. Choose another rider.');if(!rider_docs_ok((int)db_val('SELECT user_id FROM riders WHERE rider_id=?',[$rider])))throw new RuntimeException('This rider\'s documents are not all verified.');if(!in_array(esewa_gate($id),['cod','paid'],true))throw new RuntimeException('eSewa payment is not verified.');$assigned=db_exec("UPDATE orders SET rider_id=?,order_status='assigned',assigned_at=NOW() WHERE order_id=? AND order_status=?", [$rider,$id,$ready]);if($assigned!==1)throw new RuntimeException('This order can no longer be assigned.');db_exec("UPDATE riders SET rider_status='busy' WHERE rider_id=?", [$rider]);admin_log((int)$u['user_id'],'assigned rider','order',$id,"Rider #$rider");}
 elseif($action==='refund'){paila_confirm_refund($id,(int)$u['user_id']);}
 elseif($action==='status'){$status=$in['order_status']??'';if(!in_array($status,$statuses,true))throw new RuntimeException('Invalid order status.');$order=db_row('SELECT rider_id,service_area_id,stock_restored,order_status FROM orders WHERE order_id=? FOR UPDATE',[$id]);if(!$order)throw new RuntimeException('Order not found.');
 $next=['placed'=>['cancelled'],'confirmed'=>[],'assigned'=>[$ready,'cancelled'],'accepted'=>['out_for_delivery','cancelled'],'out_for_delivery'=>['delivered','cancelled']];
@@ -83,6 +83,9 @@ function paila_admin_orders(): array {
 }
 
 function paila_admin_notes(): array {
+    // Tell Admin once when a rider has not answered an assignment for 15 minutes.
+    db_exec("INSERT INTO admin_notifications(notification_type,title,entity_type,entity_id) SELECT 'rider_update',CONCAT('No rider response for order #',o.order_id),'order',o.order_id FROM orders o
+        WHERE o.order_status='assigned' AND o.assigned_at < NOW() - INTERVAL 15 MINUTE AND NOT EXISTS (SELECT 1 FROM admin_notifications n WHERE n.entity_type='order' AND n.entity_id=o.order_id AND n.title LIKE 'No rider response%' AND n.created_at>=o.assigned_at)");
     // Unread first, so the badge stays right up to 200 unread.
     $rows = db_all("SELECT n.notification_id, n.notification_type, n.title, n.entity_id, n.is_read, UNIX_TIMESTAMP(n.created_at) at, u.full_name, o.total_amount, o.payment_method, c.complaint_id
         FROM admin_notifications n

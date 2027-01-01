@@ -9,6 +9,7 @@ if (current_rider()) {
 
 $error   = $_GET['error'] ?? '';
 $message = '';
+// Forgotten passwords are reset by the Admin (Riders > Edit).
 if (($_GET['msg'] ?? '') === 'logged_out') {
     $message = 'You have been logged out successfully.';
 }
@@ -31,15 +32,11 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
 
     <!-- Mobile top bar (shown ≤640px only) -->
     <div class="mobile-nav">
-      <button class="hamburger" aria-label="Menu">&#9776;</button>
-      <div class="brand">
+            <div class="brand">
         <img src="../assets/images/logos/paila.png" alt="PAILA" />
         <span class="brand-name">PAILA</span>
       </div>
-      <div class="mobile-right">
-        <button class="lang-m">EN &#9662;</button>
-      </div>
-    </div>
+          </div>
 
     <!-- LEFT PANEL — promo image contains the full PAILA branding -->
     <div class="login-left">
@@ -48,15 +45,6 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
 
     <!-- RIGHT PANEL -->
     <div class="login-right">
-      <div class="login-top-bar">
-        <button class="lang-select" type="button">
-          EN
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-      </div>
-
       <div class="login-form-wrap">
         <h2>Welcome <span class="accent">Rider!</span></h2>
         <p class="subtitle">Login to your PAILA account</p>
@@ -116,22 +104,11 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
               <input type="checkbox" name="remember_me" checked />
               Remember me
             </label>
-            <a href="#" class="forgot-link" id="forgotLink">Forgot Password?</a>
           </div>
 
           <button type="submit" class="login-btn" id="loginSubmitBtn">Login</button>
 
-          <div class="or-divider">or continue with</div>
-
-          <button type="button" class="social-btn" onclick="window.location.href='../auth/google-login.php'">
-            <svg viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.87c2.27-2.09 3.56-5.17 3.56-8.87z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.4 7.4 0 0 1-11-3.9H1.08v3.09A12 12 0 0 0 12 24z"/>
-              <path fill="#FBBC05" d="M5.07 14.19a7.2 7.2 0 0 1 0-4.38V6.72H1.08a12 12 0 0 0 0 10.56z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42A11.85 11.85 0 0 0 12 0 12 12 0 0 0 1.08 6.72l3.99 3.09A7.16 7.16 0 0 1 12 4.75z"/>
-            </svg>
-            Continue with Google
-          </button>
+          <p class="create-account">Forgot your password? Ask the PAILA Admin to set a new one.</p>
 
           <p class="create-account">
             Not a rider?

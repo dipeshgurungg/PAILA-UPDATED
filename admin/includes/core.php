@@ -71,5 +71,11 @@ function rider_docs_ok(int $userId): bool {
     }
     return true;
 }
+function rider_active_orders(int $riderId): int { return (int)db_val("SELECT COUNT(*) FROM orders WHERE rider_id=? AND order_status IN ('assigned','accepted','out_for_delivery')", [$riderId]); }
+/** Online = the rider's switch is on and their dashboard checked in during the last 5 minutes. */
+function rider_online(int $userId): bool {
+    $kv = fn(string $k) => json_decode((string)db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$k]), true) ?: [];
+    return ($kv("rider_prefs_$userId")['online'] ?? true) && time() - ($kv("rider_time_$userId")['seen'] ?? 0) < 300;
+}
 function request_int(string $key): int { return filter_input(INPUT_POST, $key, FILTER_VALIDATE_INT) ?: 0; }
 

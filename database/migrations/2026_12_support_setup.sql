@@ -86,3 +86,103 @@ INSERT IGNORE INTO order_address_snapshots
 SELECT o.order_id,a.recipient_name,a.recipient_phone,a.province,a.district,a.city,a.ward_no,a.tole,a.street_address,a.address_detail,a.landmark,a.delivery_note,a.latitude,a.longitude
 FROM orders o JOIN addresses a ON a.address_id = o.address_id;
 
+ALTER TABLE complaints MODIFY priority VARCHAR(10) NULL;
+
+-- Subcategories: the Admin Categories page saves here.
+CREATE TABLE IF NOT EXISTS subcategories (
+  subcategory_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category_id    INT UNSIGNED NOT NULL,
+  name           VARCHAR(100) NOT NULL,
+  is_active      TINYINT(1) NOT NULL DEFAULT 1,
+  display_order  INT NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_subcategory_name (category_id, name),
+  CONSTRAINT fk_subcategory_category FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+ALTER TABLE products
+  ADD COLUMN IF NOT EXISTS subcategory_id INT UNSIGNED NULL,
+  ADD INDEX IF NOT EXISTS idx_products_subcategory (subcategory_id);
+
+-- The lists the storefront shows today (app/data/categories/*.json).
+INSERT IGNORE INTO subcategories (category_id, name, display_order)
+SELECT c.category_id, v.n, v.o FROM categories c JOIN (
+  SELECT 'Tech' cn, 'Laptops' n, 1 o
+  UNION ALL
+  SELECT 'Tech' cn, 'Tablets' n, 2 o
+  UNION ALL
+  SELECT 'Tech' cn, 'Audio' n, 3 o
+  UNION ALL
+  SELECT 'Tech' cn, 'Smart Devices' n, 4 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Sneakers' n, 1 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Sports Shoes' n, 2 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Formal Shoes' n, 3 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Sandals' n, 4 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Boots' n, 5 o
+  UNION ALL
+  SELECT 'Footwear' cn, 'Slippers' n, 6 o
+  UNION ALL
+  SELECT 'Bags' cn, 'Handbags' n, 1 o
+  UNION ALL
+  SELECT 'Bags' cn, 'Totes' n, 2 o
+  UNION ALL
+  SELECT 'Bags' cn, 'Duffels' n, 3 o
+  UNION ALL
+  SELECT 'Bags' cn, 'Backpacks' n, 4 o
+  UNION ALL
+  SELECT 'Bags' cn, 'Laptop Sleeves' n, 5 o
+  UNION ALL
+  SELECT 'Travel' cn, 'Duffels' n, 1 o
+  UNION ALL
+  SELECT 'Travel' cn, 'Bottles' n, 2 o
+  UNION ALL
+  SELECT 'Travel' cn, 'Cameras' n, 3 o
+  UNION ALL
+  SELECT 'Travel' cn, 'Accessories' n, 4 o
+  UNION ALL
+  SELECT 'Books' cn, 'Fiction' n, 1 o
+  UNION ALL
+  SELECT 'Books' cn, 'Non-Fiction' n, 2 o
+  UNION ALL
+  SELECT 'Books' cn, 'Kids' n, 3 o
+  UNION ALL
+  SELECT 'Books' cn, 'Academic' n, 4 o
+  UNION ALL
+  SELECT 'Furniture' cn, 'Sofas' n, 1 o
+  UNION ALL
+  SELECT 'Furniture' cn, 'Chairs' n, 2 o
+  UNION ALL
+  SELECT 'Furniture' cn, 'Living Room' n, 3 o
+) v ON v.cn = c.category_name
+WHERE NOT EXISTS (SELECT 1 FROM subcategories); -- only when empty, so deleted ones stay deleted
+
+-- Discounts: the Products page and storefront read this.
+CREATE TABLE IF NOT EXISTS product_deals (
+  deal_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id INT UNSIGNED NOT NULL UNIQUE,
+  category_id INT UNSIGNED NOT NULL,
+  discount_type ENUM('percentage','fixed') NOT NULL DEFAULT 'percentage',
+  discount_value DECIMAL(10,2) NOT NULL,
+  starts_at DATETIME NULL,
+  ends_at DATETIME NULL,
+  show_on_homepage TINYINT(1) NOT NULL DEFAULT 0,
+  is_enabled TINYINT(1) NOT NULL DEFAULT 1,
+  created_by INT UNSIGNED NULL,
+  updated_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_product_deals_active (is_enabled, starts_at, ends_at),
+  CONSTRAINT fk_product_deal_product FOREIGN KEY (product_id)
+    REFERENCES products(product_id) ON DELETE CASCADE,
+  CONSTRAINT fk_product_deal_category FOREIGN KEY (category_id)
+    REFERENCES categories(category_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_product_deal_creator FOREIGN KEY (created_by)
+    REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT fk_product_deal_updater FOREIGN KEY (updated_by)
+    REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT chk_product_deal_value CHECK (discount_value > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

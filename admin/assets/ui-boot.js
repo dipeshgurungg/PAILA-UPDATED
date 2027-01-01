@@ -22,7 +22,7 @@ document.addEventListener('click',function(e){if(e.target.closest('a[href="logou
     queue=queue.then(function(){ return fetch('api-state.php',{method:'POST',keepalive:body.length<60000,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body}); })
       .then(function(r){ if(!r.ok) return r.json().then(function(j){ throw new Error(j.error); }); }).catch(function(e){ saved.delete(k); console.error('Not saved: '+k,e); if(window.__T) window.__T(e.message||'Change not saved. Refresh and try again.','err'); });
   }
-  function held(s,k){ try{ return s===window.localStorage && /^paila\./.test(k) && !/^paila\.(theme|navTop|motion)$/.test(k); }catch(e){ return false; } }
+  function held(s,k){ try{ return s===window.localStorage && /^paila\./.test(k) && k!=='paila.navTop'; }catch(e){ return false; } }
   P.getItem=function(k){ return held(this,k) ? (mem.has(String(k))?mem.get(String(k)):null) : get.call(this,k); };
   P.setItem=function(k,v){ if(!held(this,k)) return set.call(this,k,v); k=String(k); v=String(v); if(seeding()&&saved.has(k)) return; mem.set(k,v); push(k,v); };
   P.removeItem=function(k){ if(!held(this,k)) return del.call(this,k); k=String(k); if(seeding()&&saved.has(k)) return; mem.delete(k); if(saved.has(k)) push(k,null); };

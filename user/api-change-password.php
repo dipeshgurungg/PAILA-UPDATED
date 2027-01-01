@@ -20,6 +20,7 @@ if (!$row || !password_verify($current, $row['password_hash'])) {
 }
 
 $hash = password_hash($new, PASSWORD_BCRYPT, ['cost' => 12]);
-db_exec('UPDATE users SET password_hash = ? WHERE user_id = ?', [$hash, $userId]);
+db_exec('UPDATE users SET password_hash = ?, remember_token = NULL, remember_token_expires = NULL WHERE user_id = ?', [$hash, $userId]);
+$_SESSION['pw'] = sha1($hash); // keep this device signed in
 
 echo json_encode(['ok' => true]);

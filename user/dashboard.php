@@ -1423,6 +1423,10 @@ $dashboardData = [
         '<div class="pd-card pt-side">' +
           '<img class="pt-art" src="../assets/images/misc/delivery-rider.jpg" width="510" height="191" alt="">' +
           '<h4>Delivery Details</h4><div class="pt-addr">' + ic("pin") + '<div><b>Delivery Address</b><p>' + ((o.shipLines || []).filter(Boolean).map(esc).join("<br>") || esc(o.address || "\u2014")) + '</p></div></div>' +
+          (o.code && !cancelled && o.status !== "delivered" ? '<div style="margin:14px 0;padding:16px;border-radius:16px;background:#eef3ff;border:1px solid #cfdcff;color:#0a1b45;text-align:center">' +
+            '<div style="font-weight:700">Your delivery code</div><div role="img" aria-label="Delivery code ' + esc(o.code.split("").join(" ")) + '" style="display:flex;justify-content:center;gap:8px;margin:12px 0">' +
+            o.code.split("").map(function (n) { return '<span style="width:48px;height:58px;display:grid;place-items:center;border-radius:12px;background:#fff;border:2px solid #0b47f5;color:#0b47f5;font-size:30px;font-weight:800">' + esc(n) + '</span>'; }).join("") +
+            '</div><div style="font-size:13px;color:#5f6c8c">Share it with the rider only after you receive your package.</div></div>' : '') +
           riderCard(o.rider) +
           (o.address ? '<a class="pd-btn pd-btn-outline pt-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((o.shipLines || []).slice(1).filter(Boolean).join(", ") || o.address) + '">' + ic("map") + 'View on Map</a>' : '') +
         '</div>' +
@@ -1491,8 +1495,8 @@ $dashboardData = [
       ORDERS.forEach(function (o) {
         var d = res.details[o.order_id];
         if (!d) return;
-        var moved = JSON.stringify(d.rider) !== JSON.stringify(o.rider);
-        o.times = d.times; o.rider = d.rider;
+        var moved = JSON.stringify(d.rider) !== JSON.stringify(o.rider) || (d.code || null) !== (o.code || null);
+        o.times = d.times; o.rider = d.rider; o.code = d.code;
         if (moved && TRACKED_ORDER === o) renderTracking();
       });
       ORDERS.forEach(function (o) { var s = res.statuses[o.order_id]; if (s && s !== o.status) { o.status = s; changed.push(o); } });
@@ -1506,6 +1510,7 @@ $dashboardData = [
     }).catch(function () {}).then(function () { polling = false; });
   }
   setInterval(pollStatus, 10000);
+  pollStatus(); // show the delivery code without waiting for the first interval
   document.addEventListener("visibilitychange", pollStatus);
 
   /* Real PAILA product card — same markup/classes as index.html's

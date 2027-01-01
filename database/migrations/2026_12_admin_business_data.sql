@@ -236,7 +236,10 @@ CREATE TABLE IF NOT EXISTS product_deals (
 
 ALTER TABLE complaints
   ADD COLUMN IF NOT EXISTS support_category VARCHAR(80) NOT NULL DEFAULT 'General',
-  ADD COLUMN IF NOT EXISTS priority ENUM('low','medium','high') NOT NULL DEFAULT 'medium';
+  ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NULL;
+ALTER TABLE complaints MODIFY priority VARCHAR(10) NULL;
+
+CREATE TABLE IF NOT EXISTS stock_movements (stock_movement_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,variant_id INT UNSIGNED NOT NULL,service_area_id INT UNSIGNED NOT NULL,quantity_change INT NOT NULL,previous_quantity INT UNSIGNED NOT NULL,new_quantity INT UNSIGNED NOT NULL,reason ENUM('adjustment','order_placed','order_cancelled','initial') NOT NULL,order_id INT UNSIGNED NULL,admin_user_id INT UNSIGNED NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX idx_stock_movement_variant_area (variant_id,service_area_id,created_at),FOREIGN KEY (variant_id) REFERENCES product_variants(variant_id) ON DELETE RESTRICT,FOREIGN KEY (service_area_id) REFERENCES service_areas(service_area_id) ON DELETE RESTRICT,FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE SET NULL,FOREIGN KEY (admin_user_id) REFERENCES users(user_id) ON DELETE SET NULL) ENGINE=InnoDB;
 
 ALTER TABLE stock_movements
   MODIFY reason ENUM('adjustment','order_placed','order_cancelled','initial','purchase_received') NOT NULL;
@@ -264,6 +267,10 @@ ALTER TABLE suppliers
   ADD COLUMN IF NOT EXISTS quality_remarks VARCHAR(1000) NULL,
   ADD COLUMN IF NOT EXISTS internal_notes TEXT NULL;
 
+-- Both migrations create `suppliers`; make either order end with the columns the app reads.
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS name VARCHAR(150) NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS supplier_name VARCHAR(150) NOT NULL DEFAULT '';
+ALTER TABLE suppliers MODIFY supplier_name VARCHAR(150) NOT NULL DEFAULT '';
+
 UPDATE suppliers SET street_address=address WHERE street_address IS NULL AND address IS NOT NULL;
 
 ALTER TABLE admin_expenses
@@ -274,5 +281,5 @@ ALTER TABLE admin_expenses
   ADD COLUMN IF NOT EXISTS updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
 
 ALTER TABLE admin_expenses
-  ADD CONSTRAINT fk_admin_expense_area FOREIGN KEY (service_area_id)
+  ADD FOREIGN KEY IF NOT EXISTS fk_admin_expense_area (service_area_id)
     REFERENCES service_areas(service_area_id) ON DELETE SET NULL;
