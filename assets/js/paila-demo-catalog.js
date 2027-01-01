@@ -84,7 +84,7 @@
   var money = function (p) { return rs(sale(p)); };
   function price(el, p) { if (!el) return; var h = money(p) + (sale(p) < p.price ? ' <del style="opacity:.55;font-size:.8em">' + rs(p.price) + '</del>' : ''); if (el.dataset.pa !== h) { el.dataset.pa = h; el.innerHTML = h; } }
   var url = function (p) { return p.pid ? 'product.php?id=' + p.pid : 'product.php?demo=' + p.i; };
-  var img = function (p) { return ((p.vimg || []).filter(Boolean)[0] || p.img || p.thumb || (p.imgs || [])[0] || '').replace(/^\.\.\//, ''); };
+  var img = function (p) { return ((p.vimg || []).filter(Boolean)[0] || p.img || p.thumb || (p.imgs || [])[0] || 'assets/images/logos/paila-mark.png').replace(/^\.\.\//, ''); };
   function set(el, v) { if (el && el.textContent !== v) el.textContent = v; }
   function src(el, v) { if (el && v && el.getAttribute('src') !== v) el.setAttribute('src', v); }
 

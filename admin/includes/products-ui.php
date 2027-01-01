@@ -3,14 +3,39 @@
 require_once __DIR__ . '/core.php';
 require_once __DIR__ . '/../../config/product_catalog.php';
 
+/** The Admin product list. Every screen uses it, so stock and the #product-N link numbers always agree. */
+function paila_admin_products(): array
+{
+    $gone = setting_json('deleted_products');
+    $list = array_values(array_filter(paila_catalog('../'), fn($p) => in_array($p['cat'], ['Footwear', 'Bags', 'Travel', 'Tech', 'Furniture', 'Books'], true) && !in_array($p['pid'], $gone, true)));
+    foreach ($list as $i => &$p) $p['i'] = $i;
+    return $list;
+}
+
+/** Colour/city stock rows at or below the low-stock setting, one line per product, emptiest first. */
+function paila_stock_alerts(array $products): array
+{
+    $limit = (int) (db_val("SELECT setting_value FROM app_settings WHERE setting_key='low_stock_threshold'") ?? 5);
+    $byId = array_column($products, null, 'pid');
+    $out = [];
+    foreach (db_all("SELECT v.product_id, v.color_name, s.city_name, COALESCE(l.stock_quantity,0) q
+        FROM product_variants v JOIN service_areas s ON s.status='active'
+        LEFT JOIN variant_location_stock l ON l.variant_id=v.variant_id AND l.service_area_id=s.service_area_id
+        WHERE v.is_active=1 AND COALESCE(l.stock_quantity,0)<=? ORDER BY q, s.service_area_id", [$limit]) as $r) {
+        $p = $byId[(int) $r['product_id']] ?? null;
+        if (!$p || $p['status'] !== 'active') continue;
+        if (isset($out[$p['pid']])) { $out[$p['pid']]['more']++; continue; }
+        $out[$p['pid']] = ['i' => $p['i'], 'name' => $p['name'], 'thumb' => $p['thumb'], 'qty' => (int) $r['q'], 'more' => 0,
+            'where' => trim(str_replace(['<', '>'], '', (string) $r['color_name']) . ' · ' . $r['city_name'], ' ·')];
+    }
+    return array_values($out);
+}
+
 function paila_serve_products_ui(): never
 {
     admin_user();
-    // The form only knows these six categories.
-    $known = ['Footwear', 'Bags', 'Travel', 'Tech', 'Furniture', 'Books'];
-    $products = array_values(array_filter(paila_catalog('../'), fn($p) => in_array($p['cat'], $known, true)));
-    foreach ($products as $i => &$p) $p['i'] = $i;
-    unset($p);
+    // The form only knows the six storefront categories.
+    $products = paila_admin_products();
 
     // Stock activity for the Manage Inventory screen.
     $kinds = ['adjustment' => 'Manual adjustment', 'order_placed' => 'Order placed', 'order_cancelled' => 'Order cancelled', 'initial' => 'Initial stock'];
@@ -27,10 +52,6 @@ function paila_serve_products_ui(): never
     foreach ($products as $p)
         foreach ($p['vcol'] as $k => $name)
             if (!in_array($name, $builtIn, true)) $colors[$name] = [$name, $p['vhex'][$k] ?: '#8A93A6'];
-
-    $products = array_values(array_filter($products, fn($p) => !in_array($p['pid'], setting_json('deleted_products'), true)));
-    foreach ($products as $i => &$p) $p['i'] = $i;
-    unset($p);
 
     $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
     $js = 'window.PAILA_CSRF=' . json_encode(admin_csrf_token()) . ';window.PAILA_AREAS=' . json_encode($areaIds) . ';';

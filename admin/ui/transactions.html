@@ -812,47 +812,7 @@ function nowIso(){var d=new Date();return ymd(d)+'T'+p2(d.getHours())+':'+p2(d.g
 function fmt(iso){var d=new Date(iso),h=d.getHours(),t=p2(h%12||12)+':'+p2(d.getMinutes())+' '+(h>=12?'PM':'AM'),md=M[d.getMonth()]+' '+d.getDate();return{d:md+', '+d.getFullYear(),t:t,s:md+', '+t}}
 
 /* ---------- sample data (demonstration only) ---------- */
-var CU=[['CUS-1021','Dinesh Karki','9841234567','dinesh.karki@example.com','Traffic Chowk, Butwal-8, Rupandehi'],['CUS-1034','Sujal KC','9851098123','sujal.kc@example.com','Baneshwor-10, Kathmandu'],['CUS-1042','Anita Shrestha','9803345512','anita.shrestha@example.com','Lakeside-6, Pokhara'],['CUS-1057','Rohan Thapa','9862017745','rohan.thapa@example.com','Devinagar-11, Butwal'],['CUS-1063','Sabina Gurung','9846552201','sabina.gurung@example.com','Bagar-4, Pokhara'],['CUS-1078','Prabin Adhikari','9856123478','prabin.adhikari@example.com','Narayangadh-3, Chitwan'],['CUS-1085','Nirmala Poudel','9815066342','nirmala.poudel@example.com','Tilottama-5, Rupandehi'],['CUS-1092','Kiran Basnet','9867453109','kiran.basnet@example.com','Koteshwor-32, Kathmandu'],['CUS-1104','Mina Chaudhary','9825188764','mina.chaudhary@example.com','Tulsipur-2, Dang'],['CUS-1116','Sagar Oli','9844029981','sagar.oli@example.com','Bharatpur-3, Chitwan'],['CUS-1123','Pooja Khadka','9812277530','pooja.khadka@example.com','Bhairahawa-7, Rupandehi'],['CUS-1131','Bibek Magar','9849310246','bibek.magar@example.com','Hetauda-9, Makwanpur']];
-var RD={BG:['RDR-201','Bikash Gurung','9812345001'],ST:['RDR-204','Suman Tamang','9812345004'],PO:['RDR-207','Prakash Oli','9812345007'],RP:['RDR-209','Rajan Pun','9812345009']};
-/* ev keys: pl placed, pc payment confirmed (eSewa), pf payment failed (eSewa), pr processing, of out for delivery, dl delivered, ca cancelled, df delivery failed, cc cash collected (COD) */
-function T(n,o,ci,m,amt,ev,x){x=x||{};var c=CU[ci],e={};for(var k in ev)e[k]=ts(ev[k]);
-  var t={id:'TXN-'+n,orderId:'PAI-'+o,cust:{id:c[0],name:c[1],phone:c[2],email:c[3]},address:c[4],method:m,amount:amt,ev:e,demo:true};
-  if(x.r)t.rider={id:RD[x.r][0],name:RD[x.r][1],phone:RD[x.r][2]};if(x.why)t.why=x.why;return t}
-function seed(){var E='eSewa',C='COD';return{v:1,tx:[
- T(48201,12543,0,E,2450,{pl:'05-31 10:24',pc:'05-31 10:26',pr:'05-31 11:05',of:'05-31 14:10',dl:'05-31 17:20'},{r:'PO'}),
- T(48202,12544,1,E,1299,{pl:'05-31 09:12',pc:'05-31 09:14',pr:'05-31 09:50'}),
- T(48203,12541,2,E,5890,{pl:'05-30 18:02',pc:'05-30 18:04',pr:'05-30 18:40',of:'05-31 10:15'},{r:'ST'}),
- T(48204,12538,3,E,899,{pl:'05-29 13:20',pc:'05-29 13:22',pr:'05-29 14:00',of:'05-30 10:05',dl:'05-30 12:48'},{r:'BG'}),
- T(48205,12545,4,E,3200,{pl:'05-31 11:40'},{why:'Customer was sent to eSewa; no confirmation has been received yet.'}),
- T(48206,12539,5,E,1750,{pl:'05-30 20:15'},{why:'Customer was sent to eSewa; no confirmation has been received yet.'}),
- T(48207,12535,7,E,4599,{pl:'05-30 16:02',pf:'05-30 16:04'},{why:'Payment was declined on eSewa.'}),
- T(48208,12531,8,E,2199,{pl:'05-28 21:30',pf:'05-28 21:33'},{why:'The eSewa session timed out before the payment completed.'}),
- T(48209,12526,9,E,1999,{pl:'05-26 11:10',pc:'05-26 11:12',pr:'05-26 12:00',ca:'05-26 15:30'},{why:'Cancelled by the customer before dispatch.'}),
- T(48210,12529,10,E,3499,{pl:'05-27 16:45',pc:'05-27 16:47',ca:'05-27 17:20'},{why:'Cancelled by the customer.'}),
- T(48211,12533,11,E,2750,{pl:'05-29 09:05',pc:'05-29 09:07',pr:'05-29 09:45',ca:'05-29 11:00'},{why:'Cancelled by PAILA: item out of stock.'}),
- T(48212,12524,0,E,1299,{pl:'05-25 14:00',pc:'05-25 14:02',ca:'05-25 14:40'},{why:'Cancelled by the customer.'}),
- T(48213,12518,2,E,799,{pl:'05-22 10:15',pc:'05-22 10:17',pr:'05-22 11:00',of:'05-23 09:30',dl:'05-23 13:05'},{r:'BG'}),
- T(48214,12515,6,E,1499,{pl:'05-20 15:40',pc:'05-20 15:42',pr:'05-20 16:20',of:'05-21 10:00',dl:'05-21 14:30'},{r:'ST'}),
- T(48215,12509,5,E,6750,{pl:'05-18 12:05',pc:'05-18 12:07',pr:'05-18 12:50',of:'05-19 09:40',dl:'05-19 15:10'},{r:'PO'}),
- T(48216,12502,9,E,1150,{pl:'04-29 19:20',pc:'04-29 19:22',pr:'04-30 08:30',of:'04-30 11:00',dl:'04-30 14:25'},{r:'RP'}),
- T(48217,12498,1,E,8990,{pl:'05-12 10:00',pc:'05-12 10:03',pr:'05-12 10:45',of:'05-13 09:20',dl:'05-13 13:55'},{r:'BG'}),
- T(48218,12546,6,C,1750,{pl:'05-31 12:30'}),
- T(48219,12542,10,C,980,{pl:'05-31 08:45',pr:'05-31 09:30'}),
- T(48220,12537,11,C,3299,{pl:'05-30 17:50',pr:'05-31 08:20',of:'05-31 13:40'},{r:'RP'}),
- T(48221,12534,4,C,2640,{pl:'05-30 11:05',pr:'05-30 12:00',of:'05-31 10:30',dl:'05-31 15:05'},{r:'ST'}),
- T(48222,12536,7,C,2150,{pl:'05-31 10:24',pr:'05-31 11:05',of:'05-31 14:10',dl:'05-31 17:20',cc:'05-31 17:22'},{r:'BG'}),
- T(48223,12527,8,C,4350,{pl:'05-26 13:15',pr:'05-26 14:00',of:'05-27 10:30',dl:'05-27 12:40',cc:'05-27 12:42'},{r:'PO'}),
- T(48224,12519,3,C,1260,{pl:'05-22 18:00',pr:'05-23 09:00',of:'05-23 12:15',dl:'05-23 14:50',cc:'05-23 14:52'},{r:'RP'}),
- T(48225,12512,0,C,5499,{pl:'05-18 11:30',pr:'05-18 13:00',of:'05-19 10:10',dl:'05-19 13:20',cc:'05-19 13:24'},{r:'PO'}),
- T(48226,12530,9,C,1899,{pl:'05-28 15:10',pr:'05-28 16:00',ca:'05-29 09:20'},{why:'Cancelled by the customer before dispatch.'}),
- T(48227,12547,2,C,740,{pl:'05-31 13:02',ca:'05-31 13:09'},{why:'Cancelled by the customer right after placing.'}),
- T(48228,12532,5,C,3150,{pl:'05-29 10:20',pr:'05-29 11:00',of:'05-30 14:00',df:'05-30 16:45'},{r:'RP',why:'Customer was unreachable after three call attempts.'}),
- T(48229,12521,1,C,2290,{pl:'05-24 12:00',pr:'05-24 13:10',of:'05-25 10:00',dl:'05-25 13:40'},{r:'BG'})],
- rf:[{id:'RFD-9001',tx:'TXN-48209',amount:1999,method:'eSewa',ref:'DEMO-RFD-9001',at:ts('05-26 18:10'),status:'Completed'},
- {id:'RFD-9002',tx:'TXN-48210',amount:3499,method:'eSewa',ref:null,at:ts('05-27 17:45'),status:'Processing'},
- {id:'RFD-9003',tx:'TXN-48212',amount:1299,method:'eSewa',ref:null,at:ts('05-25 15:10'),status:'Failed'},
- {id:'RFD-9004',tx:'TXN-48213',amount:300,method:'eSewa',ref:'DEMO-RFD-9004',at:ts('05-25 11:20'),status:'Completed'},
- {id:'RFD-9005',tx:'TXN-48214',amount:1499,method:'eSewa',ref:'DEMO-RFD-9005',at:ts('05-24 16:00'),status:'Completed'}]}}
+function seed(){return {v:1,tx:[],rf:[]}}
 
 var DB, S={q:'',pay:'all',st:'all',range:'all',from:'',to:'',sort:'new',card:null,page:1};
 function load(){return DB||{v:1,rf:[],tx:[]}}

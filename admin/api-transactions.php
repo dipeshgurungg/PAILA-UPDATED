@@ -1,6 +1,7 @@
 <?php
 // Read-only: payment state comes from the order and payment code, never from this page.
 require_once __DIR__ . '/includes/core.php';
+require_once __DIR__ . '/../config/order.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode(admin_safe($d), JSON_INVALID_UTF8_SUBSTITUTE); exit; }
@@ -27,7 +28,7 @@ try {
         foreach (['pr' => 'accepted_at', 'of' => 'out_for_delivery_at', 'dl' => 'delivered_at', 'ca' => 'cancelled_at'] as $k => $col)
             if ($o[$col]) $ev[$k] = $iso($o[$col]);
         $id = 'TXN-' . $o['order_id'];
-        $t = ['id' => $id, 'orderId' => 'PAI-' . $o['order_id'], 'method' => $esewa ? 'eSewa' : 'COD', 'amount' => (float) $o['amount'], 'ev' => $ev,
+        $t = ['id' => $id, 'orderId' => paila_order_no((int) $o['order_id']), 'method' => $esewa ? 'eSewa' : 'COD', 'amount' => (float) $o['amount'], 'ev' => $ev,
             'cust' => ['id' => 'CUS-' . $o['user_id'], 'name' => $o['recipient_name'] ?: $o['full_name'], 'phone' => (string) ($o['recipient_phone'] ?: $o['phone']), 'email' => (string) $o['email']],
             'address' => implode(', ', array_filter([$o['street_address'], $o['city']])), 'esewaRef' => (string) $o['transaction_id'], 'why' => (string) ($o['cancellation_reason'] ?? '')];
         if ($o['rider_name']) $t['rider'] = ['id' => 'RDR-' . $o['rider_id'], 'name' => $o['rider_name'], 'phone' => (string) $o['rider_phone']];

@@ -1,6 +1,7 @@
 <?php
 // Cancellations and manual eSewa refund records. No money is moved from here.
 require_once __DIR__ . '/includes/core.php';
+require_once __DIR__ . '/../config/order.php';
 require_once __DIR__ . '/../config/support.php';
 require_once __DIR__ . '/includes/returns-data.php';
 header('Content-Type: application/json');
@@ -48,7 +49,7 @@ try {
         FROM orders o JOIN payments p ON p.order_id=o.order_id JOIN users c ON c.user_id=o.user_id LEFT JOIN addresses a ON a.address_id=o.address_id
         WHERE o.order_status='cancelled' ORDER BY o.cancelled_at DESC") as $o) {
         $iso = fn($v) => $v ? str_replace(' ', 'T', $v) : null;
-        $oid = 'PAI-' . $o['order_id']; $cid = 'CUS-' . $o['user_id']; $amt = (float) $o['amount'];
+        $oid = paila_order_no((int) $o['order_id']); $cid = 'CUS-' . $o['user_id']; $amt = (float) $o['amount'];
         $done = $o['payment_status'] === 'refunded'; $due = !$done && $o['refund_due_at'];
         $customers[$cid] = ['id' => $cid, 'name' => $o['full_name'], 'phone' => (string) $o['phone'], 'email' => $o['email'], 'address' => implode(', ', array_filter([$o['street_address'], $o['city']]))];
         $orders[$oid] = ['id' => $oid, 'customerId' => $cid, 'date' => $iso($o['placed_at']), 'payment' => $o['payment_method'] === 'esewa' ? 'eSewa' : 'COD',

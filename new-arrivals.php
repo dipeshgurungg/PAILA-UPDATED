@@ -16,8 +16,8 @@ $n = count($items);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New Arrivals | PAILA</title>
-<link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
-<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20261230">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
+<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20270113">
 <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223">
 </head>
 <body class="pa-page">
@@ -26,7 +26,7 @@ $n = count($items);
   <nav class="pa-links" aria-label="Quick links"><a href="wishlist.php">Wishlist</a><a href="cart.php">Cart</a></nav>
 </header>
 <main class="pa-main">
-  <nav class="pa-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">New Arrivals</span></nav>
+  <script src="assets/js/paila-from-home.js?v=20270101"></script><a class="paila-back paila-back-trail" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a><nav class="pa-crumbs paila-trail" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">New Arrivals</span></nav>
   <h1 class="pa-h1">New Arrivals</h1>
   <p class="pa-count"><?= $n ?> product<?= $n === 1 ? '' : 's' ?></p>
   <?php if ($n === 0): ?>
@@ -40,7 +40,6 @@ $n = count($items);
 <script src="assets/js/paila-toast.js?v=20261231e"></script>
 <script src="assets/js/paila-shop.js?v=20261221"></script>
 <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
-<script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261235"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20270102"></script></body>
 </html>

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/core.php';
 admin_user();
-// Loads no demo scripts on purpose: ui-demo-data.js can clear paila.* keys.
+// Exports the old browser-stored records.
 ?><!doctype html><meta charset="utf-8"><title>Export browser data</title>
 <p><button id="b">Download this browser's PAILA data</button> <span id="s"></span></p>
 <script>

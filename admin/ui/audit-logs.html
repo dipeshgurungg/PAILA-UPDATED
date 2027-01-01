@@ -937,17 +937,7 @@ var T=[
  ['Create','System','Low','other',function(){ return 'Issued an API token to a courier partner'; }],
  ['Update','System','Info','other',function(){ return 'Checked the payment gateway status'; }]
 ];
-function seed(){ var s=20261109, R=function(){ s=(s*1664525+1013904223)%4294967296; return s/4294967296; }, d0=new Date(), L=[], i, h=function(){ return 'sess_'+Math.floor(R()*0xffffffff).toString(16).padStart(8,'0'); };
-  d0.setHours(0,0,0,0); var Y0=+d0-864e5, at=function(day,hh,mm){ return Y0+day*864e5+(hh*60+mm)*6e4; };
-  /* the first rows are the ones from the design, dated yesterday so they are never in the future */
-  [[at(0,14,45),'Admin','Update','Orders','Info','user','Order status changed to Delivered','192.168.1.1'],[at(0,13,32),'Demo Admin 1','Create','Products','Low','user','New product "Wireless Earbuds" added','192.168.1.5'],[at(0,12,20),'Demo Admin 2','Delete','Customers','High','user','Customer #CUST-1042 deleted','192.168.1.12'],[at(0,11,15),'Admin','Login','Auth','Info','security','Admin logged in','192.168.1.3'],[at(0,10,50),'Demo Admin 2','Update','Riders','Info','user','Rider status updated to Active','192.168.1.8'],
-   [at(0,10,42),'Admin','Update','Orders','High','user','Changed the delivery address for order #ORD-10482.','192.168.1.105','24 Main Street','86 Park Avenue','LOG-2026-00482','sess_7f3e9d2a'],[at(0,9,15),'Demo Admin 1','Create','Products','Low','user','Added new product "Wireless Earbuds".'],[at(0,8,20),'Demo Admin 2','Delete','Customers','Medium','user','Removed customer #CUST-10423.'],[at(-1,16,12),'Demo Admin 1','Login','Auth','Info','security','Admin logged in.'],[at(-1,15,45),'Demo Admin 2','Update','Riders','Info','user','Rider status updated to active.'],
-   [at(-1,15,15),'Admin','Login','Auth','Info','security','Admin logged in','192.168.1.102'],[at(-2,11,20),'Admin','Create','Products','Low','user','Added new product "Wireless Earbuds".','10.0.0.24']].forEach(function(e){ var u=ufind(e[1]); L.push({id:e[10]||'',ts:e[0],user:e[1],role:u[1],act:e[2],mod:e[3],sev:e[4],kind:e[5],d:e[6],prev:e[8]||'',next:e[9]||'',ip:e[7]||u[2],dev:u[3],ses:e[11]||h()}); });
-  var byKind=function(k){ return T.filter(function(x){ return x[3]===k; }); }, others=USERS.slice(1);
-  function gen(n,k,who){ var tp=byKind(k); for(var j=0;j<n;j++){ var t=tp[Math.floor(R()*tp.length)], u=who||others[Math.floor(R()*others.length)], r=Math.floor(R()*50)+500, age=27*864e5*(1-Math.sqrt(R())), ip=k==='security'&&/failed/.test(t[4](0,''))?'203.0.113.'+Math.floor(R()*200+10):u[2];
-    L.push({id:'',ts:at(-1,15,0)-age,user:u[0],role:u[1],act:t[0],mod:t[1],sev:t[2],kind:k,d:t[4](r,u[0]),prev:t[5]||'',next:t[6]||'',ip:ip,dev:u[3],ses:h()}); } }
-  gen(16,'user',USERS[0]); gen(5,'security',USERS[0]); gen(8405,'user'); gen(1002,'security'); gen(2140,'system'); gen(1000,'other');
-  L.sort(function(a,b){ return a.ts-b.ts; }); var n=1000, y=new Date().getFullYear(); L.forEach(function(l){ if(!l.id) l.id='LOG-'+y+'-'+String(n++).padStart(5,'0'); }); L.reverse(); return L; }
+function seed(){ return []; }
 /* actions the admin really performed in the other pages (written to paila.audit.v1), newest first, shown above the sample history */
 function realLogs(){ var a=[]; try{ a=JSON.parse(localStorage.getItem('paila.audit.v1')||'[]'); }catch(e){} var u=USERS[0], y=new Date().getFullYear();
   return a.map(function(x,i){ var d=x.act==='Delete'||x.act==='Export'; return {id:'LOG-'+y+'-A'+String(a.length-i).padStart(4,'0'),ts:x.ts,user:u[0],role:u[1],act:x.act,mod:x.mod,sev:d?'Medium':(x.act==='Create'?'Low':'Info'),kind:'user',d:x.d,prev:'',next:'',ip:u[2],dev:u[3],ses:'sess_live'}; }); }

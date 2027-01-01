@@ -894,68 +894,12 @@ var DB=(function(){
  function reset(){ return get(); }
 
  /* ---------- sample data ---------- */
- var RIDERS=[{id:'RD-01',name:'Ramesh Basnet',hub:'Pokhara',availability:'Available'},{id:'RD-02',name:'Kiran Magar',hub:'Pokhara',availability:'Available'},{id:'RD-03',name:'Suresh Poudel',hub:'Kathmandu',availability:'Available'},{id:'RD-04',name:'Nabin Khadka',hub:'Kathmandu',availability:'Offline'},{id:'RD-05',name:'Dil Bahadur Rana',hub:'Butwal',availability:'Available'},{id:'RD-06',name:'Anil Chaudhary',hub:'Butwal',availability:'Available'}];
- var CUST=[['CUS-1001','Dipesh Gurung','+977 9812345678','dipesh.gurung@example.com','Pokhara-16, Kaski'],['CUS-1002','Roshan Tamang','+977 9841223344','roshan.tamang@example.com','Baneshwor, Kathmandu'],['CUS-1003','Sujan Rai','+977 9851098765','sujan.rai@example.com','Bharatpur, Chitwan'],['CUS-1004','Anjali Shrestha','+977 9860123456','anjali.shrestha@example.com','Main Road, Biratnagar'],['CUS-1005','Sagar Thapa','+977 9801234567','sagar.thapa@example.com','Traffic Chowk, Butwal'],['CUS-1006','Prabina Karki','+977 9846789012','prabina.karki@example.com','Lakeside, Pokhara'],['CUS-1007','Bikash Adhikari','+977 9818765432','bikash.adhikari@example.com','Koteshwor, Kathmandu'],['CUS-1008','Mina Gurung','+977 9863344556','mina.gurung@example.com','Nayabazar, Pokhara']].map(function(c){ return {id:c[0],name:c[1],phone:c[2],email:c[3],address:c[4]}; });
- var PROD=[['Nike Air Force 1','White · 42',2500],['Wireless Earbuds Pro','Black',3200],['Leather Backpack','Brown',4800],['Smart Watch S2','Silver',6500],['Travel Duffel 40L','Navy',3900],['Running Shoes','Grey · 43',5200],['Office Chair Mesh','Black',7800],['Bluetooth Speaker','Blue',2900]];
+ var RIDERS=[];
+ var CUST=[];
+ var PROD=[];
  function evSvg(i,label,c){ var s='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480"><rect width="480" height="480" fill="'+c+'"/><rect x="90" y="150" width="300" height="190" rx="22" fill="rgba(255,255,255,.55)"/><circle cx="170" cy="245" r="34" fill="rgba(0,0,0,.18)"/><path d="M230 300l60-70 50 70z" fill="rgba(0,0,0,.2)"/><text x="240" y="410" font-family="Arial" font-size="26" text-anchor="middle" fill="#334155">'+label+' · sample photo '+i+'</text></svg>'; return 'data:image/svg+xml;utf8,'+encodeURIComponent(s); }
 
- function seed(){
-  var base=Date.now(), d={v:1,customers:CUST,riders:RIDERS,orders:{},returns:[],cancels:[]}, k=0;
-  function T(days,h){ return new Date(base-days*864e5+(h||0)*36e5).toISOString(); }
-  function mkOrder(ci,pi,q,pay,payStatus,daysAgo,extra){ var p=PROD[pi],c=CUST[ci],id='ORD-'+(10480+(k++)); d.orders[id]=Object.assign({id:id,customerId:c.id,date:T(daysAgo),payment:pay,payStatus:payStatus,amount:p[2]*q+100,item:{name:p[0],variant:p[1],qty:q,price:p[2]}},extra||{}); return id; }
-  var seq={ret:1000,can:2000};
-  /* returns: [cust, prod, qty, reason, description, resolution, payment, days since request, stage, photos] */
-  var RR=[
-   [0,0,1,'Product defect','The sole is coming apart on the left shoe after two days of normal use.','Refund','eSewa',1,'pending',2],
-   [3,2,1,'Wrong item received','I ordered the black bag but received the brown one.','Replacement','COD',2,'pending',1],
-   [2,1,1,'Not working','The right earbud does not charge or connect.','Refund','eSewa',6,'approved',0],
-   [5,3,1,'Damaged on arrival','The watch screen has a visible crack.','Refund','eSewa',8,'refund-due',1],
-   [6,7,1,'Not as described','The speaker is much quieter than the listing says.','Refund','COD',11,'refund-due',0],
-   [7,5,1,'Wrong size','Ordered 43 but the shoe fits like a 41.','Replacement','eSewa',13,'replace-due',0],
-   [4,4,1,'Zip broken','The main zip split on first use.','Refund','COD',15,'refund-done',1],
-   [1,6,1,'Quality issue','The armrest wobbles and the backrest is loose.','Refund','eSewa',19,'refund-due',2],
-   [0,1,2,'Product defect','Both pairs have a crackling noise in the left side.','Refund','eSewa',24,'refund-part',1],
-   [3,0,1,'Wrong size','Size 42 is too tight, I need a refund please.','Refund','eSewa',33,'refund-done',0],
-   [2,5,1,'Wrong colour','Received grey but ordered black.','Replacement','eSewa',27,'replace-due',1],
-   [4,2,1,'Strap detached','The shoulder strap stitching came apart.','Refund','COD',46,'completed',1],
-   [5,0,1,'Changed my mind','I no longer need it; it has been 20 days.','Refund','eSewa',22,'reject',0],
-   [6,3,1,'Not working','The watch does not turn on.','Refund','COD',38,'reject',1],
-   [7,7,1,'Wrong item received','Received a different speaker model.','Replacement','eSewa',41,'replace-done',1]];
-  RR.forEach(function(x,i){
-   var created=x[7]; var oid=mkOrder(x[0],x[1],x[2],x[6],'Paid',created+6,{deliveredAt:T(created+3)});
-   var id='RET-'+(++seq.ret), r={id:id,orderId:oid,qty:x[2],reason:x[3],desc:x[4],resolution:x[5],createdAt:T(created),status:'Pending Review',refundStatus:'Not Eligible',evidence:[],refunds:[],hist:[]};
-   for(var e=0;e<x[9];e++) r.evidence.push(evSvg(e+1,x[3],['#E2E8F0','#FDE68A','#BFDBFE'][(i+e)%3]));
-   ev(r,r.createdAt,CUST[x[0]].name,'Return request submitted'); d.returns.push(r);
-   var ops={approved:['A'],'refund-due':['A','V'],'refund-part':['A','V','h'],'refund-done':['A','V','f'],'replace-due':['A','W'],'replace-done':['A','W','z'],completed:['A','V','f','C'],reject:['X']}[x[8]]||[];
-   ops.forEach(function(op,j){ var o=d.orders[oid], pay=o.payment==='eSewa', t=new Date(+new Date(r.createdAt)+(j+1)*5*36e5).toISOString();
-    if(op==='A') E.retApprove(d,id,{},t); if(op==='X') E.retReject(d,id,{reason:i===12?'Return window of 7 days after delivery has passed.':'The photos do not show a defect.'},t);
-    if(op==='V') E.retResolve(d,id,{resolution:'Refund'},t); if(op==='W') E.retResolve(d,id,{resolution:'Replacement'},t);
-    var rf=function(a){ return {kind:'return',amount:a,method:pay?'eSewa':'Bank Transfer',ref:(pay?'ESW-RF-':'BNK-TRF-')+(48200+i*37+j)}; };
-    if(op==='h') E.refundRecord(d,id,rf(Math.round(r.refundEligible/2)),t); if(op==='f') E.refundRecord(d,id,rf(info(d,'return',r).remaining),t);
-    if(op==='z') E.retReplaced(d,id,{},t); if(op==='C') E.retComplete(d,id,{},t); });
-  });
-  /* cancellations: [cust, prod, qty, source, reason, notes, payment, payStatus, order status at cancel, days ago, stage] */
-  var CC=[
-   [1,1,1,'Customer','Changed my mind','Customer asked through the support chat.','eSewa','Paid','Placed',0,'pending'],
-   [2,2,1,'Customer','Placed the wrong order','Ordered the wrong colour and wants to reorder.','COD','Unpaid','Placed',1,'approved'],
-   [4,5,1,'Customer','Cancellation requested before dispatch','Requested a few minutes after ordering.','COD','Unpaid','Placed',4,'confirmed'],
-   [0,3,1,'Customer','Changed my mind','Found the same watch cheaper elsewhere.','eSewa','Paid','Placed',3,'confirmed'],
-   [3,6,1,'Customer','Placed the wrong order','Wrong size selected at checkout.','eSewa','Paid','Placed',9,'refunded'],
-   [6,0,1,'Customer','Changed my mind','Asked to cancel after the order was out for delivery.','eSewa','Paid','Out for delivery',5,'rejected'],
-   [5,4,1,'Rider','Customer unavailable or refused delivery','Customer refused at the door and said it was a duplicate order.','COD','Unpaid','Out for delivery',7,'confirmed'],
-   [7,7,1,'Rider','Rider could not complete delivery','Road blocked by a landslide; delivery not possible within the window.','eSewa','Paid','Out for delivery',2,'confirmed'],
-   [1,2,1,'Rider','Customer unavailable or refused delivery','Phone switched off after three attempts.','COD','Unpaid','Out for delivery',0,'pending'],
-   [2,1,1,'Admin','Other operational reason — item out of stock','Warehouse count found the item damaged in storage. Customer already paid the rider in cash.','COD','Paid','Processing',6,'confirmed']];
-  CC.forEach(function(x,i){
-   var oid=mkOrder(x[0],x[1],x[2],x[6],x[7],x[9]+1), id='CAN-'+(++seq.can), r={id:id,orderId:oid,source:x[3],reason:x[4],notes:x[5],orderStatus:x[8],createdAt:T(x[9]),status:'Pending Review',refundStatus:'Not Applicable',refunds:[],hist:[]};
-   ev(r,r.createdAt,x[3]==='Customer'?CUST[x[0]].name:x[3]==='Rider'?RIDERS[i%3].name+' (Rider)':'Admin',x[3]==='Customer'?'Cancellation requested':'Cancellation initiated by '+x[3].toLowerCase(),x[4]); d.cancels.push(r);
-   var ops={approved:['a'],confirmed:['a','c'],refunded:['a','c','f'],rejected:['x']}[x[10]]||[];
-   ops.forEach(function(op,j){ var t=new Date(+new Date(r.createdAt)+(j+1)*4*36e5).toISOString();
-    if(op==='a') E.canApprove(d,id,{},t); if(op==='c') E.canConfirm(d,id,{},t); if(op==='x') E.canReject(d,id,{reason:'The order was already out for delivery and could not be recalled.'},t);
-    if(op==='f') E.refundRecord(d,id,{kind:'cancel',amount:info(d,'cancel',r).remaining,ref:'ESW-RF-'+(51300+i)},t); });
-  });
-  return d;
- }
+ function seed(){ return {v:1,customers:[],riders:[],orders:{},returns:[],cancels:[]}; }
  return {load:load,get:get,act:act,info:info,reset:reset,money:money,rec:rec,_E:E};
 })();
 

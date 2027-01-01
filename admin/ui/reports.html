@@ -900,7 +900,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const money=n=>'Rs. '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),num=n=>Number(n).toLocaleString('en-IN');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NA='Not available',PS=5,REF=(()=>{let m=0;try{JSON.parse(localStorage.getItem("paila.orders.v1")||"[]").forEach(o=>{const t=+new Date(o.date);if(t>m)m=t})}catch(e){}const d=m?new Date(m):new Date(2025,4,31);return new Date(d.getFullYear(),d.getMonth(),d.getDate())})(); /* demo data ends Apr 21 2025, so relative date filters count back from it */
+const NA='Not available',PS=5,REF=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})(); /* demo data ends Apr 21 2025, so relative date filters count back from it */
 /* data comes from the same stores as Orders/Customers/Products (paila.orders.v1 / paila.riders.v1); nothing is hardcoded */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 const ORD=LS('paila.orders.v1',[]),oTot=o=>(o.items||[]).reduce((s,i)=>s+i.price*i.qty,0),fd=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});

@@ -3,7 +3,8 @@
 
 // The UI builds HTML from these strings, not always escaped, so markup characters are swapped for look-alikes.
 function paila_ui_text(?string $v): string { return strtr((string) $v, ['<' => '‹', '>' => '›', '"' => '”', "'" => '’', '`' => '’']); }
-function paila_ui_id(int $id): string { return 'PAI-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT); }
+require_once __DIR__ . '/../../config/order.php';
+function paila_ui_id(int $id): string { return paila_order_no($id); }
 
 /** Display text for orders.order_status. The keys are the database ENUM values. */
 function paila_status_label(string $s): string {

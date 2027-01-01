@@ -679,7 +679,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 .dz .dzx{position:absolute!important;right:14px;top:14px;width:32px;height:32px;border:0!important;background:none!important;color:var(--muted);font-size:26px;line-height:1;padding:0}.dzn:active,.dzy:active{transform:scale(.97)}
 @keyframes paIn{from{opacity:0;transform:translateY(8px)}}.content{animation:paIn .24s cubic-bezier(.23,1,.32,1) backwards!important}@media(prefers-reduced-motion:reduce){.content{animation:none!important}}</style><style>.qv.still .qb>*{animation:none!important}</style></head>
 <body>
-<script>/* the dataset's own 'today' = day of its latest order (May 31, 2025 for the sample data) */function dsToday(){var m=0;try{JSON.parse(localStorage.getItem('paila.orders.v1')||'[]').forEach(function(o){var t=+new Date(o.date);if(t>m)m=t})}catch(e){}var d=m?new Date(m):new Date(2025,4,31);return new Date(d.getFullYear(),d.getMonth(),d.getDate())}</script>
+<script>/* the dataset's own 'today' = day of its latest order (May 31, 2025 for the sample data) */function dsToday(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}</script>
 
 <div id="preloader"><div class="loader-ring"></div></div>
 <div class="app" id="app">
@@ -784,7 +784,6 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 <script>
 var $=function(i){return document.getElementById(i);}, D=[], cur=0, page=1, tab='h', sel=new Set(), cardF=null;
 var seed=20250531; function rnd(){ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; } function pick(a){ return a[Math.floor(rnd()*a.length)]; }
-function add(name,ph,city,n,spent,last,act){ var i=D.length; D.push({i:i,id:'CUST-'+String(i+1).padStart(3,'0'),name:name,phone:'+977 '+ph,email:name.split(' ')[0].toLowerCase()+(i>9?i:'')+'@gmail.com',city:city,n:n,spent:spent,last:new Date(last),act:act,joined:new Date(2025,4,31-Math.floor(rnd()*400)),notes:''}); }
 var COL=['#1677FF','#7C4DE8','#20A6B8','#E5892B','#16A34A','#DC5A8A'], LB={placed:'Placed',assigned:'Assigned',accepted:'Accepted',out_for_delivery:'Out for Delivery',delivered:'Delivered','out-for-delivery':'Out for Delivery',shipped:'Shipped',packed:'Packed',confirmed:'Confirmed',processing:'Processing',pending:'Pending',cancelled:'Cancelled'}, PC={placed:'p-pending',assigned:'p-processing',accepted:'p-packed',out_for_delivery:'p-ofd',delivered:'p-delivered','out-for-delivery':'p-ofd',shipped:'p-shipped',packed:'p-packed',confirmed:'p-confirmed',processing:'p-processing',pending:'p-pending',cancelled:'p-cancelled'};
 
 /* ---- customers are derived from the Orders store (one customer per phone number); only what orders cannot tell us (status, notes, removed, hand-made customers) is kept in paila.customers.v1 ---- */
@@ -869,7 +868,7 @@ var PH=matchMedia('(max-width:640px)'), LP=false;
 var QI=null, LSCROLL=0, content=$('cp').closest('.content');
 function openFull(i,focusNote){ go('customer/'+i); if(focusNote){ var t=$('cp').querySelector('textarea'); if(t) t.focus(); } }
 function go(h){ try{ history.pushState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){ try{ location.hash=h; }catch(e2){} } route(h); }
-function route(h){ var m=/^#?customer\/(\d+)(\/orders)?$/.exec(h===undefined?location.hash:h), q0=m&&(m[1].length>6?D.filter(function(x){ return x.k===m[1]; })[0]:D[+m[1]]), c=q0&&!q0.del?q0:null;
+function route(h){ var m=/^#?customer\/(\d+)(\/orders)?$/.exec(h===undefined?location.hash:h), q0=m&&(m[1].length>6?D.filter(function(x){ return x.k===m[1]||dig(x.phone)===m[1]; })[0]:D[+m[1]]), c=q0&&!q0.del?q0:null;
   if(c){ closeQuick(true); var fresh=!content.classList.contains('det'), ns=m[2]?'orders':null, cpn=$('cp'); cur=c.i; tab='h'; sub=ns; panel(); cpn.classList.remove('enter'); if(fresh){ void cpn.offsetWidth; cpn.classList.add('enter'); setTimeout(function(){ cpn.classList.remove('enter'); },700); } if(fresh){ LSCROLL=scrollY; content.classList.add('det'); } scrollTo(0,0); document.title='PAILA Admin — '+c.name; var hd=$('cp').querySelector('h2'); hd.tabIndex=-1; hd.focus({preventScroll:true}); }
   else if(content.classList.contains('det')){ content.classList.remove('det'); document.title='PAILA Admin — Customers'; scrollTo(0,LSCROLL); } }   /* the list is only hidden, so filters, page and selection are kept */
 window.addEventListener('hashchange',function(){ route(); }); window.addEventListener('popstate',function(){ route(); });

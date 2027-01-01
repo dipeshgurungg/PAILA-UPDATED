@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css">
 <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css">
-<link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css">
 <?php require __DIR__ . '/../partials/base-styles.php'; ?>
 </style><style>
 h1{color:#231f1e;font-size:38px;letter-spacing:-.02em}
@@ -53,7 +53,7 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 <body>
 <?php require __DIR__ . '/../layouts/header.php'; ?>
 <main class="wrap">
-<a class="rh" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg><span>Back to Home</span></a>
+<a class="paila-back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a><a class="rh paila-back-old" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg><span>Back to Home</span></a>
 <h1 id="h1"></h1><div class="sub" id="hsub"></div>
 <div class="promo" id="promo"></div>
 <div class="pills" id="chips"></div>
@@ -61,9 +61,8 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 <div class="ctl"><div class="dd" id="ddS"><button class="ddb" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Sort by: <b id="sl">Popularity</b><svg class="chv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddp" id="sp"></div></div></div></div>
 <div class="grid" id="g"></div>
 </main><div class="toast" id="t"></div>
-<script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261235"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20270102"></script>
 <script>
 var C=<?= $catalog ?>,IMG=<?= $images ?>;
 

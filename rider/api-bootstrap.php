@@ -33,7 +33,7 @@ function rider_state(array $r): array {
             $o = array_merge($o, ['order_status'=>'cancelled', 'out_for_delivery_at'=>null, 'delivered_at'=>null, 'cancelled_at'=>$g['at'], 'cancellation_reason'=>$g['why'],
                 'recipient_phone'=>'', 'cust_phone'=>'', 'street_address'=>null, 'tole'=>null, 'landmark'=>null, 'latitude'=>null, 'longitude'=>null, 'landmark_photo'=>null, 'delivery_note'=>null]);
         }
-        $orders[] = safe_text(['id'=>'PA'.$o['order_id'], 'db'=>$o['order_status'], 'items'=>$items[$o['order_id']] ?? [],
+        $orders[] = safe_text(['id'=>paila_order_no((int)$o['order_id']), 'db'=>$o['order_status'], 'items'=>$items[$o['order_id']] ?? [],
         'c'=>$o['recipient_name'] ?: $o['cust'], 'ph'=>(string)($o['recipient_phone'] ?: $o['cust_phone']),
         'ad'=>implode(', ', array_filter([$o['street_address'], $o['tole'], $o['landmark'], $o['city']])),
         'pay'=>$o['payment_method']==='esewa' ? 'eSewa' : 'COD', 'pr'=>(float)$o['total_amount'],

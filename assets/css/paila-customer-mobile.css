@@ -31,7 +31,7 @@ a.shop-category-single-item{display:block;color:inherit;text-decoration:none}.pa
   .navbar-logo-left-container .nav-right-content{display:none!important}
   .navbar-logo-left-container .nav-actions{margin-left:auto!important;display:flex!important;align-items:center!important;gap:12px!important}
   .navbar-logo-left-container .paila-mobile-nav-icons{display:flex!important;gap:13px!important;align-items:center!important}
-  .navbar-logo-left-container .paila-mobile-nav-icons img{filter:none!important;width:22px!important;height:22px!important}
+  .navbar-logo-left-container .paila-mobile-nav-icons img{filter:brightness(0) invert(1)!important;width:22px!important;height:22px!important}
   .navbar-logo-left-container .menu-button{display:flex!important;padding:8px!important;color:var(--paila-navy)!important;background:transparent!important}
   .navbar-logo-left-container .w-nav-button.w--open{background:var(--paila-soft)!important;color:var(--paila-blue)!important;border-radius:10px}
   .navbar-logo-left-container .w-nav-menu{top:64px!important;background:#fff!important;box-shadow:0 16px 35px rgba(10,27,69,.14)!important;padding:12px 16px 18px!important}
@@ -145,4 +145,109 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:768px) and (max-width:1023px){
   .paila-product-grid{gap:32px}
   .paila-product-grid>*,.paila-card,.product-single-item{min-width:0}
+}
+
+/* ===== Phones: Search and Categories screens ===== */
+@media(max-width:767px){
+  .search-page,body .page{padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(104px + env(safe-area-inset-bottom,0px))}
+
+  .search-page .search-head{position:sticky;top:0;z-index:5;gap:10px;margin:-12px -16px 0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:#fff}
+  .search-page .back{flex:none;width:48px;height:48px;border-radius:14px}
+  .search-page .search-box{min-width:0;min-height:48px;border:1px solid transparent;background:#eef2ff;box-shadow:none}
+  .search-page .search-box:focus-within{border-color:#0b47f5;background:#fff}
+  .search-page .search-box input{min-width:0;padding:12px 0;background:transparent}
+  .search-page .search-box>span{font-size:22px;line-height:1}
+  .search-page .search-box input::-webkit-search-cancel-button{display:none}
+  .search-page .clear{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;font-size:22px}
+  .search-page .hint{margin:12px 0 18px}
+  .search-page h2{font-size:17px;margin:0 0 12px}
+  .search-page .chips{gap:8px}
+  .search-page .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:#fff;border:1px solid #dfe6fb;color:#0a1b45}
+  .search-page .product h2{font-size:13px;margin:10px 0 5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .search-page .product,.page .product{display:flex;flex-direction:column}
+  .search-page .view,.page .product a{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:auto;padding:0 8px}
+  .search-page .empty{margin-top:12px;padding:28px 18px;border:1px dashed #cbd8ee;border-radius:16px}
+  .search-page .empty a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#0b47f5}
+
+  .page .top h1{font-size:24px;line-height:1.2}
+  .page .top a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;white-space:nowrap}
+  .page .sub{margin:4px 0 14px;font-size:14px}
+  .page .search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;margin-bottom:16px;border:0;border-radius:14px;background:#eef2ff}
+}
+/* Press feedback */
+.search-page a,.page a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.search-page a:active,.page a:active{opacity:.7}
+/* Categories screen: all six, same card as the Home "Top Categories" (phones only) */
+.m-cats{display:none}
+@media(max-width:767px){
+  .page .cats{display:none}
+  .m-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .page .m-cats a{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:14px 6px 10px;border-radius:10px;background:#edf1fd;color:#0a1b45;font-size:12px;font-weight:700;line-height:14px;text-align:center;text-decoration:none}
+  .m-cats img{width:100%;height:64px;object-fit:contain}
+  /* Category dropdown is not needed in the phone menu: the bottom bar has Categories */
+  .navbar-logo-left-container .nav-menu-two>li:has(>.link-list-dropdown-wrapper){display:none!important}
+}
+@media(max-width:767px){
+  .page .search>span{font-size:22px;line-height:1}
+  .page .search{gap:2px}
+  .navbar-logo-left-container .w-nav-menu .paila-deliver-to-trigger::before{content:none!important}
+}
+/* ===== Phones: final refinement ===== */
+@media(max-width:767px){
+  /* Deliver-to lives on Home; keep the menu to plain links */
+  .navbar-logo-left-container .nav-menu-two>li.paila-deliver-to{display:none!important}
+  .navbar-logo-left-container .w-nav-menu{padding:4px 16px 8px!important;border-radius:0 0 20px 20px!important;background:#fff!important}
+  .navbar-logo-left-container .w-nav-menu .nav-menu-two{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .navbar-logo-left-container .w-nav-menu .nav-menu-two>li{width:100%;margin:0!important}
+  .navbar-logo-left-container .w-nav-menu a.nav-link{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin:0!important;padding:0 4px!important;text-align:left;font-size:16px;font-weight:700}
+  .navbar-logo-left-container .w-nav-menu a.nav-link::after{content:"\203A";font-size:22px;font-weight:400;color:#8a94ad}
+  .navbar-logo-left-container .w-nav-menu .nav-menu-two>li:nth-last-child(-n+2) a.nav-link{border-bottom:0!important}
+  .navbar-logo-left-container .w-nav-menu .search{display:none!important}
+
+  /* crisp search icons instead of the text glyph */
+  .search-page .search-box>span,.page .search>span{flex:none;width:18px;height:18px;font-size:0!important;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+  .page .search{gap:6px}
+
+  .m-cats{gap:10px}
+  .page .m-cats a{justify-content:space-between;min-height:116px;padding:16px 6px 12px;border-radius:14px}
+  .m-cats img{height:66px}
+}
+@media(max-width:767px){
+  /* solid sheet: nothing from the page may show through */
+  html body .navbar-logo-left .navbar-logo-left-container .w-nav-menu,
+  html body .navbar-logo-left .navbar-logo-left-container .w-nav-menu .nav-menu-two{background:#fff!important;opacity:1!important;backdrop-filter:none!important}
+}
+@media(max-width:767px){
+  /* sit flush under the header (the Webflow overlay already starts there) */
+  html body .navbar-logo-left .navbar-logo-left-container .w-nav-overlay .w-nav-menu{top:0!important}
+}
+/* ===== Phones: header logo, icon spacing ===== */
+@media(max-width:767px){
+  /* paila.png has wide empty margins; phones get the trimmed copy */
+  html body .navbar-logo-left-container .navbar-brand .logo-iimage{content:url("../images/logos/paila-header.png");height:34px!important;width:auto!important;max-width:none!important}
+  html body .navbar-logo-left-container .paila-mobile-nav-icons{gap:24px!important;margin-right:6px}
+}
+/* ===== Phones: fonts, back links, product trail ===== */
+@font-face{font-family:"Eina01";src:url("../fonts/Eina01-SemiBold.ttf") format("truetype");font-weight:600 700;font-display:swap}
+.paila-back{display:none}
+@media(max-width:767px){
+  /* result cards: same type as the Home cards */
+  .paila-card .pc-name{letter-spacing:-.02em}
+  .paila-card .pc-price{letter-spacing:-.01em;line-height:18px}
+  .paila-card .cart-button{font-family:Eina01,Inter,sans-serif!important;font-size:11px!important;font-weight:700!important;color:#2f6fe4}
+  .paila-back{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;min-height:44px;width:fit-content;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#1a73ff!important;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+  .paila-back:active{transform:scale(.97)}
+  .paila-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .paila-back-old{display:none!important}
+  /* product page: trail by default, back link only when opened from Home */
+  #paila-breadcrumb{font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:500}
+  #paila-breadcrumb{flex-wrap:wrap}
+  html:not(.paila-from-home) .paila-back-trail{display:none}
+  html.paila-from-home .paila-trail{display:none!important}
+  /* breathing room under "Deliver to" */
+  .paila-m-deliver{padding-bottom:12px!important}
+}
+/* ===== Phones: checkout address popups scroll when long ===== */
+@media(max-width:767px){
+  .pm-overlay .pm{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 }

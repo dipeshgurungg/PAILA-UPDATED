@@ -15,7 +15,7 @@
       type="text/css"
     />
     <link href="assets/css/paila-overrides.css?v=20261231" rel="stylesheet" type="text/css" />
-    <link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
     <style>
       @media (min-width: 992px) {
         html.w-mod-js:not(.w-mod-ix)
@@ -543,10 +543,6 @@
       </div>
     </section>
     <ul class="paila-m-deliver" id="paila-m-deliver" aria-label="Delivery location"></ul>
-    <a class="paila-m-search" href="search.php" aria-label="Search products">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
-      <span>Search products...</span>
-    </a>
     <div data-w-id="9c6f0081-ddbe-39f6-4c79-8a9fe5a85687" class="wrapper"></div>
     <section class="banner-area">
       <div class="container">
@@ -609,7 +605,7 @@
           <div class="banner-button">
             <div class="is-magnetic">
               <div class="btn-wrapper">
-                <a href="#" class="primary-button bg-main w-inline-block"
+                <a href="category.php" class="primary-button bg-main w-inline-block"
                   ><div class="button-content">
                     <div class="button-color">Shop Now</div>
                   </div></a
@@ -775,7 +771,7 @@
                   rotateY(0) rotateZ(0) skew(0, 0);
               "
               class="product-single-item swiper-slide"
-              data-paila-url="product-detail.php"
+              data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
               <div class="product-thumbnail-wrap cursor-off">
@@ -1876,7 +1872,7 @@
           </p>
           <div class="is-magnetic">
             <div class="btn-wrapper">
-              <a href="#" class="primary-button border-white w-inline-block"
+              <a href="gadgets-deals.php" class="primary-button border-white w-inline-block"
                 ><div class="button-content">
                   <div class="button-color">Shop Now</div>
                 </div></a
@@ -2067,7 +2063,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -2776,7 +2772,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -3485,7 +3481,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -4194,7 +4190,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -4903,7 +4899,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -5612,7 +5608,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -6321,7 +6317,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -7030,7 +7026,7 @@
                       rotateX(0) rotateY(0) rotateZ(0) skew(0, 0);
                   "
                   class="product-single-item w100"
-                  data-paila-url="product-detail.php"
+                  data-paila-url="product-detail.php?id=1"
               data-product-id="1"
             >
                   <div class="product-tab-thumbnail-wrap">
@@ -7660,7 +7656,7 @@
               <div class="btn-wrapper">
                 <a
                   data-w-id="1ab8396e-04cd-cca1-1788-64f95fd04508"
-                  href="#"
+                  href="gadgets-deals.php"
                   class="primary-button bg-main w-inline-block"
                   ><div class="button-content">
                     <div class="button-color">Shop Now</div>
@@ -9871,7 +9867,6 @@
     </script>
     <script src="assets/js/paila-new-arrivals.js?v=20261221" defer></script>
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
-  <script src="assets/js/paila-demo-seed.js"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261235"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20270102"></script></body>
 </html>

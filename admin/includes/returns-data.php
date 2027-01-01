@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/order.php';
 // Product returns for admin/api-returns.php.
 
 function refund_reference_used(string $ref): bool {
@@ -19,13 +20,13 @@ function admin_returns(array &$orders, array &$customers): array {
     } catch (Throwable $e) { error_log('PAILA returns: ' . $e->getMessage()); return []; }
     $list = [];
     foreach ($rows as $x) {
-        $key = 'PAI-' . $x['order_id'] . '#' . $x['order_item_id']; $cid = 'CUS-' . $x['user_id'];
+        $key = paila_order_no((int) $x['order_id']) . '#' . $x['order_item_id']; $cid = 'CUS-' . $x['user_id'];
         $total = min((float) $x['net'], (float) $x['amount']); // item price less its share of the coupon
         $customers[$cid] = ['id' => $cid, 'name' => $x['full_name'], 'phone' => (string) $x['phone'], 'email' => $x['email'], 'address' => implode(', ', array_filter([$x['street_address'], $x['city']]))];
-        $orders[$key] = ['id' => 'PAI-' . $x['order_id'], 'customerId' => $cid, 'date' => $iso($x['placed_at']), 'deliveredAt' => $iso($x['delivered_at']),
+        $orders[$key] = ['id' => paila_order_no((int) $x['order_id']), 'customerId' => $cid, 'date' => $iso($x['placed_at']), 'deliveredAt' => $iso($x['delivered_at']),
             'payment' => $x['payment_method'] === 'esewa' ? 'eSewa' : 'COD', 'payStatus' => $x['payment_status'] === 'pending' || $x['payment_status'] === 'failed' ? 'Unpaid' : 'Paid', 'amount' => (float) $x['amount'],
             'item' => ['name' => $x['product_name'], 'variant' => implode(' · ', array_filter([$x['color_name'], $x['size_value']])), 'qty' => (int) $x['ordered'], 'price' => $total / max(1, (int) $x['ordered'])]];
-        $list[] = ['id' => 'RET-' . $x['return_id'], 'orderId' => 'PAI-' . $x['order_id'], 'orderKey' => $key, 'qty' => (int) $x['quantity'], 'reason' => $x['reason'], 'desc' => (string) $x['details'],
+        $list[] = ['id' => 'RET-' . $x['return_id'], 'orderId' => paila_order_no((int) $x['order_id']), 'orderKey' => $key, 'qty' => (int) $x['quantity'], 'reason' => $x['reason'], 'desc' => (string) $x['details'],
             'resolution' => 'Not specified', 'resolvedAs' => $x['resolved_as'], 'rejectReason' => $x['reject_reason'], 'approvedAt' => $iso($x['approved_at']),
             'createdAt' => $iso($x['created_at']), 'status' => $x['stage'], 'refundStatus' => $x['refund_status'], 'refundEligible' => $x['refund_amount'] === null ? null : (float) $x['refund_amount'],
             'evidence' => array_column(json_decode((string) $x['photos'], true) ?: [], 'u'),

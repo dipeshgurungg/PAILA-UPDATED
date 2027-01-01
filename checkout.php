@@ -677,7 +677,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;margin:0 auto;
   }
 </style>
-<link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
 </head>
 <body>
 
@@ -718,7 +718,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
 
   <main>
     <div class="container">
-      <div class="breadcrumb">
+      <script src="assets/js/paila-from-home.js?v=20270101"></script><a class="paila-back paila-back-trail" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a><div class="breadcrumb paila-trail">
         <a href="./index.html">Home</a>
         <span class="sep" id="crumb-cart-sep">&#8250;</span>
         <a href="./cart.php" id="crumb-cart">Cart</a>

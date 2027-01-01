@@ -94,11 +94,17 @@ function paila_save_photo(mixed $data): ?string
 }
 
 /** Address as it was when each order was placed, keyed by order_id. Empty before the migration. */
+/** The one order number shown on every screen. */
+function paila_order_no(int $id): string { return 'PAI-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT); }
+
 /** 4-digit code the customer tells the rider at handover. Derived from a stored secret, so orders need no new column. */
 function paila_delivery_code(int $orderId): string
 {
-    db_exec("INSERT IGNORE INTO app_settings (setting_key,setting_value) VALUES ('delivery_code_secret',?)", [bin2hex(random_bytes(32))]);
     $secret = (string) db_val("SELECT setting_value FROM app_settings WHERE setting_key='delivery_code_secret'");
+    if ($secret === '') { // first use only; the customer page polls this, so it must not write every time
+        db_exec("INSERT IGNORE INTO app_settings (setting_key,setting_value) VALUES ('delivery_code_secret',?)", [bin2hex(random_bytes(32))]);
+        $secret = (string) db_val("SELECT setting_value FROM app_settings WHERE setting_key='delivery_code_secret'");
+    }
     return sprintf('%04d', hexdec(substr(hash_hmac('sha256', (string) $orderId, $secret), 0, 7)) % 10000);
 }
 

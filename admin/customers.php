@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/layout.php';admin_user();
+require_once __DIR__ . '/includes/layout.php';require_once __DIR__ . '/../config/order.php';admin_user();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['set_status'])) { // only customer accounts, only active/inactive
     admin_require_csrf();
     $id=(int)($_POST['id']??0);$st=$_POST['set_status']==='inactive'?'inactive':'active';
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) { // same U
     }
     
     foreach(db_all("SELECT o.order_id,o.user_id,o.total_amount,o.order_status,UNIX_TIMESTAMP(o.placed_at) t,u.full_name,u.email,u.phone,a.city FROM orders o JOIN users u ON u.user_id=o.user_id AND u.role='customer' LEFT JOIN addresses a ON a.address_id=o.address_id") as $o){
-        $orders[]=['k'=>'u'.$o['user_id'],'id'=>'ORD-'.$o['order_id'],'customer'=>$clean($o['full_name']),'email'=>$clean($o['email']),'phone'=>$clean($o['phone']),'city'=>$clean($o['city']),'date'=>$o['t']*1000,'status'=>$o['order_status'],'items'=>[['price'=>(float)$o['total_amount'],'qty'=>1]]];
+        $orders[]=['k'=>'u'.$o['user_id'],'id'=>paila_order_no((int)$o['order_id']),'customer'=>$clean($o['full_name']),'email'=>$clean($o['email']),'phone'=>$clean($o['phone']),'city'=>$clean($o['city']),'date'=>$o['t']*1000,'status'=>$o['order_status'],'items'=>[['price'=>(float)$o['total_amount'],'qty'=>1]]];
     }
     $json=fn($v)=>json_encode($v,JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE);
     $save='var PS={},PM={};function pailaMeta(c){var id=c.k.slice(1),now=JSON.stringify([c.notes||"",!!c.del]),m=CM.p[c.k]||{},was=id in PM?PM[id]:JSON.stringify([m.notes||"",!!m.del]);if(was===now)return;PM[id]=now;fetch("customers.php",{method:"POST",body:new URLSearchParams({id:id,meta:c.notes||"",del:c.del?"1":"",csrf_token:'.json_encode(admin_csrf_token()).'})}).then(function(r){if(r.status!==204)throw 0;}).catch(function(){alert("Change was not saved. Refresh and try again.");});}function pailaSave(c){var id=c.k.slice(1),was=id in PS?PS[id]:!(CM.p[c.k]&&CM.p[c.k].act===false);if(was===c.act)return;PS[id]=c.act;fetch("customers.php",{method:"POST",body:new URLSearchParams({id:id,set_status:c.act?"active":"inactive",csrf_token:'.$json(admin_csrf_token()).'})}).then(function(r){if(r.status!==204)throw 0;}).catch(function(){alert("Status was not saved. Refresh and try again.");});}';

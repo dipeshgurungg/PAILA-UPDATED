@@ -431,7 +431,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 .dz .dzx{position:absolute!important;right:14px;top:14px;width:32px;height:32px;border:0!important;background:none!important;color:var(--muted);font-size:26px;line-height:1;padding:0}.dzn:active,.dzy:active{transform:scale(.97)}
 @keyframes paIn{from{opacity:0;transform:translateY(8px)}}.content{animation:paIn .24s cubic-bezier(.23,1,.32,1) backwards!important}@media(prefers-reduced-motion:reduce){.content{animation:none!important}}</style></head>
 <body>
-<script>/* the dataset's own 'today' = day of its latest order (May 31, 2025 for the sample data) */function dsToday(){var m=0;try{JSON.parse(localStorage.getItem('paila.orders.v1')||'[]').forEach(function(o){var t=+new Date(o.date);if(t>m)m=t})}catch(e){}var d=m?new Date(m):new Date(2025,4,31);return new Date(d.getFullYear(),d.getMonth(),d.getDate())}</script>
+<script>/* the dataset's own 'today' = day of its latest order (May 31, 2025 for the sample data) */function dsToday(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}</script>
 
 <div id="preloader">
   <div class="loader-ring"></div>
@@ -792,8 +792,8 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
     var R=L.slice().sort(function(a,b){ return new Date(b.date)-new Date(a.date); }).slice(0,5);
     tb.innerHTML=R.length?R.map(function(o){ var s=ST[o.status]||['b-pending',o.status]; return '<tr><td class="prod-cell">'+th+'<a class="order-id" href="orders.php#order/'+esc(o.id)+'" style="text-decoration:none">#'+esc(o.id)+'</a></td><td>'+esc(o.customer)+'</td><td>'+new Date(o.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</td><td>'+money(tot(o))+'</td><td><span class="badge '+s[0]+'">'+s[1]+'</span></td><td>'+esc(o.city)+'</td></tr>'; }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">No orders in this date range.</td></tr>';
     /* inventory alerts: straight from the product list */
-    var PR=js('paila.products.v2',[]).filter(function(p){ return p&&!p.del&&p.status!=='inactive'&&p.stock<=5; }).sort(function(a,b){ return a.stock-b.stock; }).slice(0,4), al=document.querySelector('.alerts'), at=al.__t||(al.__t=al.querySelector('.thumb').outerHTML);
-    al.innerHTML=PR.length?PR.map(function(p){ return '<div class="alert-row"'+(p.i!=null?' data-pi="'+p.i+'"':'')+'>'+(p.thumb?'<div class="thumb" style="overflow:hidden"><img alt="" src="'+p.thumb+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>':at)+'<div><div class="name">'+esc(p.name)+'</div><div class="loc">'+esc(p.cat)+'</div></div><span class="stock-badge '+(p.stock===0?'s-out':'s-low')+'">'+(p.stock===0?'Out of stock':'Only '+p.stock+' left')+'</span></div>'; }).join(''):'<div style="color:var(--muted);padding:14px 4px">No stock alerts.</div>';
+    var PR=(window.PAILA_ALERTS||[]).slice(0,4), al=document.querySelector('.alerts'), at=al.__t||(al.__t=al.querySelector('.thumb').outerHTML);
+    al.innerHTML=PR.length?PR.map(function(p){ return '<div class="alert-row"'+(p.i!=null?' data-pi="'+p.i+'"':'')+'>'+(p.thumb?'<div class="thumb" style="overflow:hidden"><img alt="" src="'+p.thumb+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></div>':at)+'<div><div class="name">'+esc(p.name)+'</div><div class="loc">'+esc(p.where+(p.more?' · +'+p.more+' more':''))+'</div></div><span class="stock-badge '+(p.qty===0?'s-out':'s-low')+'">'+(p.qty===0?'Out of stock':'Only '+p.qty+' left')+'</span></div>'; }).join(''):'<div style="color:var(--muted);padding:14px 4px">No stock alerts.</div>';
     window.__dash={L:L,range:r};
   }
   /* chart: revenue per day / week / month, counted back from May 31, 2025 */

@@ -55,7 +55,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])&&!isset($_GET['ed
         }
     }
     $products=[];
-    foreach(db_all('SELECT p.*,c.category_name,COUNT(v.variant_id) vars,COALESCE(SUM(v.stock_quantity),0) stock FROM products p JOIN categories c ON c.category_id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.product_id GROUP BY p.product_id,c.category_name') as $n=>$p)
+    foreach(db_all('SELECT p.*,c.category_name,COUNT(v.variant_id) vars,COALESCE(SUM((SELECT SUM(l.stock_quantity) FROM variant_location_stock l WHERE l.variant_id=v.variant_id)),0) stock FROM products p JOIN categories c ON c.category_id=p.category_id LEFT JOIN product_variants v ON v.product_id=p.product_id GROUP BY p.product_id,c.category_name') as $n=>$p)
         $products[]=['i'=>$n,'name'=>$clean($p['product_name']),'cat'=>$p['category_name'],'sku'=>'','price'=>(float)$p['price'],'vars'=>(int)$p['vars'],'stock'=>(int)$p['stock'],'status'=>$p['is_active']?'active':'inactive','subId'=>!empty($p['subcategory_id'])?'s'.$p['subcategory_id']:'','brand'=>$clean($p['brand']??''),'desc'=>'','upd'=>strtotime($p['updated_at'])*1000,'created'=>strtotime($p['created_at'])*1000,
             'img'=>category_image((string)db_val('SELECT i.image_url FROM product_images i JOIN product_variants v ON v.variant_id=i.variant_id WHERE v.product_id=? ORDER BY i.is_primary DESC,i.display_order LIMIT 1',[$p['product_id']]))];
     $meta=setting_json('category_meta');

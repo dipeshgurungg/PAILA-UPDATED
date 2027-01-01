@@ -8,8 +8,9 @@ foreach(db_all('SELECT d.product_id,d.discount_type,d.discount_value,d.starts_at
     $deals[(int)$r['product_id']]=['cat'=>$group,'type'=>$r['discount_type']==='fixed'?'fixed':'pct','value'=>(float)$r['discount_value'],'start'=>$r['starts_at']?str_replace(' ','T',$r['starts_at']):'','end'=>$r['ends_at']?str_replace(' ','T',$r['ends_at']):'','vis'=>(bool)$r['show_on_homepage'],'on'=>(bool)$r['is_enabled']];
 }
 $f=JSON_HEX_TAG|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE;
-$products=array_values(array_filter(paila_catalog('../'),fn($p)=>in_array($p['cat'],['Footwear','Bags','Travel','Tech','Furniture','Books'],true)));
-foreach($products as $i=>&$p){$p['i']=$i;if(isset($deals[$p['pid']]))$p['dsc']=$deals[$p['pid']];}unset($p);
+require_once __DIR__ . '/includes/products-ui.php';
+$products=paila_admin_products();
+foreach($products as &$p){if(isset($deals[$p['pid']]))$p['dsc']=$deals[$p['pid']];}unset($p);
 $pre='<script>window.PAILA_DISCOUNTS='.json_encode((object)$deals,$f).';window.PAILA_CSRF='.json_encode(admin_csrf_token(),$f).';localStorage.setItem("paila.products.v2",'.json_encode(json_encode($products,$f),$f).');</script>';
 $html=file_get_contents(__DIR__.'/ui/discounts.html');
 $html=str_replace("function persist(){ try{ localStorage.setItem(PKEY,JSON.stringify(D)); }catch(e){ /* shortcut: quota full (big uploaded images) -> keep the last good save, move to a real backend */ } }", "function persist(){ try{ localStorage.setItem(PKEY,JSON.stringify(D)); }catch(e){} if(window.pailaSaveDiscounts) window.pailaSaveDiscounts(D); }",$html);

@@ -1088,45 +1088,10 @@ var PROD_ART = {
 };
 
 /* Initial Reviews Data */
-var REVIEWS = [
-  { id:'REV-001', customer:'Anita Sharma', phone:'+977 9812345678', product:'Wireless Earbuds', sku:'#PRD-001', art:'earbuds', rating:5.0, review:'Amazing sound quality! Really happy with my purchase. The battery life is also impressive. Would definitely recommend this product to others.', date:'May 10, 2025', dateSub:'(2 days ago)', status:'visible' },
-  { id:'REV-002', customer:'Ramesh Thapa', phone:'+977 9801234567', product:'Travel Backpack', sku:'#PRD-004', art:'backpack', rating:4.0, review:'Good quality and spacious. Fits laptop and clothes with room to spare. Sturdy zippers.', date:'May 8, 2025', dateSub:'(4 days ago)', status:'visible' },
-  { id:'REV-003', customer:'Sita Gurung', phone:'+977 9817654321', product:'Smart Watch', sku:'#PRD-007', art:'watch', rating:5.0, review:'Works perfectly. Fast delivery and great packaging. OLED screen is bright under direct sunlight.', date:'May 6, 2025', dateSub:'(6 days ago)', status:'visible' },
-  { id:'REV-004', customer:'Bikash Rai', phone:'+977 9821123456', product:'Air Fryer', sku:'#PRD-003', art:'airfryer', rating:4.0, review:'Good product. A bit noisy on max setting though, but cooks fries super crispy without oil.', date:'May 5, 2025', dateSub:'(7 days ago)', status:'visible' },
-  { id:'REV-005', customer:'Prakriti Shrestha', phone:'+977 9845678901', product:'Face Serum', sku:'#PRD-006', art:'serum', rating:5.0, review:'My skin feels so much better! Reduced redness after just a week. Highly recommend to everyone.', date:'May 2, 2025', dateSub:'(10 days ago)', status:'visible' },
-  { id:'REV-006', customer:'Sunil Shahi', phone:'+977 9865123456', product:'Bluetooth Headphones', sku:'#PRD-002', art:'headphones', rating:5.0, review:'Crisp bass and active noise cancelling is top notch. Best headphones in this price category.', date:'Apr 30, 2025', dateSub:'(12 days ago)', status:'visible' },
-  { id:'REV-007', customer:'Kabita Dahal', phone:'+977 9811223344', product:'Running Shoes', sku:'#PRD-005', art:'shoes', rating:3.0, review:'Fit is slightly narrower than expected. Still comfortable for walks, but order half size up.', date:'Apr 28, 2025', dateSub:'(14 days ago)', status:'visible' },
-  { id:'REV-008', customer:'Deepak Poudel', phone:'+977 9841238910', product:'Wireless Earbuds', sku:'#PRD-001', art:'earbuds', rating:5.0, review:'Compact charging case fits right into coin pocket. Connectivity is rock solid.', date:'Apr 26, 2025', dateSub:'(16 days ago)', status:'visible' },
-  { id:'REV-009', customer:'Pooja Tamang', phone:'+977 9808765432', product:'Smart Watch', sku:'#PRD-007', art:'watch', rating:4.0, review:'Heart rate tracker and pedometer are accurate. Sleep tracking is really helpful.', date:'Apr 24, 2025', dateSub:'(18 days ago)', status:'visible' },
-  { id:'REV-010', customer:'Rohan Karki', phone:'+977 9819876543', product:'Travel Backpack', sku:'#PRD-004', art:'backpack', rating:5.0, review:'Took it on a trekking trip. Waterproof material saved my camera gear during a downpour!', date:'Apr 22, 2025', dateSub:'(20 days ago)', status:'visible' },
-  { id:'REV-011', customer:'Sarita Magar', phone:'+977 9856789012', product:'Face Serum', sku:'#PRD-006', art:'serum', rating:4.0, review:'Hydrating and non-greasy formula. Absorbs in seconds.', date:'Apr 20, 2025', dateSub:'(22 days ago)', status:'visible' },
-  { id:'REV-012', customer:'Babin Basnet', phone:'+977 9823456789', product:'Air Fryer', sku:'#PRD-003', art:'airfryer', rating:5.0, review:'Clean and easy touchscreen presets. Easy to wash the non-stick basket.', date:'Apr 18, 2025', dateSub:'(24 days ago)', status:'visible' },
-  { id:'REV-013', customer:'Kritika Adhikari', phone:'+977 9845123478', product:'Running Shoes', sku:'#PRD-005', art:'shoes', rating:5.0, review:'Extremely lightweight with solid arch support. Ran 10k with zero blisters.', date:'Apr 15, 2025', dateSub:'(27 days ago)', status:'visible' },
-  { id:'REV-014', customer:'Anish Bhattarai', phone:'+977 9812983476', product:'Wireless Earbuds', sku:'#PRD-001', art:'earbuds', rating:2.0, review:'Microphone pickup could be better in noisy streets. Audio playback is decent though.', date:'Apr 12, 2025', dateSub:'(30 days ago)', status:'hidden' },
-  { id:'REV-015', customer:'Manish Shrestha', phone:'+977 9849012345', product:'Bluetooth Headphones', sku:'#PRD-002', art:'headphones', rating:4.0, review:'Good battery backup that lasts multiple days on single charge.', date:'Apr 10, 2025', dateSub:'(32 days ago)', status:'visible' },
-  { id:'REV-016', customer:'Sushma Regmi', phone:'+977 9801456789', product:'Face Serum', sku:'#PRD-006', art:'serum', rating:5.0, review:'Glass dropper bottle gives premium feel. Smells subtle and natural.', date:'Apr 08, 2025', dateSub:'(34 days ago)', status:'visible' },
-  { id:'REV-017', customer:'Gaurav Joshi', phone:'+977 9867123984', product:'Travel Backpack', sku:'#PRD-004', art:'backpack', rating:5.0, review:'Multiple compartments and hidden anti-theft zip on back. Great build.', date:'Apr 05, 2025', dateSub:'(37 days ago)', status:'visible' },
-  { id:'REV-018', customer:'Rachana Pandey', phone:'+977 9814567890', product:'Smart Watch', sku:'#PRD-007', art:'watch', rating:4.0, review:'Sleep monitoring graphs in the companion app are intuitive.', date:'Apr 02, 2025', dateSub:'(40 days ago)', status:'visible' },
-  { id:'REV-019', customer:'Bibek Timilsina', phone:'+977 9823901234', product:'Air Fryer', sku:'#PRD-003', art:'airfryer', rating:5.0, review:'Healthy cooking made effortless! Reheats pizza with crisp crust.', date:'Mar 29, 2025', dateSub:'(44 days ago)', status:'visible' },
-  { id:'REV-020', customer:'Shristi Lamichhane', phone:'+977 9841890234', product:'Running Shoes', sku:'#PRD-005', art:'shoes', rating:4.0, review:'Great grip on wet road surfaces. Breathable upper mesh.', date:'Mar 25, 2025', dateSub:'(48 days ago)', status:'visible' },
-  { id:'REV-021', customer:'Milan KC', phone:'+977 9803456712', product:'Wireless Earbuds', sku:'#PRD-001', art:'earbuds', rating:5.0, review:'Instant pairing every time I open the lid. Sound stage is wide.', date:'Mar 22, 2025', dateSub:'(51 days ago)', status:'visible' },
-  { id:'REV-022', customer:'Umesh Baral', phone:'+977 9865234190', product:'Bluetooth Headphones', sku:'#PRD-002', art:'headphones', rating:5.0, review:'Memory foam ear cushions are ultra plush. No fatigue after 4 hours.', date:'Mar 19, 2025', dateSub:'(54 days ago)', status:'visible' },
-  { id:'REV-023', customer:'Pratima Chettri', phone:'+977 9817890123', product:'Face Serum', sku:'#PRD-006', art:'serum', rating:4.0, review:'Nourishing and keeps skin glowing throughout the day.', date:'Mar 15, 2025', dateSub:'(58 days ago)', status:'visible' },
-  { id:'REV-024', customer:'Aashish Ghimire', phone:'+977 9845129845', product:'Travel Backpack', sku:'#PRD-004', art:'backpack', rating:4.0, review:'Fits 15.6 inch laptop with charger and clothes easily.', date:'Mar 10, 2025', dateSub:'(63 days ago)', status:'visible' },
-  { id:'REV-025', customer:'Dipika Rana', phone:'+977 9809123456', product:'Smart Watch', sku:'#PRD-007', art:'watch', rating:5.0, review:'Customizable watch faces are gorgeous! Battery lasts 7 days.', date:'Mar 05, 2025', dateSub:'(68 days ago)', status:'visible' },
-  { id:'REV-026', customer:'Suresh Oli', phone:'+977 9821456780', product:'Air Fryer', sku:'#PRD-003', art:'airfryer', rating:4.0, review:'Replaces conventional oven for quick snacks and roasted vegetables.', date:'Feb 28, 2025', dateSub:'(73 days ago)', status:'visible' },
-  { id:'REV-027', customer:'Alina Shahi', phone:'+977 9867012345', product:'Wireless Earbuds', sku:'#PRD-001', art:'earbuds', rating:5.0, review:'Fast charging is a lifesaver. 10 mins gives 2 hours playback.', date:'Feb 20, 2025', dateSub:'(81 days ago)', status:'visible' },
-  { id:'REV-028', customer:'Nabin Thapa', phone:'+977 9812903456', product:'Running Shoes', sku:'#PRD-005', art:'shoes', rating:5.0, review:'Bought for marathon training. Excellent response and durability.', date:'Feb 15, 2025', dateSub:'(86 days ago)', status:'visible' }
-];
+var REVIEWS = [];
 
 /* Initial Notifications Data */
-var INIT_NOTIFS = [
-  { id:'n1', type:'review', refId:'REV-001', title:'Anita Sharma', desc:'left a 5-star review for <b>Wireless Earbuds</b>', meta:'Reviews · 5 min ago', unread:true, initials:'AS', color:'#1677FF', presence:true },
-  { id:'n2', type:'order', orderId:'#PAI-12543', title:'Dinesh Karki', desc:'placed a new order — <b>#PAI-12543</b>', meta:'Orders · 8 min ago', unread:true, initials:'DK', color:'#20C7D8', presence:true },
-  { id:'n3', type:'review', refId:'REV-003', title:'Sita Gurung', desc:'left a 5-star review for <b>Smart Watch</b>', meta:'Reviews · 15 min ago', unread:true, initials:'SG', color:'#7C4DE8', presence:true },
-  { id:'n4', type:'order', orderId:'#PAI-12540', title:'Rohan Thapa', desc:'requested a refund for <b>#PAI-12540</b>', meta:'Orders · 1 hr ago', unread:false, initials:'RT', color:'#966B00', presence:false },
-  { id:'n5', type:'review', refId:'REV-002', title:'Ramesh Thapa', desc:'reviewed <b>Travel Backpack</b> (4.0 stars)', meta:'Reviews · 2 hrs ago', unread:false, initials:'RT', color:'#16A34A', presence:true }
-];
+var INIT_NOTIFS = [];
 
 var RKEY = 'paila.reviews.v2', NKEY = 'paila.notifs.v1', SIZE = 10, page = 1, sel = new Set(), REF = new Date(new Date().setHours(0,0,0,0));
 var COL = ['#1677FF','#7C4DE8','#20A6B8','#E5892B','#16A34A','#DC5A8A'];

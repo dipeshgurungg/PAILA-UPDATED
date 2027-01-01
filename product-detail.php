@@ -55,7 +55,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
       type="text/css"
     />
     <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-    <link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
     <link
       href="assets/images/logos/paila.png"
       rel="shortcut icon"
@@ -752,7 +752,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 
     <main class="paila-page-main">
       <div class="container">
-        <div class="paila-breadcrumb" id="paila-breadcrumb"></div>
+        <script src="assets/js/paila-from-home.js?v=20270101"></script><a class="paila-back paila-back-trail" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a><div class="paila-breadcrumb paila-trail" id="paila-breadcrumb"></div>
 
         <section class="paila-product-grid">
           <div class="paila-product-gallery">
@@ -1082,9 +1082,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     </main>
 
     <script type="application/json" id="paila-pd-data"><?= json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
-    <script src="assets/js/paila-demo-seed.js"></script>
     <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20261235"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20270102"></script>
     <script src="assets/js/paila-product-detail.js?v=20261231e"></script>
 
     <script

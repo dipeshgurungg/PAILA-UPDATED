@@ -1028,7 +1028,7 @@ html.dark .bn{background:#0e1528;border-top:1px solid var(--bd)}
 window.PAILA_CONFIG = {
   defaultProvider: 'Baato',
   // official support line with country code, e.g. '+977 1 5550000'. Empty = Call button disabled.
-  supportPhone: '+977 9812345678',
+  supportPhone: '',
   baatoKey: 'bpk.DoucpQ9nIsMXIJCFlBW72VH4_TqKqYH-_2ExSB83eCEP',
   galliKey: '68a78409-b235-4588-b6a9-5eb318211c61',
 

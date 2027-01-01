@@ -44,6 +44,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
         'id'       => (int) $r['cart_item_id'],
         'variant_id' => (int) $r['variant_id'],
         'size'     => $r['size_value'],
+        'product_id' => (int) $r['product_id'],
         'name'     => $r['product_name'],
         'img'      => $r['image_url'],
         'price'    => paila_sale_price((float) $r['price'], (float) $r['discount_percentage']),
@@ -63,7 +64,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css" />
 <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-<link href="assets/css/paila-customer-mobile.css?v=20261230" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { max-width: 100%; overflow-x: hidden; }
@@ -803,7 +804,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
         </button>
         <div class="product-img" aria-label="${escText(item.name)}">${item.img ? `<img src="${escText(item.img)}" alt="">` : (PRODUCT_ICONS[item.icon] || '')}</div>
         <div class="product-info">
-          <span class="product-name">${escText(item.name)}</span>
+          <a class="product-name" href="product.php?id=${Number(item.product_id)}" style="color:inherit;text-decoration:none">${escText(item.name)}</a>
           ${item.hasOptions ? `
             <div class="option-row">
               <span>Color:</span>

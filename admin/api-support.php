@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/core.php';
+require_once __DIR__ . '/../config/order.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 function reply(array $d, int $c = 200): never { http_response_code($c); echo json_encode(admin_safe($d), JSON_INVALID_UTF8_SUBSTITUTE); exit; }
@@ -71,13 +72,13 @@ try {
         $made = str_replace(' ', 'T', $r['created_at']);
         $first = ['from' => 'c', 'text' => $r['details'] ?: $r['issue'], 't' => $made, 'saved' => true];
         return ['dbid' => (int) $r['complaint_id'], 'id' => 'TKT-' . $r['complaint_id'], 'name' => $r['full_name'], 'type' => $r['role'] === 'rider' ? 'Rider' : 'Customer', 'email' => $r['email'], 'phone' => (string) $r['phone'],
-            'subject' => $r['issue'], 'order' => $r['order_id'] ? 'PAI-' . $r['order_id'] : '', 'orderStatus' => (string) $r['order_status'], 'status' => STATUS[$r['status']], 'created' => $made,
+            'subject' => $r['issue'], 'order' => $r['order_id'] ? paila_order_no((int) $r['order_id']) : '', 'orderStatus' => (string) $r['order_status'], 'status' => STATUS[$r['status']], 'created' => $made,
             'updated' => str_replace(' ', 'T', $r['updated_at']), 'messages' => [$first, ...($msgs[$r['complaint_id']] ?? [])]]
             + ($r['priority'] ? ['priority' => $r['priority']] : []) + ($r['category'] ? ['cat' => $r['category']] : []);
     }, db_all('SELECT c.*, u.full_name, u.email, u.phone, u.role, o.order_status FROM complaints c JOIN users u ON u.user_id=c.user_id LEFT JOIN orders o ON o.order_id=c.order_id WHERE c.is_deleted=0 ORDER BY c.created_at DESC'));
     // New Ticket suggestions. shortcut: newest 500 orders and all people, make it a search endpoint if that grows
     $people = db_all("SELECT full_name AS name, email, COALESCE(phone,'') AS phone FROM users WHERE role IN ('customer','rider') AND status='active' ORDER BY full_name");
-    $orders = array_map(fn($o) => ['id' => 'PAI-' . $o['order_id'], 'customer' => $o['full_name'], 'email' => $o['email'], 'phone' => (string) $o['phone'], 'status' => $o['order_status']],
+    $orders = array_map(fn($o) => ['id' => paila_order_no((int) $o['order_id']), 'customer' => $o['full_name'], 'email' => $o['email'], 'phone' => (string) $o['phone'], 'status' => $o['order_status']],
         db_all('SELECT o.order_id, o.order_status, u.full_name, u.email, u.phone FROM orders o JOIN users u ON u.user_id=o.user_id ORDER BY o.order_id DESC LIMIT 500'));
     reply(['ok' => true, 'csrf' => admin_csrf_token(), 'tickets' => $list, 'people' => $people, 'orders' => $orders]);
 } catch (Throwable $e) {

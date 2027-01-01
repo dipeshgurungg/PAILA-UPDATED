@@ -49,7 +49,7 @@ function dest(x){
  if(x.oid)return !Array.isArray(J('paila.orders.v1',null))||find('paila.orders.v1',function(o){return o.id===x.oid})?['orders','#order/'+x.oid]:null;
  if(x.type==='tickets'){var id=x.ref||(m.match(/TKT-\d+/)||[])[0],t=find('paila.tickets.v1',function(y){return y.id===id});return t?['support-tickets','#'+t.id]:null}
  if(x.type==='reviews'){var r=find('paila.reviews.v2',function(y){return x.ref!=null?y.id===x.ref:m===y.customer+' left a '+y.rating+'-star review for '+y.product});return r?['reviews','#review-'+r.id]:null}
- if(x.type==='stock'||x.type==='out'){var p=find('paila.products.v2',function(y){return !y.del&&(x.ref!=null?y.i===x.ref:y.name===x.who)});return p?['products','#product-'+p.i]:null}
+ if(x.type==='stock'||x.type==='out'){var p=find('paila.products.v2',function(y){return !y.del&&(x.ref!=null?y.i===x.ref:y.name===x.who)});return p?['products','#name/'+encodeURIComponent(p.name)]:null}
  return null;
 }
 function paint(){

@@ -55,7 +55,7 @@ $orderRows = db_all(
     [$userId]
 );
 $lines = [];
-foreach (db_all('SELECT oi.order_id, oi.product_name, oi.quantity, oi.unit_price,
+foreach (db_all('SELECT oi.order_id, ov.product_id, oi.product_name, oi.quantity, oi.unit_price,
         COALESCE(
           (SELECT pi.image_url FROM product_images pi WHERE pi.variant_id = oi.variant_id ORDER BY pi.is_primary DESC, pi.display_order ASC LIMIT 1),
           (SELECT pi.image_url FROM product_variants pv JOIN product_images pi ON pi.variant_id=pv.variant_id
@@ -65,7 +65,7 @@ foreach (db_all('SELECT oi.order_id, oi.product_name, oi.quantity, oi.unit_price
     WHERE o.user_id = ? ORDER BY oi.order_item_id', [$userId]) as $l) {
     $img = trim((string)($l['image_url'] ?? ''));
     if ($img !== '' && !preg_match('#^(?:https?://|data:|/)#i', $img)) $img = '../' . ltrim($img, './');
-    $lines[$l['order_id']][] = ['name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 2), 'image' => $img ?: '../assets/images/misc/card1.png'];
+    $lines[$l['order_id']][] = ['pid' => (int) $l['product_id'], 'name' => $l['product_name'], 'qty' => (int) $l['quantity'], 'price' => 'Rs. ' . number_format($l['unit_price'], 2), 'image' => $img ?: '../assets/images/misc/card1.png'];
 }
 require_once __DIR__ . '/../config/rider_ratings.php';
 $riders = paila_order_riders((int) $userId);
@@ -96,7 +96,7 @@ $orders = array_map(function ($o) use ($statusMap, $lines, $snaps, $riders) {
 
 // ── Wishlist (real PAILA product card data) ──────────────────────
 $wishRows = db_all(
-    'SELECT p.product_id, p.product_name, p.price, v.variant_id,
+    'SELECT p.product_id, p.product_name, p.price, p.discount_percentage, v.variant_id,
             (SELECT pi.image_url FROM product_variants pv JOIN product_images pi ON pi.variant_id = pv.variant_id
               WHERE pv.product_id = p.product_id
               ORDER BY pv.is_active DESC, pi.is_primary DESC, pi.display_order ASC LIMIT 1) AS image_url
@@ -114,7 +114,7 @@ $wishlist = array_map(function ($p) {
     return [
         'product_id' => (int) $p['product_id'],
         'name'       => $p['product_name'],
-        'price'      => 'Rs. ' . number_format($p['price'], 2),
+        'price'      => 'Rs. ' . number_format(paila_sale_price((float) $p['price'], (float) $p['discount_percentage']), 2),
         'image'      => $img,
         'reviews'    => 0, // no review system wired up yet — honest default, not fake
     ];
@@ -226,7 +226,7 @@ $dashboardData = [
      product card on the site, not a dashboard-only look-alike. -->
 <link rel="stylesheet" href="../assets/css/webflow.css" />
 <link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20261230" />
-<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20261230" />
+<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20270113" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1279,7 +1279,7 @@ $dashboardData = [
     VIEWING = o;
     openModal('<h3>Order #' + esc(o.id) + '</h3><p class="pd-subtle">' + esc(o.date) + ' ' + statusBadge(o.status) + '</p>' +
       o.lines.map(function (l) {
-        return '<div class="pd-line"><div class="pd-order-thumb">' + thumb(l) + '</div><div>' + esc(l.name) +
+        return '<div class="pd-line"><div class="pd-order-thumb">' + thumb(l) + '</div><div><a href="../product.php?id=' + l.pid + '">' + esc(l.name) + '</a>' +
           '<div class="pd-order-meta">' + l.qty + ' &times; ' + esc(l.price) + '</div></div></div>';
       }).join("") +
       '<p><b>Total:</b> ' + esc(o.total) + '<br><b>Payment:</b> ' + esc(o.payment) + '<br><b>Deliver to:</b> ' + esc(o.address) + '</p>' +
@@ -1534,14 +1534,14 @@ $dashboardData = [
   function renderWishlistCard(p, idx) {
     return '<div class="product-single-item w100" data-idx="' + idx + '" data-product-id="' + p.product_id + '">' +
       '<div class="product-thumbnail-wrap cursor-off">' +
-        '<img src="' + esc(p.image) + '" loading="lazy" alt="' + esc(p.name) + '" class="deal-image" />' +
+        '<a href="../product.php?id=' + p.product_id + '"><img src="' + esc(p.image) + '" loading="lazy" alt="' + esc(p.name) + '" class="deal-image" /></a>' +
         '<div class="product-wishlist active" data-action="remove" title="Remove from Wishlist" role="button" tabindex="0">' +
           '<img src="../assets/icons/icon-product.svg" loading="lazy" alt="" />' +
         '</div>' +
       '</div>' +
       '<div class="product-content">' +
         '<div class="product-title-wrap">' +
-          '<h3 class="product-title">' + esc(p.name) + '</h3>' +
+          '<h3 class="product-title"><a href="../product.php?id=' + p.product_id + '" style="color:inherit;text-decoration:none">' + esc(p.name) + '</a></h3>' +
           '<div class="product-price">' + esc(p.price) + '</div>' +
         '</div>' +
         '<div class="product-rating mb-15">' + starsHtml(5) + '<div>(' + esc(p.reviews || 0) + ')</div></div>' +

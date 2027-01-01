@@ -22,7 +22,8 @@ if (!$order) { http_response_code(404); exit('Order not found.'); }
 $order = paila_with_snapshots([$order])[0]; // address as ordered
 
 $items = db_all(
-    'SELECT product_name, color_name, size_value, quantity, unit_price, subtotal
+    'SELECT product_name, color_name, size_value, quantity, unit_price, subtotal,
+            (SELECT v.product_id FROM product_variants v WHERE v.variant_id=order_items.variant_id) AS product_id
        FROM order_items WHERE order_id = ?', [$orderId]
 );
 
@@ -293,7 +294,7 @@ summary::after{content:"+";font-size:20px;line-height:1}details[open] summary::a
         <?= h($order['street_address']) ?>, <?= h($order['city']) ?></div>
       <div style="margin-top:8px">
         <?php foreach ($items as $it): ?>
-        <div class="line"><div><?= h($it['product_name']) ?> &times; <?= (int) $it['quantity'] ?>
+        <div class="line"><div><a href="product.php?id=<?= (int) $it['product_id'] ?>" style="color:inherit"><?= h($it['product_name']) ?></a> &times; <?= (int) $it['quantity'] ?>
           <?php $v = trim(($it['color_name'] ?? '') . ' ' . ($it['size_value'] ?? '')); if ($v !== ''): ?><small><?= h($v) ?></small><?php endif; ?></div>
           <div><?= h(npr($it['subtotal'])) ?></div></div>
         <?php endforeach; ?>

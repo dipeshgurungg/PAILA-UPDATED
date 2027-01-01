@@ -1948,7 +1948,7 @@ const SLA=40,DAYS=730,CIRC=364.42;/* RIDERS etc. defined below */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 const ORD=LS('paila.orders.v1',[]),dayOf=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 /* anchor = latest order day (same rule as the other sections) */
-const T0=ORD.length?new Date(Math.max(...ORD.map(o=>+dayOf(o.date)))):new Date(2025,4,31);
+const T0=dayOf(Date.now());
 const cap=x=>x?x[0].toUpperCase()+x.slice(1):x;
 const _rs=LS('paila.riders.v1',[]),_nm=[];_rs.forEach(r=>_nm.push(r.name));ORD.forEach(o=>{if(o.rider&&o.rider.name&&!_nm.includes(o.rider.name))_nm.push(o.rider.name)});
 const RIDERS=_nm.map((name,i)=>{const sr=_rs.find(r=>r.name===name),mine=ORD.filter(o=>o.rider&&o.rider.name===name);
@@ -2109,7 +2109,7 @@ const $=id=>document.getElementById(id),LS=(k,d)=>{try{return JSON.parse(localSt
 const O=LS('paila.orders.v1',[]),PS=LS('paila.products.v2',[]),MS=864e5;
 const catOf=n=>{const p=PS.find(x=>x.name===n);return p&&p.cat?p.cat:/Bag|Wallet|Keychain|Card Holder|Pouch/.test(n)?'Bags':/Shoe|Sock|Insole|Sneaker/.test(n)?'Footwear':/Chair/.test(n)?'Furniture':'Tech'};
 const dayOf=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
-const T=O.length?new Date(Math.max(...O.map(o=>+dayOf(o.date)))):new Date(2025,4,31);
+const T=dayOf(Date.now());
 const CIT=['Kathmandu','Pokhara','Butwal','Chitwan','Biratnagar'],COLS=['var(--blue)','var(--sky)','var(--orange)','var(--purple)','var(--green)'];
 const live=o=>o.status!=='cancelled',amt=o=>(o.items||[]).reduce((s,i)=>s+i.price*i.qty,0),units=o=>(o.items||[]).reduce((s,i)=>s+i.qty,0);
 const off=o=>Math.round((T-dayOf(o.date))/MS),key=o=>o.phone||o.customer;
