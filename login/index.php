@@ -72,7 +72,7 @@ if (($_GET['msg'] ?? '') === 'logged_out') {
           <div class="alert success"><?= htmlspecialchars($message) ?></div>
         <?php endif; ?>
 
-        <form id="loginForm" action="../auth/login.php" method="POST" novalidate>
+        <form id="loginForm" action="../auth/login.php" method="POST" novalidate><input type="hidden" name="csrf" value="<?= paila_csrf_token() ?>">
 
           <div class="field" id="identifierField">
             <label for="identifier">Email or Phone</label>

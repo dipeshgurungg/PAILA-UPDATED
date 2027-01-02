@@ -8,7 +8,7 @@
       var token = /(?:^|; )paila_csrf=([a-f0-9]+)/.exec(document.cookie);
       if (token) {
         var headers = new Headers((init && init.headers) || (input && input.headers) || {});
-        headers.set("X-CSRF-Token", token[1]);
+        if (!headers.has("X-CSRF-Token")) headers.set("X-CSRF-Token", token[1]); // a page's own token wins
         init = Object.assign({}, init, { headers: headers });
       }
     }

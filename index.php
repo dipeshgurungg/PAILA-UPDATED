@@ -5,7 +5,7 @@
   data-wf-site="63e857eaeaf853471d5335ff"
   lang="en"
 >
-  <head>
+  <head><script src="assets/js/paila-csrf.js"></script>
     <meta charset="utf-8" />
     <title>PAILA - Ecommerce Landing Page</title>
     <meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -14,8 +14,8 @@
       rel="stylesheet"
       type="text/css"
     />
-    <link href="assets/css/paila-overrides.css?v=20261231" rel="stylesheet" type="text/css" />
-    <link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-overrides.css?v=20270117" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-customer-mobile.css?v=20270117" rel="stylesheet" type="text/css" />
     <style>
       @media (min-width: 992px) {
         html.w-mod-js:not(.w-mod-ix)
@@ -133,7 +133,7 @@
       rel="stylesheet"
       href="assets/vendor/swiper-bundle.min.css"
     />
-    <link rel="stylesheet" href="assets/css/paila-scroll-animations.css?v=20261221" />
+    <link rel="stylesheet" href="assets/css/paila-scroll-animations.css?v=20270117" />
     <style>
       ::-webkit-scrollbar {
         width: 5px;
@@ -215,7 +215,7 @@
         hideDecimalForWholeNumbers: false,
       };
     </script>
-  <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261232">
+  <link rel="stylesheet" href="assets/css/paila-cards.css?v=20270117">
 </head>
   <body>
     <div class="w-embed">
@@ -8170,7 +8170,7 @@
             >
               <div class="footer-brand">
                 <img
-                  src="assets/images/logos/paila.png"
+                  src="assets/images/logos/paila-full-dark.png"
                   loading="lazy"
                   alt="PAILA logo" class="footer-logo"
                 />
@@ -9868,5 +9868,5 @@
     <script src="assets/js/paila-new-arrivals.js?v=20261221" defer></script>
     <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20270102"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20270102-price2"></script></body>
 </html>

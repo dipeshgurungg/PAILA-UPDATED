@@ -2,6 +2,8 @@
 require_once __DIR__ . '/api-guard.php';
 require_once __DIR__ . '/../config/order.php';
 $b = json_body();
+// A list or object where text belongs would crash trim().
+foreach (['label','recipient_name','recipient_phone','street_address','city','zip'] as $k) if (isset($b[$k]) && !is_scalar($b[$k])) $b[$k] = '';
 
 $addressId = isset($b['address_id']) && $b['address_id'] !== '' ? (int) $b['address_id'] : null;
 $label     = trim($b['label']          ?? 'Home');
@@ -16,6 +18,15 @@ $lng       = isset($b['longitude']) && is_numeric($b['longitude']) ? round((floa
 if ($street === '' || $city === '' || $recipient === '') {
     http_response_code(422);
     echo json_encode(['ok' => false, 'error' => 'Name, address and city are required.']);
+    exit;
+}
+
+require_once __DIR__ . '/../config/account_rules.php';
+$bad = name_problem($recipient);
+if (!$bad && (mb_strlen($street) > 255 || mb_strlen($city) > 100 || mb_strlen($label) > 50 || mb_strlen($zip) > 20 || preg_match('/[<>]/', $street . $city . $label . $zip))) $bad = 'Enter a shorter, plain address.';
+if ($bad) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'error' => $bad]);
     exit;
 }
 

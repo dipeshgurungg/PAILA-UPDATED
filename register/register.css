@@ -26,7 +26,8 @@
   flex-shrink: 0;
 }
 .terms-row a { color: var(--orange); text-decoration: none; font-weight: 600; }
-.terms-row a:hover { text-decoration: underline; }
+@media (hover:hover){
+.terms-row a:hover { text-decoration: underline; } }
 
 /* ── Register page: taller card + tighter rhythm so the whole form fits without an inner scrollbar ── */
 .login-page { height: min(800px, 96vh); }

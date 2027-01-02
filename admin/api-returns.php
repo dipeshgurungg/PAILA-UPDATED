@@ -59,7 +59,7 @@ try {
         // shortcut: no cancelled_by column yet, so infer it; an Admin cancel of an out-for-delivery order shows as Rider. Add the column to make it exact.
         $why = (string) $o['cancellation_reason'];
         $byCust = $why === 'Cancelled by customer' || preg_match('/^(' . implode('|', ['Changed my mind', 'Found a better price', 'Ordered by mistake', 'Delivery delay', 'Other']) . ')(: |$)/', $why);
-        $by = $byCust ? 'Customer' : (($o['rider_id'] && $o['out_for_delivery_at']) ? 'Rider' : 'Admin');
+        $by = $why === 'eSewa payment not completed' ? 'System' : ($byCust ? 'Customer' : (($o['rider_id'] && $o['out_for_delivery_at']) ? 'Rider' : 'Admin'));
         $cancels[] = ['id' => 'CAN-' . $o['order_id'], 'orderId' => $oid, 'source' => $by, 'reason' => $o['cancellation_reason'] ?: 'Not recorded', 'notes' => '', 'orderStatus' => 'Cancelled',
             'createdAt' => $at, 'status' => $done ? 'Refund Completed' : ($due ? 'Refund Pending' : 'Cancelled'), 'refundStatus' => $done ? 'Completed' : ($due ? 'Pending' : 'Not Applicable'),
             'refunds' => $done ? [['id' => 'RF-' . $o['order_id'], 'amount' => $amt, 'method' => 'eSewa', 'ref' => (string) $o['refund_reference'], 'at' => $iso($o['refunded_at']), 'by' => 'Admin']] : [],

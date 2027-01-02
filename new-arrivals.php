@@ -12,13 +12,13 @@ if (isset($_GET['fragment'])) {            // cards only: the homepage carousel 
 $n = count($items);
 ?><!doctype html>
 <html lang="en">
-<head>
+<head><script src="assets/js/paila-csrf.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New Arrivals | PAILA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
-<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20270114">
-<link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223">
+<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20270117">
+<link rel="stylesheet" href="assets/css/paila-cards.css?v=20270117">
 </head>
 <body class="pa-page">
 <header class="pa-top">
@@ -41,5 +41,5 @@ $n = count($items);
 <script src="assets/js/paila-shop.js?v=20261221"></script>
 <script src="assets/js/paila-customer-shell.js?v=20261221"></script>
 <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20270102"></script></body>
+<script src="assets/js/paila-demo-catalog.js?v=20270102-price2"></script></body>
 </html>

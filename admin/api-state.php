@@ -41,10 +41,26 @@ try {
                 $p = json_decode($value, true) ?: [];
                 $name = trim((string) ($p['name'] ?? '')); $email = strtolower(trim((string) ($p['email'] ?? ''))); $phone = trim((string) ($p['phone'] ?? ''));
                 $digits = strlen(preg_replace('/\D/', '', $phone));
-                if (($phone !== '' && (!preg_match('/^\+?[\d\s-]+$/', $phone) || $digits < 7 || $digits > 15)) || $name === '' || mb_strlen($name) > 100 || preg_match('/[<>]/', $name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($phone) > 20) reply(['ok' => false, 'error' => 'Enter a valid name, email and phone.'], 422);
+                $phone = preg_replace('/^(\+?977)(?=9\d{9}$)/', '', preg_replace('/[\s-]/', '', $phone));
+                if (($phone !== '' && !preg_match('/^9[78]\d{8}$/D', $phone)) || $name === '' || mb_strlen($name) > 100 || preg_match('/[<>]/', $name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($phone) > 20) reply(['ok' => false, 'error' => 'Enter a valid name, email and phone.'], 422);
                 if (db_val('SELECT 1 FROM users WHERE (email=? OR (phone=? AND ?<>\'\')) AND user_id<>?', [$email, $phone, $phone, $uid])) reply(['ok' => false, 'error' => 'That email or phone is already used.'], 409);
+                $cur = db_row('SELECT email, phone, password_hash FROM users WHERE user_id=?', [$uid]);
+                $emailChanged = $email !== strtolower((string) $cur['email']);
+                if ($emailChanged && ($bad = email_problem($email))) reply(['ok' => false, 'error' => $bad], 422);
+                if ($emailChanged || preg_replace('/\D/', '', $phone) !== preg_replace('/^977(?=9\d{9}$)/', '', preg_replace('/\D/', '', (string) $cur['phone']))) {
+                    $pw = (string) ($b['password'] ?? '');
+                    if (password_locked("admin:$uid")) reply(['ok' => false, 'error' => PAILA_LOCKED], 429);
+                    if (!password_verify($pw, $cur['password_hash'])) {
+                        if ($pw !== '') password_failed("admin:$uid");
+                        reply(['ok' => false, 'error' => 'Enter your current password to change your email or phone.'], 403);
+                    }
+                    password_passed("admin:$uid");
+                }
                 db_exec('UPDATE users SET full_name=?, email=?, phone=? WHERE user_id=?', [$name, $email, $phone ?: null, $uid]);
                 $_SESSION['full_name'] = $name; $_SESSION['email'] = $email;
+            }
+            if ($key === 'paila.settings.v1') { // the store name cannot be changed, whatever is sent
+                $s = json_decode($value, true) ?: []; $s['store']['name'] = 'PAILA'; $value = json_encode($s);
             }
             $data = json_decode($value);
             if (is_array($data) || is_object($data)) $value = json_encode(no_secrets($data));
@@ -62,7 +78,8 @@ try {
         'id' => 'PAILA-ADM-' . str_pad((string) $me['user_id'], 4, '0', STR_PAD_LEFT),
         'created' => $me['date_joined'] ? date('M j, Y', strtotime($me['date_joined'])) : '',
         'lastLogin' => $me['last_login'] ? date('M j, Y, g:i A', strtotime($me['last_login'])) : '']) + (json_decode($state['paila.admin.v1'] ?? '', true) ?: []));
-    reply(['ok' => true, 'csrf' => admin_csrf_token(), 'keys' => KEYS, 'state' => (object) $state]);
+    reply(['ok' => true, 'csrf' => admin_csrf_token(), 'cities' => array_column(db_all("SELECT city_name FROM service_areas WHERE status='active' ORDER BY service_area_id"), 'city_name'),
+        'citiesOff' => array_column(db_all("SELECT city_name FROM service_areas WHERE status<>'active'"), 'city_name'), 'keys' => KEYS, 'state' => (object) $state]);
 } catch (Throwable $e) {
     error_log('PAILA state: ' . $e->getMessage());
     reply(['ok' => false, 'error' => 'Could not save.'], 500);

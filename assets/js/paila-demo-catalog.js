@@ -190,3 +190,19 @@
   var wait;
   new MutationObserver(function () { clearTimeout(wait); wait = setTimeout(apply, 100); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+// Old price stays beside the sale price. Only a card where it would hit "Add to Cart" puts it underneath.
+(function () {
+  function fit() {
+    document.querySelectorAll('.product-price del, .pc-price del').forEach(function (old) {
+      var card = old.closest('.product-single-item, .paila-card'), btn = card && card.querySelector('.cart-button');
+      if (!btn) return;
+      old.style.cssText = 'opacity:.55;font-size:.8em';
+      var a = old.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      if (a.right > b.left - 8 && a.left < b.right && a.bottom > b.top && a.top < b.bottom) { old.style.display = 'block'; old.style.width = 'max-content'; }
+    });
+  }
+  // Cards move after sliders, fonts and animations settle, so check again regularly. Nothing repaints unless a card changes.
+  setInterval(fit, 600);
+  addEventListener('resize', fit);
+})();

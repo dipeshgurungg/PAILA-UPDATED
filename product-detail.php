@@ -45,7 +45,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 ?>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+  <head><script src="assets/js/paila-csrf.js"></script>
     <meta charset="utf-8" />
     <title><?= htmlspecialchars($data['name'] ?? 'Product') ?> | PAILA</title>
     <meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -54,8 +54,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
       rel="stylesheet"
       type="text/css"
     />
-    <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-    <link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-overrides.css?v=20270117" rel="stylesheet" type="text/css" />
+    <link href="assets/css/paila-customer-mobile.css?v=20270117" rel="stylesheet" type="text/css" />
     <link
       href="assets/images/logos/paila.png"
       rel="shortcut icon"
@@ -67,7 +67,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
     />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <!-- Phones only: the homepage product card for "You May Also Like". Desktop and tablet never load these rules. -->
-    <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223" media="(max-width: 767px)" />
+    <link rel="stylesheet" href="assets/css/paila-cards.css?v=20270117" media="(max-width: 767px)" />
     <style>
 /* ==========================================================================
    PAILA — Product Details module
@@ -105,7 +105,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   align-items: center;
 }
 .paila-breadcrumb a { color: var(--pmx-muted); text-decoration: none; }
-.paila-breadcrumb a:hover { color: var(--pmx-blue); }
+@media (hover:hover) {
+.paila-breadcrumb a:hover { color: var(--pmx-blue); } }
 .paila-breadcrumb span:last-child { color: var(--pmx-ink); font-weight: 600; }
 
 /* ---------- Top product grid (gallery + buy box) ---------- */
@@ -161,7 +162,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .paila-lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #fff; font-size: 14px; font-weight: 700;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
 .paila-lb button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
-.paila-lb button:hover { background: rgba(255,255,255,.24); }
+@media (hover:hover) {
+.paila-lb button:hover { background: rgba(255,255,255,.24); } }
 .paila-lb button:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
 .paila-lb button[disabled] { opacity: .35; cursor: default; }
 .paila-lb-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -196,7 +198,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   color: var(--pmx-ink);
 }
 .pmx-main-wishlist svg { width: 20px; height: 20px; }
-.pmx-main-wishlist:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14); }
+@media (hover:hover) {
+.pmx-main-wishlist:hover { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14); } }
 .pmx-main-wishlist.active { color: var(--pmx-red); }
 .pmx-main-wishlist.active svg path { fill: var(--pmx-red); }
 
@@ -215,7 +218,9 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   transition: border-color 0.15s ease;
 }
 .paila-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.paila-thumb.is-active, .paila-thumb:hover { border-color: var(--pmx-blue); }
+.paila-thumb.is-active { border-color: var(--pmx-blue); }
+@media (hover:hover) {
+.paila-thumb:hover { border-color: var(--pmx-blue); } }
 
 .paila-product-details { padding-top: 4px; }
 .pmx-badge {
@@ -238,7 +243,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 
 .pmx-rating-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--pmx-muted); flex-wrap: wrap; }
 .pmx-rating-row a { color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.pmx-rating-row a:hover { color: var(--pmx-blue); }
+@media (hover:hover) {
+.pmx-rating-row a:hover { color: var(--pmx-blue); } }
 .pmx-stars { color: var(--pmx-orange); letter-spacing: 2px; font-size: 15px; }
 .pmx-rating-score { font-weight: 700; color: var(--pmx-ink); }
 .pmx-rating-sep { color: var(--pmx-border); }
@@ -263,7 +269,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .pmx-qty-flex { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
 .paila-qty { display: flex; align-items: center; border: 1px solid var(--pmx-border); border-radius: 10px; overflow: hidden; width: fit-content; }
 .paila-qty-btn { width: 40px; height: 40px; border: none; background: #fff; font-size: 18px; cursor: pointer; color: var(--pmx-ink); }
-.paila-qty-btn:hover { background: var(--pmx-bg-soft); }
+@media (hover:hover) {
+.paila-qty-btn:hover { background: var(--pmx-bg-soft); } }
 .paila-qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .paila-qty-val { width: 40px; text-align: center; font-weight: 600; }
 .pmx-stock-note { text-align: right; }
@@ -277,10 +284,12 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .pmx-btn-primary { border: none; background: linear-gradient(90deg, var(--pmx-blue), var(--pmx-cyan)); color: #fff; box-shadow: 0 10px 20px -8px rgba(47, 107, 255, 0.55); }
-.pmx-btn-primary:hover { filter: brightness(1.05); }
+@media (hover:hover) {
+.pmx-btn-primary:hover { filter: brightness(1.05); } }
 .pmx-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; filter: none; }
 .pmx-btn-outline { background: #fff; border: 1.5px solid var(--pmx-blue); color: var(--pmx-blue); }
-.pmx-btn-outline:hover { background: #f3f6ff; }
+@media (hover:hover) {
+.pmx-btn-outline:hover { background: #f3f6ff; } }
 
 .pmx-delivery-card { border: 1px solid var(--pmx-border); border-radius: 16px; padding: 20px; }
 .pmx-delivery-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
@@ -339,7 +348,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   border: 1px solid var(--pmx-border); border-radius: 14px; padding: 18px 22px; margin-bottom: 28px;
   background: #fff; cursor: pointer; font-family: inherit;
 }
-.pmx-write-review-prompt:hover { border-color: var(--pmx-blue); background: #f7f9ff; }
+@media (hover:hover) {
+.pmx-write-review-prompt:hover { border-color: var(--pmx-blue); background: #f7f9ff; } }
 .pmx-write-review-prompt-icon {
   width: 36px; height: 36px; border-radius: 50%; background: #eef1ff; color: var(--pmx-blue);
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -369,10 +379,12 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 
 .pmx-review-more { position: relative; flex-shrink: 0; }
 .pmx-more-btn { width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent; color: var(--pmx-muted); cursor: pointer; font-size: 16px; line-height: 1; }
-.pmx-more-btn:hover { background: var(--pmx-bg-soft); }
+@media (hover:hover) {
+.pmx-more-btn:hover { background: var(--pmx-bg-soft); } }
 .pmx-more-menu { position: absolute; right: 0; top: 32px; background: #fff; border: 1px solid var(--pmx-border); border-radius: 10px; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.18); z-index: 5; min-width: 140px; overflow: hidden; }
 .pmx-more-menu button { display: block; width: 100%; text-align: left; padding: 10px 12px; background: none; border: none; font-size: 13px; color: var(--pmx-ink); cursor: pointer; }
-.pmx-more-menu button:hover { background: var(--pmx-bg-soft); }
+@media (hover:hover) {
+.pmx-more-menu button:hover { background: var(--pmx-bg-soft); } }
 
 .pmx-review-title { font-size: 14px; font-weight: 700; color: var(--pmx-ink); margin: 12px 0 4px 54px; }
 .pmx-review-text { font-size: 14px; color: var(--pmx-muted); line-height: 1.7; margin: 0 0 0 54px; }
@@ -383,7 +395,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .pmx-review-actions { margin: 14px 0 0 54px; }
 .pmx-helpful-btn { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--pmx-blue); background: none; border: none; padding: 0; cursor: pointer; }
 .pmx-helpful-btn svg { flex-shrink: 0; }
-.pmx-helpful-btn:hover { text-decoration: underline; }
+@media (hover:hover) {
+.pmx-helpful-btn:hover { text-decoration: underline; } }
 .pmx-helpful-btn.is-active svg { fill: var(--pmx-blue); }
 
 @media (max-width: 560px) {
@@ -409,7 +422,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .pmx-write-review-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .pmx-write-review-head h3 { font-size: 17px; margin: 0; color: var(--pmx-ink); }
 .pmx-write-review-close { width: 30px; height: 30px; border-radius: 8px; border: none; background: none; color: var(--pmx-muted); font-size: 15px; cursor: pointer; }
-.pmx-write-review-close:hover { background: var(--pmx-bg-soft); color: var(--pmx-ink); }
+@media (hover:hover) {
+.pmx-write-review-close:hover { background: var(--pmx-bg-soft); color: var(--pmx-ink); } }
 
 .pmx-required { color: #dc2626; }
 .pmx-optional { color: var(--pmx-muted); font-weight: 400; }
@@ -441,7 +455,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   cursor: pointer; font-family: inherit; padding: 16px;
 }
-.pmx-photo-dropzone:hover { border-color: var(--pmx-blue); background: #f7f9ff; }
+@media (hover:hover) {
+.pmx-photo-dropzone:hover { border-color: var(--pmx-blue); background: #f7f9ff; } }
 .pmx-photo-dropzone-icon { font-size: 20px; font-weight: 700; color: var(--pmx-blue); line-height: 1; }
 .pmx-photo-dropzone-label { font-size: 13px; font-weight: 700; color: var(--pmx-blue); }
 .pmx-photo-dropzone-sub { font-size: 12px; color: var(--pmx-muted); }
@@ -452,14 +467,16 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .pmx-photo-preview button { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; border: none; font-size: 10px; line-height: 1; cursor: pointer; }
 
 .pmx-btn-outline-sm { padding: 12px 28px; border-radius: 10px; border: 1.5px solid var(--pmx-blue); background: #fff; color: var(--pmx-blue); font-weight: 700; font-size: 14px; cursor: pointer; }
-.pmx-btn-outline-sm:hover { background: #f3f6ff; }
+@media (hover:hover) {
+.pmx-btn-outline-sm:hover { background: #f3f6ff; } }
 
 .pmx-form-error { font-size: 13px; color: #dc2626; margin: 4px 0 0; }
 .pmx-form-actions { display: flex; justify-content: flex-end; gap: 14px; margin-top: 22px; }
 .pmx-form-actions .pmx-btn-outline-sm,
 .pmx-form-actions button[type="submit"] { height: 40px; padding: 0 26px; border-radius: 10px; }
 .pmx-form-actions button[type="submit"] { background: var(--pmx-blue); box-shadow: none; }
-.pmx-form-actions button[type="submit"]:hover { background: var(--pmx-blue); filter: brightness(1.08); }
+@media (hover:hover) {
+.pmx-form-actions button[type="submit"]:hover { background: var(--pmx-blue); filter: brightness(1.08); } }
 
 .pmx-review-success { display: flex; align-items: center; gap: 12px; background: #eafaf0; border: 1px solid #bfe8cd; border-radius: 10px; padding: 16px 18px; font-size: 13px; color: #146c34; }
 .pmx-review-success strong { font-size: 14px; }
@@ -467,7 +484,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 /* ---------- You May Also Like ---------- */
 .pmx-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
 .pmx-view-all-link { color: var(--pmx-blue); font-weight: 700; font-size: 14px; text-decoration: none; }
-.pmx-view-all-link:hover { text-decoration: underline; }
+@media (hover:hover) {
+.pmx-view-all-link:hover { text-decoration: underline; } }
 
 /* Similar Items reuses the exact same .product-single-item card design
    as index.html — this block only sets the grid layout, nothing about
@@ -479,7 +497,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 /* Same card as the category pages (app/views/partials/base-styles.php). Tablet and desktop; phones use .paila-card. */
 @media (min-width: 768px) {
 #paila-similar .product-single-item{position:relative;display:flex;flex-direction:column;box-sizing:border-box;min-width:0;margin:0;padding:15px!important;background:#F1F5F9!important;border:1px solid rgba(203,213,225,.4)!important;border-radius:22px!important;box-shadow:0 10px 30px rgba(0,0,0,.03);transition:all .3s}
-#paila-similar .product-single-item:hover{transform:translateY(-8px);border-color:#3B5BDB!important;box-shadow:0 20px 40px rgba(0,0,0,.06)}
+@media (hover:hover) {
+#paila-similar .product-single-item:hover{transform:translateY(-8px);border-color:#3B5BDB!important;box-shadow:0 20px 40px rgba(0,0,0,.06)} }
 #paila-similar .product-thumbnail-wrap{position:relative;width:100%;height:auto!important;aspect-ratio:1/1;margin:0 0 15px!important;padding:0!important;background:#E2E8F0!important;border-radius:20px!important;overflow:hidden}
 #paila-similar .deal-image{display:block;width:100%!important;height:100%!important;max-width:none;object-fit:contain;padding:8%;box-sizing:border-box}
 #paila-similar .product-content{position:relative;display:flex;flex-direction:column;flex:1;padding:0 4px 54px!important;text-align:left}
@@ -495,7 +514,8 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 #paila-similar .total-rating{font-size:14px;color:#6B7280}
 #paila-similar .is-magnetic{position:absolute;right:0;bottom:0}
 #paila-similar .cart-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:0 18px!important;background:transparent;border:1px solid #2f6fe4!important;border-radius:999px!important}
-#paila-similar .cart-button:hover{background:#2f6fe4}
+@media (hover:hover) {
+#paila-similar .cart-button:hover{background:#2f6fe4} }
 #paila-similar .button-color{color:#2f6fe4!important;font-size:13px;font-weight:700}
 #paila-similar .cart-button:hover .button-color{color:#fff!important}
 }
@@ -507,7 +527,9 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 .paila-swatch.is-out { opacity: 0.35; }
 .paila-sizes { display: flex; flex-wrap: wrap; gap: 10px; }
 .paila-size { min-width: 46px; height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--pmx-border); background: #fff; color: var(--pmx-ink); font-weight: 600; font-size: 14px; cursor: pointer; }
-.paila-size:hover, .paila-size.is-active { border-color: var(--pmx-blue); }
+.paila-size.is-active { border-color: var(--pmx-blue); }
+@media (hover:hover) {
+.paila-size:hover { border-color: var(--pmx-blue); } }
 .paila-size.is-active { color: var(--pmx-blue); }
 .pmx-old-price { text-decoration: line-through; color: var(--pmx-muted); font-weight: 400; }
 
@@ -1083,7 +1105,7 @@ $data = ($data ?? ['demo' => $demo, 'sizes' => [], 'specs' => [], 'reviews' => [
 
     <script type="application/json" id="paila-pd-data"><?= json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
     <script src="catalog-data.php"></script>
-<script src="assets/js/paila-demo-catalog.js?v=20270102"></script>
+<script src="assets/js/paila-demo-catalog.js?v=20270102-price2"></script>
     <script src="assets/js/paila-product-detail.js?v=20261231e"></script>
 
     <script

@@ -35,6 +35,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $origin !== ''
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !paila_csrf_ok()) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'error' => empty($_SERVER['HTTP_X_CSRF_TOKEN'])
+        ? 'The page did not send its security token (code 1). Press Ctrl+F5 and try again.'
+        : 'The security token did not match (code 2). Press Ctrl+F5 and try again.']);
+    exit;
+}
+
 function json_body(): array
 {
     $raw = file_get_contents('php://input');

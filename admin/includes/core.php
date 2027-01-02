@@ -73,6 +73,12 @@ function rider_docs_ok(int $userId): bool {
     }
     return true;
 }
+/** Admin > Settings > "Max active deliveries per rider" (5 until it is changed). */
+function rider_max_active(): int {
+    try { $cap = (int) db_val("SELECT state_value FROM admin_ui_state WHERE state_key='paila.rider.maxactive'"); }
+    catch (mysqli_sql_exception) { $cap = 0; }
+    return $cap > 0 ? $cap : 5;
+}
 function rider_active_orders(int $riderId): int { return (int)db_val("SELECT COUNT(*) FROM orders WHERE rider_id=? AND order_status IN ('assigned','accepted','out_for_delivery')", [$riderId]); }
 /** Online = the rider's switch is on and their dashboard checked in during the last 5 minutes. */
 function rider_online(int $userId): bool {

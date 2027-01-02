@@ -110,7 +110,7 @@ try {
 
     $catalog = []; $inv = [];
     foreach (db_all("SELECT p.product_name n, COALESCE(v.color_name,'Default') c FROM product_variants v JOIN products p ON p.product_id=v.product_id WHERE p.is_active=1 AND v.is_active=1 ORDER BY n, c") as $r) $catalog[$r['n']][] = $r['c'];
-    foreach (db_all("SELECT p.product_name n, COALESCE(v.color_name,'Default') c, a.city_name city, s.stock_quantity q FROM variant_location_stock s JOIN product_variants v ON v.variant_id=s.variant_id JOIN products p ON p.product_id=v.product_id JOIN service_areas a ON a.service_area_id=s.service_area_id") as $r) $inv["{$r['n']}|{$r['c']}|{$r['city']}"] = (int) $r['q'];
+    foreach (db_all("SELECT p.product_name n, COALESCE(v.color_name,'Default') c, a.city_name city, s.stock_quantity q FROM variant_location_stock s JOIN product_variants v ON v.variant_id=s.variant_id JOIN products p ON p.product_id=v.product_id JOIN service_areas a ON a.service_area_id=s.service_area_id WHERE a.status='active'") as $r) $inv["{$r['n']}|{$r['c']}|{$r['city']}"] = (int) $r['q'];
     $list = [];
     foreach (db_all('SELECT * FROM purchases ORDER BY purchase_date DESC, purchase_id DESC') as $p) {
         $id = (int) $p['purchase_id'];

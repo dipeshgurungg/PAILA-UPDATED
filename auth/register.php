@@ -17,6 +17,7 @@ function fail_reg(string $msg): never {
     exit;
 }
 
+if (!paila_csrf_ok()) fail_reg('Your session expired. Reload the page and try again.');
 foreach (['full_name','email','phone','password','confirm'] as $k) if (!is_string($_POST[$k] ?? '')) fail_reg('Invalid input.');
 
 // 1. Collect input
@@ -32,6 +33,9 @@ if ($full_name === '' || $email === '' || $password === '') {
 }
 if (mb_strlen($full_name) < 2 || mb_strlen($full_name) > 100 || preg_match('/[<>]/', $full_name)) {
     fail_reg('Please enter your name (2 to 100 characters).');
+}
+if ($bad = name_problem($full_name)) {
+    fail_reg($bad);
 }
 if ($phone !== null && !preg_match('/^9[78][0-9]{8}$/D', $phone)) {
     fail_reg('Enter a valid phone number: 10 digits, starting with 98 or 97.');

@@ -56,7 +56,7 @@ $error = $_GET['error'] ?? '';
           <div class="alert error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
-        <form id="registerForm" action="../auth/register.php" method="POST" novalidate>
+        <form id="registerForm" action="../auth/register.php" method="POST" novalidate><input type="hidden" name="csrf" value="<?= paila_csrf_token() ?>">
 
           <div class="field" id="nameField">
             <label for="full_name">Full Name</label>
@@ -159,6 +159,7 @@ $error = $_GET['error'] ?? '';
 
   </div>
 
+  <script src="../assets/js/paila-email-check.js"></script>
   <script src="register.js"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    2) Absolute-positioned menus flip up when they would run off the bottom, and down when they would run off the top. */
 (function(){
 var SKIP={TR:1,TD:1,TH:1,TBODY:1,THEAD:1,TABLE:1,LI:1,SPAN:1,P:1,SVG:1,PATH:1,IMG:1,B:1,I:1,SMALL:1,LABEL:1,INPUT:1,BUTTON:1,A:1,H1:1,H2:1,H3:1,CIRCLE:1,RECT:1,CANVAS:1,TEXTAREA:1,SELECT:1,OPTION:1,STRONG:1};
-var KEEP='.selbar,#bBar,.bulkbar,.thead,#ptc,.pt,.tabbar,.topbar,header,#preloader,.preloader,.loader,.sg,.qv';
+var KEEP='.selbar,#bBar,.bulkbar,.thead,#ptc,.pt,.tabbar,.topbar,header,#preloader,.preloader,.loader,.gsg,.qv';
 var base=new Set();
 function vh(){return window.innerHeight}
 function layers(){var out=[],all=document.body?document.body.getElementsByTagName('*'):[],H=vh(),W=window.innerWidth;
@@ -756,9 +756,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 <div class="app" id="app">
 
   <aside class="sidebar" id="sidebarEl">
-    <div class="brand">
-      <svg viewBox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="#1677FF"/><path d="M20 3 35 11.5 20 20 5 11.5z" fill="#4C9BFF" opacity=".6"/><path d="M20 20v17M5 11.5 20 20l15-8.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>
-      <span>PAILA</span>
+    <div class="brand"><style>.lg-l{display:none!important}html.dark .lg-d{display:none!important}html.dark .lg-l{display:block!important}</style><img class="lg-d" src="../assets/images/logos/paila-full-dark.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto"><img class="lg-l" src="../assets/images/logos/paila-full-light.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto">
     </div>
     <nav>
       <a class="nav-item" href="index.php"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
@@ -822,7 +820,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
             <div class="selbar" id="selBar"><button type="button" id="selBtn">Select</button><span id="selCnt"></span><button type="button" id="selAll">Select all</button><button type="button" id="selDone">Done</button><button type="button" id="selCancel" onclick="document.getElementById('selDone').click()">Cancel</button></div>
             <div class="bulk-wrap"><button class="bulk-btn" id="bulkBtn"><span class="box"></span>Bulk Actions<svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
               <div class="menu" id="bulkMenu"></div></div></div>
-          <div class="twrap"><table class="dtable"><colgroup><col style="width:46px"><col style="width:23%"><col style="width:12%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:8%"><col style="width:56px"></colgroup><thead><tr><th><input type="checkbox" class="chk" id="chkAll" aria-label="Select all on this page"></th><th>Product</th><th>Deals Category</th><th>Regular</th><th>Discount</th><th>Sale Price</th><th>Schedule</th><th>Status</th><th>Homepage</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+          <div class="twrap"><table class="dtable"><colgroup><col style="width:46px"><col style="width:23%"><col style="width:12%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:8%"><col style="width:56px"></colgroup><thead><tr><th><input type="checkbox" class="chk" id="chkAll" aria-label="Select all on this page"></th><th>Product</th><th>Deals Category</th><th>Regular</th><th>Discount</th><th>Sale Price</th><th>Status</th><th>Homepage</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
           <div class="tfoot"><div class="info" id="tInfo"></div><div class="pages" id="pages"></div></div>
         </section>
       </div></div>
@@ -1003,7 +1001,7 @@ function rowHtml(p){ var d=p.dsc, k=dstat(p);
   return '<tr data-i="'+p.i+'" tabindex="0"><td><input type="checkbox" class="chk row" data-i="'+p.i+'"'+(sel.has(p.i)?' checked':'')+' aria-label="Select '+esc(p.name)+'"></td>'
    +'<td><div class="dwho"><div class="dth">'+art(p,0)+'</div><div><b class="cname">'+esc(p.name)+'</b><div class="cphone">'+esc(p.sku)+'</div></div></div></td>'
    +'<td><span class="dcat">'+d.cat+'</span></td><td>'+money(p.price)+'</td><td><span class="dbadge">'+offTxt(p)+'</span></td>'
-   +'<td><b>'+money(sale(p))+'</b><s class="mo">'+money(p.price)+'</s></td><td><div class="dt">'+sched(d)+'</div></td><td>'+spill(k)+'</td>'
+   +'<td><b>'+money(sale(p))+'</b><s class="mo">'+money(p.price)+'</s></td><td>'+spill(k)+'</td>'
    +'<td><span class="vis'+(d.vis?' on':'')+'">'+(d.vis?'Visible':'Hidden')+'</span></td><td><div class="acts"><button class="dots" data-m="'+p.i+'" aria-label="More actions">'+DOTS+'</button></div></td></tr>'; }
 function render(){
   var f=flt(), ok={}; f.forEach(function(p){ ok[p.i]=1; }); sel.forEach(function(i){ if(!ok[i]) sel.delete(i); });   /* a selection can only ever hold what is on screen */
@@ -1326,13 +1324,13 @@ if(!x&&no){x=document.createElement('button');x.type='button';x.setAttribute('ar
 if(x){x.classList.add('dzx');x.textContent='×'}if(no){no.classList.add('dzn');no.textContent='Cancel'}if(yes){yes.classList.add('dzy');var w=/^Delete\s+(?:this\s+)?(ticket|customer|product|review|supplier|rider|category)/i.exec(t.textContent);yes.innerHTML=trash+'<span>Delete'+(w?' '+w[1].charAt(0).toUpperCase()+w[1].slice(1):'')+'</span>'}})}
 new MutationObserver(dl).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
 var s=document.getElementById('sidebarEl');if(!s)return;var els=[s,s.querySelector('nav')],K='paila.navTop',ready=false;
-function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(e&&e.scrollHeight>e.clientHeight)e.scrollTop=v})}
+function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(!e||e.scrollHeight<=e.clientHeight)return;e.scrollTop=v;var a=e.querySelector('.nav-item.active,.sub-item.active');if(a){var r=a.getBoundingClientRect(),b=e.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)e.scrollTop+=r.top-b.top-8}})}
 put();addEventListener('load',function(){put();setTimeout(function(){put();ready=true},60)});
 els.forEach(function(e){if(e)e.addEventListener('scroll',function(){if(ready)localStorage.setItem(K,e.scrollTop)},{passive:true})})})()</script>
 <script>(function(){var h=document.getElementById('ph');if(!h)return;var m=h.querySelector('.mn'),I=function(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>'};
 m.innerHTML='<div class="hd"><span class="av"></span><span><b></b><small>Super Admin</small></span></div><button data-a="profile">'+I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')+'My Profile</button><button data-a="settings">'+I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>')+'Settings</button><button class="so" data-a="out">'+I('<path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/>')+'Logout</button>';
 window.paintAdmin=function(){var a={};try{a=JSON.parse(localStorage.getItem('paila.admin.v1'))||{}}catch(e){}var n=a.name||'Admin';h.querySelectorAll('.me b,.hd b').forEach(function(e){e.textContent=n});h.querySelectorAll('.av').forEach(function(e){e.textContent=a.photo?'':n.charAt(0).toUpperCase();e.style.backgroundImage=a.photo?'url("'+a.photo+'")':''})};paintAdmin();addEventListener('storage',paintAdmin);
-m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js"></script><script>
+m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js?v=20270102c"></script><script>
 (function(){
 var MN=['January','February','March','April','May','June','July','August','September','October','November','December'], MS=MN.map(function(m){return m.slice(0,3);});
 var CAL='<svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
@@ -1360,7 +1358,7 @@ function open(C){
 }
 function close(){ if(cur) cur.btn.classList.remove('open'); cur=null; pop.hidden=true; }
 function place(){ if(!cur) return; var r=cur.btn.getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, vw=innerWidth, vh=innerHeight;
-  var l=Math.min(Math.max(8,r.left),vw-w-8), t=r.bottom+6; if(t+h>vh-8&&r.top-h-6>8) t=r.top-h-6; pop.style.left=l+'px'; pop.style.top=Math.max(8,t)+'px'; }
+  var l=Math.min(Math.max(8,r.left),vw-w-8), t=r.bottom+6; if(t+h>vh-8&&r.top-h-6>8) t=r.top-h-6; pop.style.left=l+'px'; pop.style.maxHeight=(vh-16)+'px'; pop.style.overflowY='auto'; pop.style.top=Math.max(8,Math.min(t,vh-Math.min(h,vh-16)-8))+'px'; }
 function render(){
   var C=cur, v=C.view, o=parse(C.el.value), now=new Date(), mn=C.min(), first=new Date(v.y,v.mo,1), lead=(first.getDay()+6)%7, start=new Date(v.y,v.mo,1-lead), h='';
   h+='<div class="dpk-h"><b>'+MN[v.mo]+' '+v.y+'</b><div class="dpk-n"><button type="button" data-nav="-1" aria-label="Previous month"'+(v.y*12+v.mo<=mn.getFullYear()*12+mn.getMonth()?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" data-nav="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div><div class="dpk-g">';

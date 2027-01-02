@@ -11,9 +11,6 @@ function account_fail(string $error, string $field = 'form', int $code = 422): n
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') account_fail('Method not allowed.', 'form', 405);
-if (!hash_equals($_SESSION['account_csrf'] ?? '', $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '') || empty($_SESSION['account_csrf'])) {
-    account_fail('Your session expired. Reload the page and try again.', 'form', 403);
-}
 $b = json_body();
 $text = fn(string $k): string => is_string($b[$k] ?? null) ? trim($b[$k]) : '';
 
@@ -28,6 +25,7 @@ try {
     $city   = $text('city');
 
     if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name)) account_fail('Enter your full name.', 'name');
+    if ($bad = name_problem($name)) account_fail($bad, 'name');
     if (strlen($email) > 150) account_fail('Enter a valid email address.', 'email');
     if ($email !== strtolower((string) $user['email']) && ($bad = email_problem($email))) account_fail($bad, 'email');
     if ($phone !== '' && !preg_match('/^9[78]\d{8}$/D', $phone)) account_fail('Enter a 10-digit number starting with 98 or 97.', 'phone');
@@ -37,7 +35,7 @@ try {
     $phoneChanged = $phone !== (string) $user['phone'];
     if ($emailChanged && $user['google_id']) account_fail('This email comes from your Google account and can’t be changed here.', 'email');
     // Changing how you sign in needs your password. Google accounts have no known password.
-    if (($emailChanged || $phoneChanged) && !$user['google_id']) {
+    if (($emailChanged || $phoneChanged) && !google_verified($userId)) {
         if (password_locked("account:$userId")) account_fail(PAILA_LOCKED, 'password', 429);
         if (!password_verify($text('password'), $user['password_hash'])) {
             if ($text('password') !== '') password_failed("account:$userId");
@@ -48,8 +46,9 @@ try {
     if ($emailChanged && db_val('SELECT 1 FROM users WHERE email=? AND user_id<>?', [$email, $userId])) account_fail('Another account already uses this email.', 'email', 409);
     if ($phoneChanged && $phone !== '' && db_val('SELECT 1 FROM users WHERE phone=? AND user_id<>?', [$phone, $userId])) account_fail('Another account already uses this number.', 'phone', 409);
 
-    $address = db_row('SELECT address_id, street_address, city FROM addresses WHERE user_id=? ORDER BY is_default DESC, address_id DESC LIMIT 1', [$userId]);
+    $address = db_row('SELECT address_id, street_address, city FROM addresses WHERE user_id=? AND COALESCE(label,\'\') <> \'~deleted~\' ORDER BY is_default DESC, address_id DESC LIMIT 1', [$userId]);
     $area = null;
+    if ($city === '' && $address && $street === $address['street_address']) $city = $address['city']; // address left as it was
     if ($street !== '' || $address) {
         if ($street === '') account_fail('Enter your address.', 'street');
         $area = db_val("SELECT service_area_id FROM service_areas WHERE city_name=? AND status='active'", [$city]);

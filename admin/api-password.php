@@ -8,8 +8,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') reply(['ok' => false], 405);
 admin_require_csrf();
 $b = json_decode(file_get_contents('php://input'), true) ?: [];
 $new = (string) ($b['new'] ?? '');
-if (!password_verify((string) ($b['current'] ?? ''), (string) db_val('SELECT password_hash FROM users WHERE user_id=?', [$u['user_id']]))) reply(['ok' => false, 'error' => 'Current password is incorrect'], 403);
-if (strlen($new) < 8) reply(['ok' => false, 'error' => 'Use at least 8 characters'], 422);
+$lock = 'admin:' . $u['user_id'];
+if (password_locked($lock)) reply(['ok' => false, 'error' => PAILA_LOCKED], 429);
+if (!password_verify((string) ($b['current'] ?? ''), (string) db_val('SELECT password_hash FROM users WHERE user_id=?', [$u['user_id']]))) { password_failed($lock); reply(['ok' => false, 'error' => 'Current password is incorrect'], 403); }
+password_passed($lock);
+if ($bad = password_problem($new)) reply(['ok' => false, 'error' => $bad], 422);
 db_exec('UPDATE users SET password_hash=?, remember_token=NULL, remember_token_expires=NULL WHERE user_id=?', [password_hash($new, PASSWORD_DEFAULT), $u['user_id']]);
 session_regenerate_id(true);
 $_SESSION['pw'] = sha1((string) db_val('SELECT password_hash FROM users WHERE user_id=?', [$u['user_id']])); // keep this device signed in

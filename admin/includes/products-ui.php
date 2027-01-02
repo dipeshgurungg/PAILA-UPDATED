@@ -13,7 +13,7 @@ function paila_admin_products(): array
 }
 
 /** Colour/city stock rows at or below the low-stock setting, one line per product, emptiest first. */
-function paila_stock_alerts(array $products): array
+function paila_stock_alerts(array $products, bool $all = false): array
 {
     $limit = (int) (db_val("SELECT setting_value FROM app_settings WHERE setting_key='low_stock_threshold'") ?? 5);
     $byId = array_column($products, null, 'pid');
@@ -24,8 +24,8 @@ function paila_stock_alerts(array $products): array
         WHERE v.is_active=1 AND COALESCE(l.stock_quantity,0)<=? ORDER BY q, s.service_area_id", [$limit]) as $r) {
         $p = $byId[(int) $r['product_id']] ?? null;
         if (!$p || $p['status'] !== 'active') continue;
-        if (isset($out[$p['pid']])) { $out[$p['pid']]['more']++; continue; }
-        $out[$p['pid']] = ['i' => $p['i'], 'name' => $p['name'], 'thumb' => $p['thumb'], 'qty' => (int) $r['q'], 'more' => 0,
+        if (!$all && isset($out[$p['pid']])) { $out[$p['pid']]['more']++; continue; }
+        $out[$all ? count($out) : $p['pid']] = ['city' => $r['city_name'], 'color' => str_replace(['<', '>'], '', (string) $r['color_name']), 'i' => $p['i'], 'name' => $p['name'], 'thumb' => $p['thumb'], 'qty' => (int) $r['q'], 'more' => 0,
             'where' => trim(str_replace(['<', '>'], '', (string) $r['color_name']) . ' · ' . $r['city_name'], ' ·')];
     }
     return array_values($out);
@@ -55,6 +55,7 @@ function paila_serve_products_ui(): never
 
     $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
     $js = 'window.PAILA_CSRF=' . json_encode(admin_csrf_token()) . ';window.PAILA_AREAS=' . json_encode($areaIds) . ';';
+    $js .= 'window.PAILA_ALERT_ROWS=' . json_encode(paila_stock_alerts($products, true), $flags) . ';window.PAILA_CITIES=' . json_encode(paila_cities(), $flags) . ';';
     foreach (['paila.products.v2' => $products, 'paila.colors' => array_values($colors),
               'paila.hubs.v1' => array_map(fn($c) => ['name' => $c], paila_cities())] as $key => $value)
         $js .= 'localStorage.setItem(' . json_encode($key) . ',' . json_encode(json_encode($value, $flags), $flags) . ');';

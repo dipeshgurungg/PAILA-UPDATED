@@ -771,9 +771,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 <body>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebarEl">
-    <div class="brand">
-      <svg viewBox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="#1677FF"/><path d="M20 3 35 11.5 20 20 5 11.5z" fill="#4C9BFF" opacity=".6"/><path d="M20 20v17M5 11.5 20 20l15-8.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>
-      <span>PAILA</span>
+    <div class="brand"><style>.lg-l{display:none!important}html.dark .lg-d{display:none!important}html.dark .lg-l{display:block!important}</style><img class="lg-d" src="../assets/images/logos/paila-full-dark.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto"><img class="lg-l" src="../assets/images/logos/paila-full-light.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto">
     </div>
     <nav>
       <a class="nav-item" href="index.php"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
@@ -984,7 +982,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs=n=>'Rs. '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
-const CITIES=['Kathmandu','Pokhara','Butwal','Chitwan','Biratnagar'],TODAY=new Date(new Date().toLocaleDateString('en-US',{timeZone:'Asia/Kathmandu'})); /* today, Nepal time */
+const CITIES=window.PAILA_CITIES||['Kathmandu','Pokhara','Butwal','Chitwan','Biratnagar'],TODAY=new Date(new Date().toLocaleDateString('en-US',{timeZone:'Asia/Kathmandu'})); /* today, Nepal time */
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=s=>new Date(s+'T00:00:00');
 const fd=s=>D(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),fs=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const COMPANY={name:'PAILA',address:'',email:''}; /* shown on documents only when filled in */
@@ -1275,11 +1273,11 @@ if(!x&&no){x=document.createElement('button');x.type='button';x.setAttribute('ar
 if(x){x.classList.add('dzx');x.textContent='×'}if(no){no.classList.add('dzn');no.textContent='Cancel'}if(yes){yes.classList.add('dzy');var w=/^Delete\s+(?:this\s+)?(ticket|customer|product|review|supplier|rider|category)/i.exec(t.textContent);yes.innerHTML=trash+'<span>Delete'+(w?' '+w[1].charAt(0).toUpperCase()+w[1].slice(1):'')+'</span>'}})}
 new MutationObserver(dl).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
 var s=document.getElementById('sidebarEl');if(!s)return;var els=[s,s.querySelector('nav')],K='paila.navTop',ready=false;
-function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(e&&e.scrollHeight>e.clientHeight)e.scrollTop=v})}
+function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(!e||e.scrollHeight<=e.clientHeight)return;e.scrollTop=v;var a=e.querySelector('.nav-item.active,.sub-item.active');if(a){var r=a.getBoundingClientRect(),b=e.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)e.scrollTop+=r.top-b.top-8}})}
 put();addEventListener('load',function(){put();setTimeout(function(){put();ready=true},60)});
 els.forEach(function(e){if(e)e.addEventListener('scroll',function(){if(ready)localStorage.setItem(K,e.scrollTop)},{passive:true})})})()</script>
 <script>(function(){var h=document.getElementById('ph');if(!h)return;var m=h.querySelector('.mn'),I=function(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>'};
 m.innerHTML='<div class="hd"><span class="av"></span><span><b></b><small>Super Admin</small></span></div><button data-a="profile">'+I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')+'My Profile</button><button data-a="settings">'+I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>')+'Settings</button><button class="so" data-a="out">'+I('<path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/>')+'Logout</button>';
 window.paintAdmin=function(){var a={};try{a=JSON.parse(localStorage.getItem('paila.admin.v1'))||{}}catch(e){}var n=a.name||'Admin';h.querySelectorAll('.me b,.hd b').forEach(function(e){e.textContent=n});h.querySelectorAll('.av').forEach(function(e){e.textContent=a.photo?'':n.charAt(0).toUpperCase();e.style.backgroundImage=a.photo?'url("'+a.photo+'")':''})};paintAdmin();addEventListener('storage',paintAdmin);
-m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js"></script><div id="pgEnd"></div></body>
+m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js?v=20270102c"></script><div id="pgEnd"></div></body>
 </html>

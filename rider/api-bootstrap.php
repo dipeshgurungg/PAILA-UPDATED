@@ -4,12 +4,24 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../config/order.php';
 require_once __DIR__ . '/../config/esewa.php';
 require_once __DIR__ . '/../config/support.php';
+require_once __DIR__ . '/../config/account_rules.php';
 require_once __DIR__ . '/../config/rider_ratings.php';
 
 function kv_get(string $k): array { return json_decode((string) db_val('SELECT setting_value FROM app_settings WHERE setting_key=?', [$k]), true) ?: []; }
 function kv_set(string $k, array $v): void { db_exec('INSERT INTO app_settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)', [$k, json_encode($v)]); }
 function name_text(array $a): array { return array_map(fn($v) => str_replace(['<','>','"'], '', (string)$v), $a); } // keeps apostrophes: these values are saved back
 function rider_docs(int $uid): array { try { return json_decode((string)db_val('SELECT docs FROM rider_documents WHERE user_id=?', [$uid]), true) ?: []; } catch (mysqli_sql_exception) { return []; } }
+/** The signed-in rider's current password, limited to five wrong tries. */
+function rider_check_password(int $uid, string $given, string $wrong): void
+{
+    $lock = "rider:$uid";
+    if (password_locked($lock)) throw new RuntimeException(PAILA_LOCKED);
+    if (!password_verify($given, (string)db_val('SELECT password_hash FROM users WHERE user_id=?', [$uid]))) {
+        if ($given !== '') { password_failed($lock); getDB()->commit(); } // keep the count
+        throw new RuntimeException($wrong);
+    }
+    password_passed($lock);
+}
 function safe_text(mixed $v): mixed { return is_array($v) ? array_map('safe_text', $v) : (is_string($v) ? strtr($v, ['<'=>'‹','>'=>'›','"'=>'”',"'"=>'’','\\'=>'/']) : $v); }
 function t_iso(?string $v): ?string { return $v ? str_replace(' ', 'T', $v) : null; }
 
@@ -141,8 +153,12 @@ function rider_action(array $r, array $b): void {
     } elseif ($a === 'profile') {
         $v = array_map(fn($x) => mb_substr(trim((string)$x), 0, 150), (array)($b['data'] ?? []));
         if (isset($v['name'])) {
-            if (mb_strlen($v['name']) < 2 || !preg_match('/^9\d{9}$/D', $v['phone'] ?? '')) throw new RuntimeException('Enter your name and a 10-digit phone number.');
-            if (!filter_var($v['email'] ?? '', FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Enter a valid email.');
+            if ($bad = name_problem($v['name'])) throw new RuntimeException($bad);
+            if (mb_strlen($v['name']) < 2 || !preg_match('/^9[78]\d{8}$/D', $v['phone'] ?? '')) throw new RuntimeException('Enter your name and a 10-digit phone number.');
+            $me = db_row('SELECT email, phone FROM users WHERE user_id=?', [$uid]);
+            $emailChanged = strcasecmp((string)($v['email'] ?? ''), (string)$me['email']) !== 0;
+            if ($emailChanged && ($bad = email_problem((string)($v['email'] ?? '')))) throw new RuntimeException($bad);
+            if ($emailChanged || $v['phone'] !== (string)$me['phone']) rider_check_password($uid, (string)($b['current'] ?? ''), 'Enter your current password to change your email or phone.');
             if (db_val('SELECT 1 FROM users WHERE (email=? OR phone=?) AND user_id<>?', [$v['email'], $v['phone'], $uid])) throw new RuntimeException('That email or phone is already used.');
             db_exec('UPDATE users SET full_name=?, phone=?, email=? WHERE user_id=?', [$v['name'], $v['phone'], $v['email'], $uid]);
             db_exec('UPDATE riders SET phone=? WHERE rider_id=?', [$v['phone'], $rid]);
@@ -159,8 +175,8 @@ function rider_action(array $r, array $b): void {
         kv_set("rider_profile_$uid", array_intersect_key($v, array_flip(['dob','addr','lic','model','ins'])) + kv_get("rider_profile_$uid"));
     } elseif ($a === 'password') {
         $new = (string)($b['new'] ?? '');
-        if (!password_verify((string)($b['current'] ?? ''), (string)db_val('SELECT password_hash FROM users WHERE user_id=?', [$uid]))) throw new RuntimeException('Current password is incorrect.');
-        if (strlen($new) < 8) throw new RuntimeException('New password needs at least 8 characters.');
+        rider_check_password($uid, (string)($b['current'] ?? ''), 'Current password is incorrect.');
+        if ($bad = password_problem($new)) throw new RuntimeException($bad);
         db_exec('UPDATE users SET password_hash=?, remember_token=NULL, remember_token_expires=NULL WHERE user_id=?', [password_hash($new, PASSWORD_DEFAULT), $uid]);
         $_SESSION['pw'] = sha1((string)db_val('SELECT password_hash FROM users WHERE user_id=?', [$uid])); // keep this device signed in
     } elseif ($a === 'logout') {
@@ -196,6 +212,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // JSON only: another website cannot send this without a browser preflight.
         if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) throw new RuntimeException('Invalid request.');
+        if (!paila_csrf_ok()) throw new RuntimeException('Your session expired. Reload the page and try again.');
         getDB()->begin_transaction();
         rider_action($rider, json_decode(file_get_contents('php://input'), true) ?: []);
         getDB()->commit();

@@ -56,15 +56,15 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="assets/js/paila-csrf.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>PAILA - Your Cart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css" />
-<link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-overrides.css?v=20270117" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270117" rel="stylesheet" type="text/css" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { max-width: 100%; overflow-x: hidden; }
@@ -230,7 +230,8 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
     display: flex; align-items: center; gap: 6px; border: 1px solid #CBD5E1; border-radius: 6px;
     padding: 4px 8px; color: #1E293B; font-weight: 500; font-size: var(--opt-size); background: #fff;
   }
-  .cs-trigger:hover { border-color: #94A3B8; }
+  @media (hover:hover) {
+  .cs-trigger:hover { border-color: #94A3B8; } }
   .cs-trigger.open { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
   .cs-trigger svg.chev { transition: transform 0.15s ease; color: #94A3B8; flex-shrink: 0; }
   .cs-trigger.open svg.chev { transform: rotate(180deg); }
@@ -246,7 +247,8 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
     display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px;
     font-size: var(--opt-size); font-weight: 500; color: #1E293B; cursor: pointer; white-space: nowrap;
   }
-  .cs-option:hover { background: #F1F5F9; }
+  @media (hover:hover) {
+  .cs-option:hover { background: #F1F5F9; } }
   .cs-option.selected { background: #EFF6FF; color: #2563EB; font-weight: 600; }
   .cs-option .swatch { flex-shrink: 0; }
   .cs-option .cs-check { margin-left: auto; color: #2563EB; display: none; }
@@ -261,7 +263,8 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
     position: absolute; top: var(--row-pad); right: 4px;
     color: #EF4444; display: flex;
   }
-  .delete-btn:hover { color: #DC2626; }
+  @media (hover:hover) {
+  .delete-btn:hover { color: #DC2626; } }
   .delete-btn svg { width: 17px; height: 17px; }
 
   /* Wide cart panel: price/qty sit beside the product in a fixed-width
@@ -280,7 +283,8 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
   }
   .qty-control button { color: #64748B; display: flex; }
   .qty-control button svg { width: 14px; height: 14px; }
-  .qty-control button:hover { color: #0F172A; }
+  @media (hover:hover) {
+  .qty-control button:hover { color: #0F172A; } }
   .qty-value { width: 16px; text-align: center; font-size: var(--opt-size); font-weight: 500; }
 
   /* Order summary */
@@ -716,7 +720,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
   // Real cart contents for the logged-in user — from cart.php's PHP query
   // above, not sample data. Each item's "id" IS its cart_item_id, so
   // inc/dec/delete below can call the update/remove APIs directly.
-  let items = <?= json_encode($cartItemsForJs) ?>;
+  let items = <?= json_encode($cartItemsForJs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
   items.forEach(function (item) {
     item.hasOptions = false;   // seeded products are single-variant (no color/size yet)
     item.colorOptions = null;

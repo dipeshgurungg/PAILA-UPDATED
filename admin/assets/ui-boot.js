@@ -10,7 +10,7 @@ document.addEventListener('click',function(e){if(e.target.closest('a[href="logou
   var mem=new Map(), saved=new Map(), keys=[], csrf='', used=false, queue=Promise.resolve(), get=P.getItem, set=P.setItem, del=P.removeItem;
   try{
     var x=new XMLHttpRequest(); x.open('GET','api-state.php',false); x.send(); // synchronous: page scripts read storage immediately
-    var j=JSON.parse(x.responseText); if(j.ok){ keys=j.keys; csrf=j.csrf; for(var k in j.state){ saved.set(k,j.state[k]); mem.set(k,j.state[k]); } }
+    var j=JSON.parse(x.responseText); if(j.ok){ window.PAILA_CITIES=j.cities; var off=j.citiesOff||[]; addEventListener('DOMContentLoaded',function(){ [].forEach.call(document.querySelectorAll('option'),function(o){ if(off.indexOf(o.textContent.trim())>-1) o.remove(); }); }); keys=j.keys; csrf=j.csrf; for(var k in j.state){ saved.set(k,j.state[k]); mem.set(k,j.state[k]); } }
   }catch(e){ console.error('Saved data could not be loaded',e); }
   // Writes made while the page loads are sample data, not edits: only save after the Admin does something.
   ['pointerdown','keydown','change'].forEach(function(t){ addEventListener(t,function(){ used=true; },true); });

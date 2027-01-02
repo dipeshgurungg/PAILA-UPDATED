@@ -12,6 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// The rider page keeps its security token in the rider session, so the check below must read that same session.
+if (($_POST['from'] ?? '') === 'rider') define('PAILA_RIDER', true);
+
 function fail(string $msg): never {
     // Send riders back to the rider sign-in page, everyone else to the customer one.
     $page = ($_POST['from'] ?? '') === 'rider' ? '../rider/login.php' : '../login/index.php';
@@ -22,6 +25,7 @@ function fail(string $msg): never {
 require_once __DIR__ . '/../config/account_rules.php';
 
 // 1. Collect & sanitise input
+if (!paila_csrf_ok()) fail('Your session expired. Reload the page and try again.');
 foreach (['identifier','password'] as $k) if (!is_string($_POST[$k] ?? '')) fail('Invalid input.');
 $identifier  = trim($_POST['identifier'] ?? '');
 $password    = $_POST['password']        ?? '';
@@ -42,9 +46,9 @@ $user = db_row(
 
 // 3. Verify password (five wrong tries lock the account for 15 minutes)
 $lockKey = $user ? 'login:' . $user['user_id'] : 'login:' . strtolower($identifier);
-if (password_locked($lockKey)) fail(PAILA_LOCKED);
+if (login_locked($lockKey)) fail(PAILA_LOCKED);
 if (!$user || !password_verify($password, $user['password_hash'])) {
-    password_failed($lockKey);
+    login_failed($lockKey);
     fail('Invalid email/phone or password.');
 }
 
@@ -60,7 +64,7 @@ if ($isRider && $user['role'] !== 'rider') {
 if (!$isRider && $user['role'] !== 'customer') {
     fail('Rider accounts cannot sign in here. Use the Rider login page.');
 }
-if ($isRider) define('PAILA_RIDER', true); // rider gets the paila_rider cookie, not the customer one
+// (PAILA_RIDER was already set at the top, so the rider gets the paila_rider cookie, not the customer one)
 
 // 4. Check account status
 if ($user['status'] !== 'active') {
@@ -68,7 +72,7 @@ if ($user['status'] !== 'active') {
 }
 
 // 5. Create session
-password_passed($lockKey);
+login_passed($lockKey);
 create_session($user);
 
 // 6. Handle "Remember me"

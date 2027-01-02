@@ -71,7 +71,9 @@
         var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         toggleInvalid("nameField",    !name.value.trim());
-        toggleInvalid("emailField",   !emailRe.test(email.value.trim()));
+        var emailMsg = window.pailaEmailProblem ? window.pailaEmailProblem(email.value) : (emailRe.test(email.value.trim()) ? "" : "Please enter a valid email address.");
+        document.querySelector("#emailField .field-error").textContent = emailMsg || "Please enter a valid email address.";
+        toggleInvalid("emailField",   !!emailMsg);
         toggleInvalid("passwordField", unmet(password.value).length > 0);
         toggleInvalid("confirmField",  confirm.value !== password.value || !confirm.value);
 
@@ -93,6 +95,12 @@
 
         submitBtn.disabled = true;
         submitBtn.textContent = "Creating account...";
+      });
+
+      // Show the email problem as soon as the person leaves the box.
+      document.getElementById("email").addEventListener("blur", function () {
+        var v = this.value.trim(), m = v && window.pailaEmailProblem ? window.pailaEmailProblem(v) : "";
+        if (m) { document.querySelector("#emailField .field-error").textContent = m; document.getElementById("emailField").classList.add("invalid"); }
       });
 
       ["full_name", "email", "password", "confirm"].forEach(function (id) {

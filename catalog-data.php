@@ -27,3 +27,10 @@ try {
 } catch (Throwable $e) { $meta = []; }
 echo 'window.PAILA_CATMETA=' . json_encode((object) $meta, JSON_HEX_TAG | JSON_HEX_AMP) . ';';
 echo 'window.PAILA_DB=' . json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . ';';
+
+// Swap the built-in category tile pictures for the ones set in Admin.
+require_once __DIR__ . '/config/category_pictures.php';
+$pics = [];
+foreach (paila_category_pictures() as $name => $url) $pics[strtolower($name)] = $url;
+echo 'document.addEventListener("DOMContentLoaded",function(){var P=' . json_encode((object) $pics, JSON_HEX_TAG | JSON_HEX_AMP) . ';'
+    . 'document.querySelectorAll(\'a[href$="-category.php"] img\').forEach(function(i){var k=i.closest("a").getAttribute("href").split("/").pop().replace("-category.php","");if(P[k])i.src=P[k];});});';

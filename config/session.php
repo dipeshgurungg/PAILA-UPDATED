@@ -50,11 +50,28 @@ function paila_session_start(): void
         ]);
         ini_set('session.gc_maxlifetime', '1800'); // XAMPP's 24 minutes would cut the admin idle limit short
         session_start();
+        paila_csrf_cookie();
         if (($_SESSION['role'] ?? '') === 'admin') {   // 30-minute idle sign-out
             if (time() - ($_SESSION['seen'] ?? time()) > 1800) $_SESSION = [];
             elseif (!defined('PAILA_BACKGROUND')) $_SESSION['seen'] = time(); // polling is not activity
         }
     }
+}
+
+/** One token per session. Scripts read it from a cookie and send it back in X-CSRF-Token; forms post it. */
+function paila_csrf_cookie(): void
+{
+    $_SESSION['form_csrf'] ??= bin2hex(random_bytes(32));
+    $name = session_area() === 'customer' ? 'paila_csrf' : 'paila_csrf_' . session_area();
+    if (($_COOKIE[$name] ?? '') === $_SESSION['form_csrf'] || headers_sent()) return;
+    setcookie($name, $_SESSION['form_csrf'], ['path' => '/', 'secure' => isset($_SERVER['HTTPS']), 'samesite' => 'Strict']);
+}
+function paila_csrf_token(): string { paila_session_start(); paila_csrf_cookie(); return $_SESSION['form_csrf']; }
+function paila_csrf_ok(): bool
+{
+    paila_session_start();
+    $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf'] ?? '');
+    return is_string($sent) && !empty($_SESSION['form_csrf']) && hash_equals($_SESSION['form_csrf'], $sent);
 }
 
 /** Google has one callback URL for both areas: switch cookies before writing an admin sign-in. */
@@ -123,6 +140,8 @@ function create_session(array $user): void
     $_SESSION['full_name'] = $user['full_name'];
     $_SESSION['email']     = $user['email'];
     $_SESSION['role']      = $user['role'];
+    unset($_SESSION['form_csrf']);     // new token for the signed-in session
+    paila_csrf_cookie();
     // Lets a later password change sign out other devices.
     $_SESSION['pw']        = sha1((string) db_val('SELECT password_hash FROM users WHERE user_id = ?', [$user['user_id']]));
 }

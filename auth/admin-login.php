@@ -18,6 +18,7 @@ function fail(string $msg): never {
     exit;
 }
 
+if (!paila_csrf_ok()) fail('Your session expired. Reload the page and try again.');
 foreach (['identifier','password'] as $k) if (!is_string($_POST[$k] ?? '')) fail('Invalid input.');
 $identifier  = trim($_POST['identifier'] ?? '');
 $password    = $_POST['password']        ?? '';
@@ -36,7 +37,7 @@ $user = db_row(
 );
 
 // Five wrong tries lock this email for 15 minutes (counter file outside the web folder).
-$lock = sys_get_temp_dir() . '/paila_admin_lock_' . hash('sha256', strtolower($identifier));
+$lock = sys_get_temp_dir() . '/paila_admin_lock_' . hash('sha256', strtolower($identifier) . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
 $fh = fopen($lock, 'c+');
 if (!$fh || !flock($fh, LOCK_EX)) fail('Login is temporarily unavailable.');
 [$tries, $until] = array_map('intval', explode(' ', stream_get_contents($fh) . ' 0 0'));

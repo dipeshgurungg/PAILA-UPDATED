@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script src="assets/js/paila-csrf.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> — PAILA</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css">
-<link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css">
-<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-overrides.css?v=20270117" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-customer-mobile.css?v=20270117" rel="stylesheet" type="text/css">
 <?php require __DIR__ . '/../partials/base-styles.php'; ?>
 </style><style>
 h1{color:#231f1e;font-size:38px;letter-spacing:-.02em}
 .crumb{display:flex;align-items:center;gap:8px;font-size:14px}.crumb svg{width:14px;height:14px;fill:none;stroke:#94a3b8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .promo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 26px;padding:14px 20px;background:#EEF4FF;border:1px solid #dbe7ff;border-radius:14px;font-size:15px;color:#1e3a8a}
 .promo svg{width:22px;height:22px;fill:none;stroke:#2f6fe4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.promo b{font-weight:700}.promo .end{margin-left:auto;font-size:13.5px;color:#475569}
-.pills{border:0;padding-bottom:0;margin:0}.pill{height:46px;padding:0 22px;font-size:15px}.pill:disabled{opacity:.4;cursor:not-allowed}.pill:disabled:hover{border-color:#cbd0d6;color:#1f2937}
+.pills{border:0;padding-bottom:0;margin:0}.pill{height:46px;padding:0 22px;font-size:15px}.pill:disabled{opacity:.4;cursor:not-allowed}@media (hover:hover){.pill:disabled:hover{border-color:#cbd0d6;color:#1f2937}}
 .bar{margin:26px 0 30px}
 .product-price{display:flex;flex-direction:column;justify-content:flex-end;bottom:0;letter-spacing:0}
 .product-price .was{font-size:12.5px;line-height:15px;font-weight:500;color:#94a3b8;text-decoration:line-through}
@@ -53,7 +53,7 @@ button,.cart-button,.product-wishlist{touch-action:manipulation}
 <body>
 <?php require __DIR__ . '/../layouts/header.php'; ?>
 <main class="wrap">
-<a class="paila-back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a><a class="rh paila-back-old" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg><span>Back to Home</span></a>
+<a class="paila-back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back to Home</a>
 <h1 id="h1"></h1><div class="sub" id="hsub"></div>
 <div class="promo" id="promo"></div>
 <div class="pills" id="chips"></div>
@@ -70,7 +70,7 @@ var el$=function(i){return document.getElementById(i)},rs=function(n){return"Rs.
 star="<svg class=\"product-star\" viewBox=\"0 0 12 12\"><path d=\"M9.45251 7.35337C9.30143 7.49979 9.23201 7.71154 9.26643 7.91921L9.78502 10.7892C9.82876 11.0325 9.7261 11.2786 9.52251 11.4192C9.32301 11.565 9.0576 11.5825 8.84001 11.4659L6.25643 10.1184C6.1666 10.0705 6.06685 10.0449 5.96476 10.042H5.80668C5.75185 10.0501 5.69818 10.0676 5.64918 10.0945L3.06501 11.4484C2.93726 11.5125 2.7926 11.5353 2.65085 11.5125C2.30551 11.4472 2.0751 11.1182 2.13168 10.7711L2.65085 7.90112C2.68526 7.69171 2.61585 7.47879 2.46476 7.33004L0.358348 5.28837C0.182181 5.11746 0.120931 4.86079 0.201431 4.62921C0.279598 4.39821 0.479098 4.22962 0.720015 4.19171L3.61918 3.77112C3.83968 3.74837 4.03335 3.61421 4.13251 3.41587L5.41001 0.796707C5.44035 0.738374 5.47943 0.684707 5.52668 0.639207L5.57918 0.598374C5.6066 0.568041 5.6381 0.542957 5.6731 0.522541L5.73668 0.499207L5.83585 0.458374H6.08143C6.30076 0.481124 6.49385 0.612374 6.59476 0.808374L7.88918 3.41587C7.98251 3.60662 8.16393 3.73904 8.37335 3.77112L11.2725 4.19171C11.5175 4.22671 11.7223 4.39587 11.8033 4.62921C11.8798 4.86312 11.8138 5.11979 11.6342 5.28837L9.45251 7.35337Z\"/></svg>",heart="<svg viewBox=\"0 0 20 17\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M9.99984 2.15022C12.1593 0.215364 15.4804 0.285555 17.5556 2.36079C19.7035 4.50867 19.7035 7.99108 17.5556 10.139L11.2962 16.3984C10.5802 17.1143 9.41944 17.1143 8.70348 16.3984L2.44408 10.139C0.2962 7.99108 0.2962 4.50867 2.44408 2.36079C4.51932 0.285555 7.84033 0.215364 9.99984 2.15022ZM11.0738 3.65715L10.648 4.08291C10.29 4.44089 9.70964 4.44089 9.35166 4.08291L8.9259 3.65715C7.49397 2.22523 5.17237 2.22523 3.74045 3.65715C2.30852 5.08908 2.30852 7.41068 3.74045 8.8426L9.99984 15.102L16.2592 8.8426C17.6912 7.41068 17.6912 5.08908 16.2592 3.65715C14.8273 2.22523 12.5057 2.22523 11.0738 3.65715Z\"/><path class=\"hf\" d=\"M9.99984 2.15022C12.1593 0.215364 15.4804 0.285555 17.5556 2.36079C19.7035 4.50867 19.7035 7.99108 17.5556 10.139L11.2962 16.3984C10.5802 17.1143 9.41944 17.1143 8.70348 16.3984L2.44408 10.139C0.2962 7.99108 0.2962 4.50867 2.44408 2.36079C4.51932 0.285555 7.84033 0.215364 9.99984 2.15022Z\"/></svg>",wl={},cart=0,min=0,so="pop",
 SO=[["pop","Popularity"],["lo","Price: Low to High"],["hi","Price: High to Low"],["new","Newest"]],MINS=[0,5,10,15,20,25,30],now=Date.now();
 /* item: [name, description, original price, image, reviews, discount %, starts, ends] */
-C.items=PailaCatalog.deals(<?= json_encode($group) ?>,C.items,IMG);
+C.items=PailaCatalog.deals(<?= json_encode($group, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?>,C.items,IMG);
 var rows=C.items.map(function(x,i){var o=x[2],sale=Math.round(o*(1-x[5]/100)),sv=o-sale;
  return{i:i,name:x[0],desc:x[1],orig:o,sale:sale,saving:sv,pct:o?Math.round(sv/o*100):0,img:x[3],rv:x[4],pc:x[5],s:x[6]?Date.parse(x[6]):0,e:x[7]?Date.parse(x[7]):0}})
  .filter(function(r){return r.pc>0&&r.pc<100&&(!r.s||r.s<=now)&&(!r.e||r.e>now)});

@@ -90,7 +90,6 @@ $orders = array_map(function ($o) use ($statusMap, $lines, $snaps, $riders) {
         'rider'    => $riders[$o['order_id']] ?? null,
         'times'    => paila_order_times($o),
         // shortcut: fixed promise of next day 6 PM, replace when the store has a real delivery estimate.
-        'eta'      => date('M j, Y', strtotime($o['placed_at'] . ' +1 day')),
     ];
 }, $orderRows);
 
@@ -123,7 +122,7 @@ $wishlist = array_map(function ($p) {
 // ── Addresses ──────────────────────────────────────────────────
 $addrRows = db_all(
     'SELECT address_id, label, recipient_name, recipient_phone, street_address, city, zip, is_default
-     FROM addresses WHERE user_id = ? ORDER BY is_default DESC, address_id DESC',
+     FROM addresses WHERE user_id = ? AND COALESCE(label,\'\') <> \'~deleted~\' ORDER BY is_default DESC, address_id DESC',
     [$userId]
 );
 // Cities the user can pick from (same active service areas as the navbar "Deliver to").
@@ -169,7 +168,7 @@ $dashboardData = [
             : ['Something went wrong', 'A database query failed. The error has been logged; please try again or contact support.'];
         ?>
     <!DOCTYPE html>
-    <html lang="en"><head><meta charset="UTF-8" /><title><?= htmlspecialchars($problem[0]) ?> — PAILA</title></head>
+    <html lang="en"><head><script src="../assets/js/paila-csrf.js"></script><meta charset="UTF-8" /><title><?= htmlspecialchars($problem[0]) ?> — PAILA</title></head>
     <body style="font-family:'Segoe UI',system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px;color:#111827">
       <h1 style="font-size:20px;color:#b91c1c">⚠ <?= htmlspecialchars($problem[0]) ?></h1>
       <p><?= htmlspecialchars($problem[1]) ?></p>
@@ -179,7 +178,7 @@ $dashboardData = [
     }
     ?>
     <!DOCTYPE html>
-    <html lang="en"><head><meta charset="UTF-8" />
+    <html lang="en"><head><script src="../assets/js/paila-csrf.js"></script><meta charset="UTF-8" />
     <title>Database needs updating — PAILA</title>
     <style>
       body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f8fb;color:#111827;
@@ -216,7 +215,7 @@ $dashboardData = [
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="../assets/js/paila-csrf.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>My Account - PAILA</title>
@@ -225,8 +224,8 @@ $dashboardData = [
      cards (.product-single-item) render identically to every other
      product card on the site, not a dashboard-only look-alike. -->
 <link rel="stylesheet" href="../assets/css/webflow.css" />
-<link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20261230" />
-<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20270114" />
+<link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20270117" />
+<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20270117" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,7 +361,9 @@ $dashboardData = [
     width: 100%;
     text-align: left;
   }
+  @media (hover:hover) {
   .pd-nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+}
   .pd-nav-item.is-active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 700; }
   .pd-nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
 
@@ -374,7 +375,9 @@ $dashboardData = [
     color: #fca5a5; background: none; border: none;
     font-size: 14.5px; font-weight: 600; cursor: pointer;
   }
+  @media (hover:hover) {
   .pd-logout:hover { background: rgba(220, 38, 38, 0.15); }
+}
   .pd-logout svg { width: 18px; height: 18px; }
 
   /* ── Content column ───────────────────────────────────────── */
@@ -405,7 +408,9 @@ $dashboardData = [
     color: var(--paila-text); display: flex; align-items: center; justify-content: center;
     padding: 4px; border-radius: 8px; transition: background .15s ease;
   }
+  @media (hover:hover) {
   .pd-icon-btn:hover { background: var(--paila-bg); }
+}
   .pd-icon-btn svg { width: 21px; height: 21px; }
   .pd-icon-badge {
     position: absolute; top: -5px; right: -7px;
@@ -454,11 +459,15 @@ $dashboardData = [
     cursor: pointer; border: none; background: none; width: 100%; text-align: left;
     transition: background .15s ease;
   }
+  @media (hover:hover) {
   .pd-dd-item:hover { background: #f5f7fb; }
+}
   .pd-dd-item svg { width: 17px; height: 17px; flex-shrink: 0; color: #4b5563; }
   .pd-dd-item.pd-dd-logout { color: #dc2626; }
   .pd-dd-item.pd-dd-logout svg { color: #dc2626; }
+  @media (hover:hover) {
   .pd-dd-item.pd-dd-logout:hover { background: #fef2f2; }
+}
 
   /* ── Mobile top bar ───────────────────────────────────────── */
   .pd-mobile-bar {
@@ -470,7 +479,9 @@ $dashboardData = [
   .pd-mobile-bar .pd-mobile-title { font-weight: 700; font-size: 14.5px; }
   .pd-mobile-icons { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .pd-mobile-icons .pd-icon-btn { color: #fff; padding: 4px; }
+  @media (hover:hover) {
   .pd-mobile-icons .pd-icon-btn:hover { background: rgba(255,255,255,0.1); }
+}
   .pd-mobile-icons .pd-icon-btn svg { width: 19px; height: 19px; }
 
   .pd-scrim { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 45; }
@@ -491,14 +502,22 @@ $dashboardData = [
     font-size: 13.5px; font-weight: 600; cursor: pointer;
     text-decoration: none; transition: background .15s ease, transform .1s ease;
   }
+  @media (hover:hover) {
   .pd-btn:hover { background: var(--paila-blue-hover); }
+}
   .pd-btn:active { transform: scale(.97); }
   .pd-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  @media (hover:hover) {
   .pd-btn:disabled:hover { background: var(--paila-blue); }
+}
   .pd-btn-outline { background: #fff; color: var(--paila-blue); border: 1.5px solid var(--paila-blue); }
+  @media (hover:hover) {
   .pd-btn-outline:hover { background: #eff6ff; }
+}
   .pd-btn-cancel { background: #fff; color: var(--paila-text-muted); border: 1.5px solid var(--paila-border); }
+  @media (hover:hover) {
   .pd-btn-cancel:hover { background: var(--paila-bg); }
+}
 
   .pd-tabs {
     display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--paila-border);
@@ -517,8 +536,12 @@ $dashboardData = [
     border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px;
     transition: box-shadow .15s ease;
   }
+  @media (hover:hover) {
   .pd-card.pd-order-row:hover, .pd-card.pd-cmp-row:hover { box-shadow: 0 6px 18px rgba(15,23,42,0.07); }
+}
+  @media (hover:hover) {
   .pd-addr-grid .pd-card:hover { box-shadow: 0 6px 18px rgba(15,23,42,0.07); }
+}
 
   .pd-status { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 
@@ -583,10 +606,7 @@ $dashboardData = [
   .pt-head .pd-order-thumb { width: 88px; height: 82px; background: #eef3ff; border-radius: 10px; }
   .pt-title { flex: 1; min-width: 170px; font-size: 20px; }
   .pt-title .pd-order-meta { font-size: 14px; margin-top: 6px; }
-  .pt-updated { display: flex; gap: 12px; background: #eef3ff; border-radius: 12px; padding: 12px 18px; font-size: 13px; }
-  .pt-updated svg { width: 24px; height: 24px; color: var(--paila-blue); }
-  .pt-updated b { display: block; font-size: 17px; }
-  .pt-updated small, .pt-rider small { display: block; color: var(--paila-text-muted); font-size: 12.5px; }
+  .pt-rider small { display: block; color: var(--paila-text-muted); font-size: 12.5px; }
   .pd-track-steps { list-style: none; margin: 0; padding: 0; }
   .pd-track-step { display: flex; align-items: center; gap: 18px; min-height: 58px; padding: 6px 10px; position: relative; border-radius: 10px; }
   .pd-track-step::before { content: ""; position: absolute; left: 29px; top: 50%; height: 100%; width: 3px; background: #dbe0ea; }
@@ -650,7 +670,9 @@ $dashboardData = [
     border: 1px solid var(--paila-border); border-radius: var(--radius-md);
     overflow: hidden; background: #fff; transition: box-shadow .15s ease, transform .15s ease;
   }
+  @media (hover:hover) {
   .pd-card-product:hover { box-shadow: 0 10px 24px rgba(15,23,42,0.09); transform: translateY(-2px); }
+}
   .pd-card-product-img {
     height: 130px; background: #f1f5f9;
     display: flex; align-items: center; justify-content: center; color: #cbd5e1; position: relative;
@@ -661,7 +683,9 @@ $dashboardData = [
     background: #fff; display: flex; align-items: center; justify-content: center;
     color: #dc2626; border: none; cursor: pointer; transition: transform .1s ease;
   }
+  @media (hover:hover) {
   .pd-card-product-heart:hover { transform: scale(1.1); }
+}
   .pd-card-product-body { padding: 10px 12px 12px; }
   .pd-card-product-name { font-size: 13px; font-weight: 600; line-height: 1.3; margin: 0 0 4px; }
   .pd-card-product-price { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
@@ -759,7 +783,10 @@ $dashboardData = [
   @starting-style { .pc-select[open] .pc-list { opacity: 0; transform: scale(.97); } }
   .pd-field .pc-list label, .pc-list label { display: flex; align-items: center; min-height: 36px; margin: 0; padding: 0 16px; border-radius: 7px; font-size: 14px; font-weight: 500; color: var(--paila-text); cursor: pointer; }
   .pc-list input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .pc-list label:hover, .pc-list label:focus-within, .pc-list label:has(:checked) { background: #dbe7ff; }
+  .pc-list label:focus-within, .pc-list label:has(:checked) { background: #dbe7ff; }
+  @media (hover:hover) {
+  .pc-list label:hover { background: #dbe7ff; }
+}
   /* ── Address form city list ───────────────────────────────── */
   .pa-label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--paila-text-muted); }
   .pa-req { color: #e11d48; }
@@ -881,9 +908,9 @@ $dashboardData = [
   }
 </style>
 <script>
-  window.PAILA_DATA = <?= json_encode($dashboardData, JSON_UNESCAPED_SLASHES) ?>;
+  window.PAILA_DATA = <?= json_encode($dashboardData, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 </script>
-  <link rel="stylesheet" href="../assets/css/paila-support.css?v=7" />
+  <link rel="stylesheet" href="../assets/css/paila-support.css?v=20270117" />
 </head>
 <body>
 
@@ -1365,8 +1392,7 @@ $dashboardData = [
         '<div class="pd-card pt-main">' +
           '<div class="pt-head"><div class="pd-order-thumb">' + thumb(first) + '</div>' +
             '<div class="pt-title"><b>Order #' + esc(o.id) + '</b><div class="pd-order-meta">Placed on ' + esc(o.date) + ' &middot; Qty: ' + o.items + '</div></div>' +
-            (cancelled || o.status === "delivered" ? '' : '<div class="pt-updated">' + ic("clock") + '<div><small>Estimated Delivery</small>' +
-              '<b>' + esc(o.eta) + '</b><small>by 6:00 PM</small>' + '</div></div>') + '</div>' +
+            '</div>' +
           '<ul class="pd-track-steps">' + steps + '</ul>' +
           (o.status === "placed" ? '<button class="pd-btn pd-btn-outline pt-cancel-order">' + ic("x") + 'Cancel Order</button>' : '') +
         '</div>' +
@@ -1378,7 +1404,6 @@ $dashboardData = [
             o.code.split("").map(function (n) { return '<span style="width:48px;height:58px;display:grid;place-items:center;border-radius:12px;background:#fff;border:2px solid #0b47f5;color:#0b47f5;font-size:30px;font-weight:800">' + esc(n) + '</span>'; }).join("") +
             '</div><div style="font-size:13px;color:#5f6c8c">Share it with the rider only after you receive your package.</div></div>' : '') +
           riderCard(o.rider) +
-          (o.address ? '<a class="pd-btn pd-btn-outline pt-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((o.shipLines || []).slice(1).filter(Boolean).join(", ") || o.address) + '">' + ic("map") + 'View on Map</a>' : '') +
         '</div>' +
       '</div>';
     var cancel = container.querySelector(".pt-cancel-order");
@@ -1671,7 +1696,7 @@ $dashboardData = [
     }).join("");
   }
 
-  var SERVICE_CITIES = <?= json_encode($serviceCities, JSON_UNESCAPED_UNICODE) ?>;
+  var SERVICE_CITIES = <?= json_encode($serviceCities, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
 
   function addressFormHtml(a, heading) {
     a = a || { type: "", name: "", phone: "", street: "", city: "", zip: "" };
@@ -1941,6 +1966,8 @@ $dashboardData = [
   (function openTrackedOrderFromQuery() {
     var wanted = new URLSearchParams(location.search).get("track");
     if (!wanted) return;
+    // ?track= stays in the address after you move to another section; a reload there must stay on that section.
+    if (location.hash && location.hash !== "#tracking") return;
     var match = ORDERS.filter(function (o) { return String(o.order_id) === wanted; })[0];
     if (!match) return;                       // unknown / not this customer's order: fall back to default view
     TRACKED_ORDER = match;

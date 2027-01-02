@@ -108,7 +108,8 @@ body {
   background: none; border: none; cursor: pointer; padding: 0 12px;
   color: var(--gray-400); display: flex; align-items: center; flex-shrink: 0; transition: color .2s;
 }
-.toggle-pw:hover { color: var(--gray-600); }
+@media (hover:hover) {
+.toggle-pw:hover { color: var(--gray-600); } }
 .toggle-pw svg { width:18px; height:18px; }
 
 .field.invalid .input-wrap { border-color: var(--red-err); }
@@ -125,7 +126,8 @@ body {
 .remember-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-600); cursor: pointer; user-select: none; }
 .remember-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--blue-mid); cursor: pointer; }
 .forgot-link { font-size: 13px; font-weight: 600; color: var(--orange); text-decoration: none; }
-.forgot-link:hover { text-decoration: underline; }
+@media (hover:hover) {
+.forgot-link:hover { text-decoration: underline; } }
 
 .login-btn {
   width: 100%; padding: 15px; border: none; border-radius: 10px;
@@ -133,7 +135,8 @@ body {
   color: var(--white); font-size: 16px; font-weight: 700; letter-spacing: .3px;
   cursor: pointer; transition: opacity .2s, transform .15s; margin-bottom: 20px; font-family: var(--font);
 }
-.login-btn:hover { opacity: .92; transform: translateY(-1px); }
+@media (hover:hover) {
+.login-btn:hover { opacity: .92; transform: translateY(-1px); } }
 .login-btn:active { transform: translateY(0); }
 .login-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
@@ -146,12 +149,14 @@ body {
   cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
   transition: background .2s, border-color .2s; margin-bottom: 10px; font-family: var(--font);
 }
-.social-btn:hover { background: var(--gray-100); border-color: var(--gray-400); }
+@media (hover:hover) {
+.social-btn:hover { background: var(--gray-100); border-color: var(--gray-400); } }
 .social-btn svg { width:20px; height:20px; flex-shrink:0; }
 
 .create-account { text-align: center; font-size: 13px; color: var(--gray-400); margin-top: 18px; }
 .create-account a { color: var(--orange); font-weight: 700; text-decoration: none; }
-.create-account a:hover { text-decoration: underline; }
+@media (hover:hover) {
+.create-account a:hover { text-decoration: underline; } }
 
 .mobile-nav { display: none; }
 

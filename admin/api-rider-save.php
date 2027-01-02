@@ -38,6 +38,7 @@ if ($bad = email_problem($email)) rider_reply(['ok' => false, 'error' => $bad], 
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100 || preg_match('/[<>]/', $name . $plate . $vehicle) || mb_strlen($email) > 150 || !$area || mb_strlen($phone) > 30 || mb_strlen($vehicle) > 50 || mb_strlen($plate) > 50) {
     rider_reply(['ok' => false, 'error' => 'Enter a valid name, email, phone and delivery location.'], 422);
 }
+if ($bad = name_problem($name)) rider_reply(['ok' => false, 'error' => $bad], 422);
 if (!preg_match('/^9[78][0-9]{8}$/D', $phone)) rider_reply(['ok' => false, 'error' => 'Enter a valid mobile number, e.g. 98XXXXXXXX.'], 422);
 $old = null;
 if ($id) {
@@ -47,7 +48,7 @@ if ($id) {
 $self = (int)($old['user_id'] ?? 0);
 if (db_val('SELECT 1 FROM users WHERE email=? AND user_id<>?', [$email, $self])) rider_reply(['ok' => false, 'error' => 'That email is already used by another account.'], 409);
 if ($phone !== '' && db_val('SELECT 1 FROM users WHERE phone=? AND user_id<>?', [$phone, $self])) rider_reply(['ok' => false, 'error' => 'That phone number is already used by another account.'], 409);
-if ((!$id || $password !== '') && strlen($password) < 8) rider_reply(['ok' => false, 'error' => 'Use a password with at least 8 characters.'], 422);
+if ((!$id || $password !== '') && (strlen($password) < 8 || preg_match_all('/[A-Z]|\d|[^A-Za-z0-9]/', $password) === 0 || (int)preg_match('/[A-Z]/', $password) + (int)preg_match('/\d/', $password) + (int)preg_match('/[^A-Za-z0-9]/', $password) < 2)) rider_reply(['ok' => false, 'error' => 'This password is too weak. Use 8+ characters with at least two of: an uppercase letter, a number, a special character.'], 422);
 if (!db_row("SELECT service_area_id FROM service_areas WHERE service_area_id=? AND status='active'", [$area])) rider_reply(['ok' => false, 'error' => 'Choose an active delivery location.'], 422);
 
 $photoPath = is_string($photo) && $photo !== '' ? ($old['profile_image'] ?? null) : null; // unchanged unless a new image is sent

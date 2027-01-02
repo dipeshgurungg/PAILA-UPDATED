@@ -249,6 +249,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .paila-back{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;min-height:44px;width:fit-content;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#1a73ff!important;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
 .paila-back:active{transform:scale(.97)}
 .paila-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.paila-back-old{display:none!important}
 html:not(.paila-from-home) .paila-back-trail{display:none}
 html.paila-from-home .paila-trail{display:none!important}
+/* ===== Phones and touch screens: feel native ===== */
+@media(pointer:coarse){
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  a,button,[role="button"],label{touch-action:manipulation}
+  button,[role="button"],.paila-bottom-nav a,.paila-back{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* iOS zooms into any field under 16px */
+  html body input:not([type=checkbox]):not([type=radio]):not([type=range]),html body select,html body textarea{font-size:16px!important}
+  /* tap highlight is off, so every control needs its own press state */
+  button:not(:disabled):active,[role="button"]:active,a:active{opacity:.75}
+}

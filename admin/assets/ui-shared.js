@@ -105,9 +105,9 @@ soon();
 (function(){
 var PG=[['Dashboard','admin-dashboard'],['Orders','orders'],['Customers','customers'],['Products','products'],['Discounts','discounts'],['Categories','categories'],['Riders','riders'],['Reviews','reviews'],['Support Tickets','support-tickets'],['Audit Logs','audit-logs'],['Analytics','analytics'],['Reports','reports'],['Expenses & Purchases','expenses'],['Suppliers','suppliers'],['Settings','settings'],['Returns & Cancellations','returns'],['Customer Transactions','transactions'],['Profile','profile']];
 var CSS='.search{position:relative}.search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:14px;color:var(--ink)}.search input::placeholder{color:#7F8DA8}.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,119,255,.14)}.fsearch{position:relative}'
-+'.sg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:300;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -12px rgba(15,27,51,.3);padding:6px;max-height:340px;overflow:auto}.sg[hidden]{display:none}'
-+'.sg .o{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--ink);min-width:0}.sg .o.on{background:var(--search-bg)}.sg .l{font-weight:600;white-space:nowrap}.sg .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12.5px}'
-+'.sg b{color:var(--blue)}.sg .t{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);background:var(--search-bg);border-radius:6px;padding:2px 7px}';
++'.gsg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:300;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -12px rgba(15,27,51,.3);padding:6px;max-height:340px;overflow:auto}.gsg[hidden]{display:none}'
++'.gsg .o{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--ink);min-width:0}.gsg .o.on{background:var(--search-bg)}.gsg .l{font-weight:600;white-space:nowrap}.gsg .s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12.5px}'
++'.gsg b{color:var(--blue)}.gsg .t{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);background:var(--search-bg);border-radius:6px;padding:2px 7px}';
 function raw(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null){try{v=top.__mem.localStorage[k]}catch(e){}}try{return JSON.parse(v)}catch(e){return null}}
 function store(k){var a=raw(k);return Array.isArray(a)?a:[]}
 var low=function(s){return String(s==null?'':s).toLowerCase()},flat=function(s){return low(s).replace(/[\s-]/g,'')};
@@ -120,7 +120,7 @@ function find(recs,raw,per,max){var q=low(raw).trim();if(!q)return[];var seen={}
   out.push({l:f[0],v:v,t:r.t,rec:r,s:r.f.filter(function(_,j){return j!==i&&r.f[j][0]}).map(function(x){return x[0]}).join(' \u00b7 '),r:low(f[0]).indexOf(q)===0?0:1})});
  return out.sort(function(a,b){return a.r-b.r}).filter(function(h){return!per||(n[h.t]=(n[h.t]||0)+1)<=per}).slice(0,max||8)}
 function box(doc,inp,host,items,pick,per,max){
- var L=doc.createElement('div'),cur=-1,hits=[],quiet=false;L.className='sg';L.id='sg'+Math.random().toString(36).slice(2,6);L.hidden=true;L.setAttribute('role','listbox');host.appendChild(L);
+ var L=doc.createElement('div'),cur=-1,hits=[],quiet=false;L.className='gsg';L.id='sg'+Math.random().toString(36).slice(2,6);L.hidden=true;L.setAttribute('role','listbox');host.appendChild(L);
  inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-controls',L.id);inp.setAttribute('aria-expanded','false');
  function shut(){L.hidden=true;cur=-1;inp.setAttribute('aria-expanded','false')}
  function mark(){[].forEach.call(L.children,function(e,i){e.classList.toggle('on',i===cur);e.setAttribute('aria-selected',i===cur)})}
@@ -171,8 +171,10 @@ var DISC=[],SRV={ok:false,list:[]};   /* discounts are only kept in the Discount
 function grab(w){try{if(w&&w.__PG==='discounts'&&w.D&&w.hasD)DISC=w.D.filter(w.hasD).map(function(p){return{name:p.name,sku:p.sku}})}catch(e){}}
 function enhance(d){if(!d||!d.body||d.__sg)return;d.__sg=1;var w=d.defaultView;grab(w);var st=d.createElement('style');st.textContent=CSS;d.head.appendChild(st);
  var s=d.querySelector('.topbar .search'),sp=s&&s.querySelector('span');
- if(sp){var g=d.createElement('input');g.type='text';g.placeholder=sp.textContent;g.setAttribute('aria-label','Search products, orders, customers');g.autocomplete='off';sp.replaceWith(g);
-  var bx=box(d,g,s,globalRecs,function(h){g.value='';(h.rec.go||function(){openWith(h.rec.pg,h.v)})()},3,12),tm=0,seq=0;
+ var own=/^(suppliers|reports)$/.test(w.__PG)&&d.getElementById('gSearch');
+ if(own)s=own.parentNode;
+ if(sp||own){var g=own||d.createElement('input');if(!own){g.type='text';g.placeholder=sp.textContent;g.setAttribute('aria-label','Search products, orders, customers');g.autocomplete='off';sp.replaceWith(g)}
+  var bx=box(d,g,s,globalRecs,function(h){g.value='';if(own)g.dispatchEvent(new Event('input',{bubbles:true}));(h.rec.go||function(){openWith(h.rec.pg,h.v)})()},3,12),tm=0,seq=0;
   g.addEventListener('input',function(){clearTimeout(tm);var t=g.value.trim(),me=++seq;if(t.length<2){SRV.list=[];return}
    tm=setTimeout(function(){fetch('api-search.php?q='+encodeURIComponent(t),{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401)location.href='login.php';return r.json()}).then(function(j){if(me!==seq||!j||!j.ok)return;SRV.ok=true;SRV.list=j.results||[];bx.redraw()}).catch(function(){})},200)})}
  var q=d.getElementById('q'),src=SEC[w.__PG];
@@ -194,3 +196,9 @@ enhance(document);var q=sessionStorage.getItem('paila.q');if(q){sessionStorage.r
 
 /* admin name and email in the phone drawer come from the signed-in account, never from fixed text */
 (function(){function p(){try{var a=JSON.parse(localStorage.getItem('paila.admin.v1'))||{};document.querySelectorAll('.dr-user small').forEach(function(e){e.textContent=a.email||''});document.querySelectorAll('.dr-user b').forEach(function(e){if(a.name)e.textContent=a.name})}catch(e){}}p();addEventListener('load',p);setTimeout(p,800);addEventListener('storage',p)})();
+
+/* one Back link style everywhere: blue arrow + label, no box */
+(function(){var s=document.createElement('style'),q=function(x){return['a.back','button.back','.xback','.backln','.pback','.uback','.sp-back','.dr-back','.cp-back','.ep-back'].map(function(c){return'html body '+c+x}).join(',')};
+s.textContent=q('')+'{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;min-height:0!important;padding:0!important;margin:0 0 14px!important;color:var(--blue,#1677FF)!important;font-size:16px!important;font-weight:600!important;line-height:24px!important;text-decoration:none!important;gap:0!important;align-items:center;cursor:pointer}'
++q(' svg')+'{display:none!important}'+q('::before')+'{content:"\\2190";margin-right:10px}'+q('')+','+q(':hover')+','+q(':focus')+','+q(':active')+','+q(' *')+'{text-decoration:none!important}';
+document.head.appendChild(s)})();

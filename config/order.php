@@ -155,7 +155,7 @@ function paila_order_address(int $userId, array $b, ?int $chosenArea = null): ar
     $areaId = $deliveryCity
         ? (int) db_val("SELECT service_area_id FROM service_areas WHERE city_name=? AND status='active' LIMIT 1", [$deliveryCity])
         : 0;
-    if (!$areaId) throw new PailaOrderError('Delivery is not available for this location. We deliver to Kathmandu, Pokhara, Butwal, Chitwan and Biratnagar.');
+    if (!$areaId) throw new PailaOrderError('Delivery is not available for this location. We deliver to ' . implode(', ', array_column(db_all("SELECT city_name FROM service_areas WHERE status='active' ORDER BY service_area_id"), 'city_name')) . '.');
 
     if ($chosenArea && $areaId !== $chosenArea) {
         throw new PailaOrderError("This address is in $deliveryCity, which is not your \"Deliver to\" city. Change \"Deliver to\" or use another address.", 409);
@@ -169,7 +169,7 @@ function paila_order_address(int $userId, array $b, ?int $chosenArea = null): ar
     }
 
     $id = $saved ? (int) $saved['address_id'] : (int) db_val(
-        'SELECT address_id FROM addresses WHERE user_id=? AND recipient_name=? AND recipient_phone=? AND street_address=? AND city=? LIMIT 1',
+        'SELECT address_id FROM addresses WHERE user_id=? AND recipient_name=? AND recipient_phone=? AND street_address=? AND city=? AND COALESCE(label,\'\') <> \'~deleted~\' LIMIT 1',
         [$userId, $name, $phone, $street, $city]
     );
     if ($id) {

@@ -62,7 +62,7 @@ $amountLabel = ($isCod && $payStatus !== 'paid') ? 'Amount to Pay' : (($payStatu
 
 if ($isCod && !$cancelled): ?><!doctype html>
 <html lang="en">
-<head>
+<head><script src="assets/js/paila-csrf.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Order Confirmed! | PAILA</title>
@@ -91,7 +91,8 @@ h1{margin:0 0 4px;font-size:29px;line-height:1.2;color:#05372a}
 .btn svg{width:22px;height:22px}
 .primary{background:linear-gradient(#24933a,#1b7f30);color:#fff}
 .primary .go{position:absolute;right:16px}
-.alt:hover{background:#f4fbf6}
+@media (hover:hover){
+.alt:hover{background:#f4fbf6}}
 a:focus-visible{outline:3px solid #86d59a;outline-offset:2px}
 .wave{position:absolute;left:0;bottom:0;width:100%;height:44px;stroke:none;pointer-events:none}
 @media (max-width:360px){.facts{grid-template-columns:1fr;gap:12px}.fact+.fact{border-left:0}}
@@ -213,8 +214,8 @@ ol{list-style:none;margin:0;padding:0}
 .step b{display:block;font-size:15px}.step span{color:var(--muted);font-size:13.5px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;margin-top:12px;border:1.5px solid var(--blue)}
 .btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue-dark)}
-.alt{background:#fff;color:var(--blue)}.alt:hover{background:var(--blue-soft)}
+.primary{background:var(--blue);color:#fff}@media (hover:hover){.primary:hover{background:var(--blue-dark)}}
+.alt{background:#fff;color:var(--blue)}@media (hover:hover){.alt:hover{background:var(--blue-soft)}}
 .btn:focus-visible,summary:focus-visible,.brand:focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
 .note{display:flex;gap:8px;align-items:flex-start;justify-content:center;margin:16px 0 0;font-size:13px;color:var(--muted);text-align:left}
 .note svg{flex:none;width:16px;height:16px;margin-top:1px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round}
@@ -232,7 +233,7 @@ summary::after{content:"+";font-size:20px;line-height:1}details[open] summary::a
 </head>
 <body>
 <main class="wrap">
-  <a class="brand" href="index.html" aria-label="PAILA home"><img src="assets/images/logos/paila-mark.png" alt="" width="34" height="34"><span>PAILA</span></a>
+  <a class="brand" href="index.html" aria-label="PAILA home"><img src="assets/images/logos/paila-full-dark.png" alt="PAILA" style="width:auto;height:42px"></a>
 
   <section class="card <?= h($tone) ?>" aria-labelledby="ttl">
     <?php if ($tone === 'ok'): ?><div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><?php endif; ?>

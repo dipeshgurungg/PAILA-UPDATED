@@ -105,9 +105,12 @@ p {
   color: var(--paila-primary);
 }
 
+@media (hover:hover) {
+
 .primary-button.border.cart-button:hover {
   background: #3B5BDB !important;
   border-color: #3B5BDB !important;
+}
 }
 
 .primary-button.border.cart-button:hover .button-color.color-black {
@@ -151,9 +154,12 @@ p {
   font-weight: 500;
 }
 
+@media (hover:hover) {
+
 .headphones-showcase .filter-pill:hover {
   border-color: var(--paila-primary);
   color: var(--paila-primary);
+}
 }
 
 .headphones-showcase .section-title {
@@ -174,11 +180,14 @@ p {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+@media (hover:hover) {
+
 .product-single-item:hover {
   transform: translateY(-8px);
   background: #f8fafc;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
   border-color: #3B5BDB;
+}
 }
 
 .product-thumbnail-wrap {
@@ -198,8 +207,11 @@ p {
   border-radius: 20px;
 }
 
+@media (hover:hover) {
+
 .deal-image:hover {
   transform: none;
+}
 }
 
 .product-content {
@@ -286,9 +298,12 @@ p {
   font-weight: 700;
 }
 
+@media (hover:hover) {
+
 .primary-button.border.cart-button:hover {
   background: #3B5BDB !important;
   border-color: #3B5BDB !important;
+}
 }
 
 .primary-button.border.cart-button:hover .button-color.color-black {
@@ -355,8 +370,11 @@ p {
   background: var(--paila-primary);
 }
 
+@media (hover:hover) {
+
 .banner-area .banner-button .primary-button.bg-main:hover {
   background: #3B5BDB;
+}
 }
 
 .product-wishlist img {
@@ -370,9 +388,12 @@ p {
   line-height: 1;
 }
 
+@media (hover:hover) {
+
 .product-wishlist:hover {
   transform: scale(1.1);
   background: #fff;
+}
 }
 
 .product-wishlist.active::before {
@@ -424,11 +445,14 @@ p {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+@media (hover:hover) {
+
 .product-single-item:hover {
   transform: translateY(-8px);
   background: #F8FAFC !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06) !important;
   border-color: var(--brand-blue) !important;
+}
 }
 
 .product-thumbnail-wrap,
@@ -522,9 +546,12 @@ p {
   font-weight: 700 !important;
 }
 
+@media (hover:hover) {
+
 .primary-button.border.cart-button:hover {
   background: var(--brand-blue) !important;
   border-color: var(--brand-blue) !important;
+}
 }
 
 .primary-button.border.cart-button:hover .button-color.color-black {
@@ -568,9 +595,12 @@ p {
   transition: all 0.2s ease;
 }
 
+@media (hover:hover) {
+
 .product-wishlist:hover {
   transform: scale(1.1);
   background: #FFFFFF;
+}
 }
 
 .product-wishlist.active::before {
@@ -668,11 +698,14 @@ p {
   will-change: transform, box-shadow, border-color, background-color;
 }
 
+@media (hover:hover) {
+
 .product-single-item:hover {
   transform: translateY(-8px) !important;
   background: #F8FAFC !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06) !important;
   border-color: #3B5BDB !important;
+}
 }
 
 /* Centered circular slider arrows (left/right only) */
@@ -700,11 +733,14 @@ p {
   transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+@media (hover:hover) {
+
 .paila-swiper-btn:not(.swiper-button-disabled):hover {
   background: #cfe6ff;
   border-color: #9fc8f1;
   transform: translateY(-1px);
   box-shadow: 0 6px 14px rgba(47, 111, 228, 0.16);
+}
 }
 
 .paila-swiper-btn:active {
@@ -1295,10 +1331,17 @@ html body .w-webflow-badge * {
     cursor: pointer;
   }
 
-  .navbar-logo-left .paila-search-result:hover,
   .navbar-logo-left .paila-search-result:focus-visible {
     background: #eef0f0;
     outline: none;
+  }
+
+  @media (hover:hover) {
+
+  .navbar-logo-left .paila-search-result:hover {
+    background: #eef0f0;
+    outline: none;
+  }
   }
 
   .navbar-logo-left .paila-search-result:hover .paila-search-title,
@@ -2225,10 +2268,13 @@ html body .w-webflow-badge * {
   text-decoration: none;
 }
 
+@media (hover:hover) {
+
 .paila-product-page .paila-breadcrumb a:hover,
 .paila-checkout-page .paila-breadcrumb a:hover {
   color: #4353ff;
   text-decoration: underline;
+}
 }
 
 .paila-product-page .paila-product-grid {
@@ -2456,8 +2502,11 @@ html body .w-webflow-badge * {
   color: #ffffff;
 }
 
+@media (hover:hover) {
+
 .paila-product-page .paila-btn-primary:hover {
   filter: brightness(1.03);
+}
 }
 
 .paila-product-page .paila-btn-outline {
@@ -2466,8 +2515,11 @@ html body .w-webflow-badge * {
   color: var(--primary-color);
 }
 
+@media (hover:hover) {
+
 .paila-product-page .paila-btn-outline:hover {
   background: rgba(0, 61, 41, 0.06);
+}
 }
 
 .paila-product-page .paila-meta {
@@ -2836,8 +2888,11 @@ html body .w-webflow-badge * {
   cursor: pointer;
 }
 
+@media (hover:hover) {
+
 .paila-checkout-page .paila-pay-btn:hover {
   filter: brightness(1.03);
+}
 }
 
 .paila-checkout-page .paila-pay-logos {
@@ -2890,8 +2945,11 @@ html body .w-webflow-badge * {
   text-decoration: underline;
 }
 
+@media (hover:hover) {
+
 .paila-checkout-page .paila-promo-link:hover {
   color: #4353ff;
+}
 }
 
 @media screen and (max-width: 991px) {
@@ -2974,11 +3032,14 @@ html body .w-webflow-badge * {
   color: #ffffff !important;
 }
 
+@media (hover:hover) {
+
 .banner-area .primary-button.bg-main:hover,
 .discount-banner .primary-button.bg-main:hover,
 .discount-banner-two .primary-button.bg-main:hover {
   filter: brightness(1.05);
   box-shadow: 0 12px 28px rgba(30, 64, 175, 0.26), 0 0 0 1px rgba(245, 158, 11, 0.34) inset;
+}
 }
 
 /* Discount banner image stack */
@@ -3138,10 +3199,17 @@ html body .w-webflow-badge * {
   color: #2f6fe4 !important;
 }
 
-.primary-button.border.cart-button:hover,
 .primary-button.border.cart-button.added {
   background: #2f6fe4 !important;
   border-color: #2f6fe4 !important;
+}
+
+@media (hover:hover) {
+
+.primary-button.border.cart-button:hover {
+  background: #2f6fe4 !important;
+  border-color: #2f6fe4 !important;
+}
 }
 
 .primary-button.border.cart-button:hover .button-color.color-black,
@@ -3173,12 +3241,19 @@ html body .w-webflow-badge * {
     color: rgba(255, 255, 255, 0.92) !important;
   }
 
-  .navbar-logo-left .nav-link:hover,
-  .navbar-logo-left .link-list-dropdown-toggle:hover,
-  .navbar-logo-left .nav-right-link:hover,
   .navbar-logo-left .nav-right-link:hover div {
     color: #ffffff !important;
     text-shadow: 0 0 10px rgba(14, 165, 164, 0.45);
+  }
+
+  @media (hover:hover) {
+
+  .navbar-logo-left .nav-link:hover,
+  .navbar-logo-left .link-list-dropdown-toggle:hover,
+  .navbar-logo-left .nav-right-link:hover {
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(14, 165, 164, 0.45);
+  }
   }
 }
 
@@ -3189,11 +3264,17 @@ html body .w-webflow-badge * {
     color: #23324d !important;
   }
 
-  .navbar-logo-left .nav-menu-two .nav-link:hover,
-  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
   .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
   .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
     color: #23324d !important;
+  }
+
+  @media (hover:hover) {
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover {
+    color: #23324d !important;
+  }
   }
 }
 
@@ -3226,11 +3307,17 @@ html body .w-webflow-badge * {
     border: 1px solid rgba(46, 96, 190, 0.16) !important;
   }
 
-  .navbar-logo-left .nav-menu-two .nav-link:hover,
-  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
   .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
   .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
     color: #1e40af !important;
+  }
+
+  @media (hover:hover) {
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover {
+    color: #1e40af !important;
+  }
   }
 }
 
@@ -3263,11 +3350,17 @@ html body .w-webflow-badge * {
     color: #23324d !important;
   }
 
-  .navbar-logo-left .nav-menu-two .nav-link:hover,
-  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover,
   .navbar-logo-left .nav-menu-two .nav-link:hover .text-block-7,
   .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover .text-block-7 {
     color: #23324d !important;
+  }
+
+  @media (hover:hover) {
+
+  .navbar-logo-left .nav-menu-two .nav-link:hover,
+  .navbar-logo-left .nav-menu-two .link-list-dropdown-toggle:hover {
+    color: #23324d !important;
+  }
   }
 }
 
@@ -3419,8 +3512,10 @@ html body .w-webflow-badge * {
 }
 
 /* Keep the banner/card stack itself stationary while its image is hovered. */
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap > div:hover {
   box-shadow: none !important;
+}
 }
 
 /* ================================================================
@@ -3887,12 +3982,16 @@ html body .w-webflow-badge * {
 }
 
 /* PAILA card stack is decorative only: no hover transform/zoom. */
-.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div {
+  transition: none !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap > div:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transition: none !important;
+}
 }
 
 .discount-banner-two .discount-card-thumbnail-wrap .card1 {
@@ -3907,16 +4006,23 @@ html body .w-webflow-badge * {
   transform: rotate(-15deg) !important;
 }
 
+@media (hover:hover) {
+
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transform: rotate(-30.6deg) !important;
 }
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover {
   transform: rotate(-21.6deg) !important;
 }
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transform: rotate(-15deg) !important;
+}
 }
 
 .discount-banner-two .card-image {
@@ -4049,12 +4155,16 @@ html body .w-webflow-badge * {
   transform-origin: 50% 50% !important;
   z-index: 1 !important;
 }
-.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div {
+  transition: none !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap > div:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transition: none !important;
+}
 }
 .discount-banner-two .discount-card-thumbnail-wrap .card1 {
   transform: rotate(-30.6deg) !important;
@@ -4065,10 +4175,12 @@ html body .w-webflow-badge * {
 .discount-banner-two .discount-card-thumbnail-wrap .card3 {
   transform: rotate(-15deg) !important;
 }
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transform: inherit !important;
+}
 }
 .discount-banner-two .card-image {
   transition: none !important;
@@ -4216,32 +4328,56 @@ html body .w-webflow-badge * {
 }
 
 /* PAILA card stack is decorative: never animate on hover. */
-.discount-banner-two .discount-card-thumbnail-wrap > div,
+.discount-banner-two .discount-card-thumbnail-wrap > div {
+  transition: none !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap > div:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover,
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transition: none !important;
 }
-.discount-banner-two .discount-card-thumbnail-wrap .card1,
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card1 {
+  transform: rotate(-30.6deg) !important;
+  inset: -37px auto auto -22px !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card1:hover {
   transform: rotate(-30.6deg) !important;
   inset: -37px auto auto -22px !important;
 }
-.discount-banner-two .discount-card-thumbnail-wrap .card2,
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card2 {
+  transform: rotate(-21.6deg) !important;
+  inset: -18px auto auto -6px !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card2:hover {
   transform: rotate(-21.6deg) !important;
   inset: -18px auto auto -6px !important;
 }
-.discount-banner-two .discount-card-thumbnail-wrap .card3,
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card3 {
+  transform: rotate(-15deg) !important;
+  inset: 0 auto auto 0 !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card3:hover {
   transform: rotate(-15deg) !important;
   inset: 0 auto auto 0 !important;
 }
-.discount-banner-two .discount-card-thumbnail-wrap .card-image,
+}
+.discount-banner-two .discount-card-thumbnail-wrap .card-image {
+  transform: none !important;
+  transition: none !important;
+}
+@media (hover:hover) {
 .discount-banner-two .discount-card-thumbnail-wrap .card-image:hover {
   transform: none !important;
   transition: none !important;
+}
 }
 
 @media screen and (max-width: 991px) {
@@ -4443,7 +4579,9 @@ html body .w-webflow-badge * {
   transition: opacity .2s ease;
   white-space: nowrap;
 }
+@media (hover:hover) {
 .paila-account-trigger:hover { opacity: .85; }
+}
 
 .paila-account-avatar {
   width: 26px;
@@ -4504,7 +4642,9 @@ html body .w-webflow-badge * {
   font-size: 12px; font-weight: 600; color: #1565c0;
   text-decoration: none; display: inline-block; margin-top: 3px;
 }
+@media (hover:hover) {
 .paila-dd-view-profile:hover { text-decoration: underline; }
+}
 
 .paila-dd-divider { height: 1px; background: #eef0f4; margin: 6px 0; }
 
@@ -4519,12 +4659,16 @@ html body .w-webflow-badge * {
   text-decoration: none;
   transition: background .15s ease;
 }
+@media (hover:hover) {
 .paila-dd-item:hover { background: #f5f7fb; }
+}
 .paila-dd-item svg { width: 17px; height: 17px; flex-shrink: 0; color: #4b5563; }
 
 .paila-dd-item.paila-dd-logout { color: #dc2626; cursor: pointer; }
 .paila-dd-item.paila-dd-logout svg { color: #dc2626; }
+@media (hover:hover) {
 .paila-dd-item.paila-dd-logout:hover { background: #fef2f2; }
+}
 
 /* ── Mobile: compact wishlist + cart + avatar cluster ──────── */
 .paila-mobile-nav-icons {
@@ -4592,7 +4736,9 @@ html body .w-webflow-badge * {
   text-align: left;
   cursor: pointer;
 }
+@media (hover:hover) {
 .paila-deliver-to-option:hover { background: rgba(30, 64, 175, 0.06); }
+}
 .paila-deliver-to-option svg { flex-shrink: 0; color: #94A3B8; }
 .paila-deliver-to-option.is-selected {
   background: rgba(30, 64, 175, 0.08);
@@ -4761,4 +4907,6 @@ html body .w-webflow-badge * {
 
 /* Footer links */
 .footer-menu-list .list-item a { color: inherit; text-decoration: none; }
+@media (hover:hover) {
 .footer-menu-list .list-item.is-static:hover { color: #000; transform: none; }
+}

@@ -27,7 +27,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    2) Absolute-positioned menus flip up when they would run off the bottom, and down when they would run off the top. */
 (function(){
 var SKIP={TR:1,TD:1,TH:1,TBODY:1,THEAD:1,TABLE:1,LI:1,SPAN:1,P:1,SVG:1,PATH:1,IMG:1,B:1,I:1,SMALL:1,LABEL:1,INPUT:1,BUTTON:1,A:1,H1:1,H2:1,H3:1,CIRCLE:1,RECT:1,CANVAS:1,TEXTAREA:1,SELECT:1,OPTION:1,STRONG:1};
-var KEEP='.selbar,#bBar,.bulkbar,.thead,#ptc,.pt,.tabbar,.topbar,header,#preloader,.preloader,.loader,.sg,.qv';
+var KEEP='.selbar,#bBar,.bulkbar,.thead,#ptc,.pt,.tabbar,.topbar,header,#preloader,.preloader,.loader,.gsg,.qv';
 var base=new Set();
 function vh(){return window.innerHeight}
 function layers(){var out=[],all=document.body?document.body.getElementsByTagName('*'):[],H=vh(),W=window.innerWidth;
@@ -735,9 +735,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
 <div class="app" id="app">
 
   <aside class="sidebar" id="sidebarEl">
-    <div class="brand">
-      <svg viewBox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="#1677FF"/><path d="M20 3 35 11.5 20 20 5 11.5z" fill="#4C9BFF" opacity=".6"/><path d="M20 20v17M5 11.5 20 20l15-8.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>
-      <span>PAILA</span>
+    <div class="brand"><style>.lg-l{display:none!important}html.dark .lg-d{display:none!important}html.dark .lg-l{display:block!important}</style><img class="lg-d" src="../assets/images/logos/paila-full-dark.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto"><img class="lg-l" src="../assets/images/logos/paila-full-light.png" alt="PAILA" style="display:block;width:150px;max-width:100%;height:auto">
     </div>
     <nav>
       <a class="nav-item" href="index.php"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Dashboard</a>
@@ -782,7 +780,18 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
       </div>
     </header>
 
-    <div class="content pp"><div id="lv">
+    <div class="content pp"><style>html:has(#av:not([hidden])){scrollbar-gutter:stable;overflow-y:scroll}#av .sel{flex:0 0 200px;width:200px}#av .avw{overflow-x:auto;min-height:742px}#av .ptable th,#av .ptable td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#av .pwho{min-width:0}#av .pwho b{display:block;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){#av .sel{flex:1 1 140px;width:auto}}</style>
+<div id="av" hidden>
+<div class="pd-back"><a class="pback" href="index.php">Back to Dashboard</a></div>
+<div class="page-head"><div><h1>Inventory Alerts</h1><p>Products that are low or out of stock, by location.</p></div></div>
+<div class="filters"><div class="fsearch"><div class="inner"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="avQ" type="text" placeholder="Search by product or variant..."></div></div>
+<div class="sel"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><select id="avL" aria-label="Location"></select></div>
+<div class="sel"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><select id="avS" aria-label="Status"><option value="">All Status</option><option value="out">Out of Stock</option><option value="low">Low Stock</option></select></div></div>
+<section class="tcard"><div class="thead"><h2 id="avT"></h2></div>
+<div class="avw"><table class="ptable" style="min-width:760px"><colgroup><col style="width:56px"><col><col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:15%"></colgroup><thead><tr><th>#</th><th>Product</th><th>Variant</th><th>Location</th><th>Stock</th><th>Status</th></tr></thead><tbody id="avB"></tbody></table></div>
+<div class="tfoot"><div class="info" id="avI"></div><div class="pages" id="avP"></div></div></section>
+</div>
+<div id="lv">
       <div class="page-head"><div><h1>Products</h1><p>Manage your product catalog, inventory, and variants.</p></div>
         <div class="head-actions"><button class="btn exp-m" id="expBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Export</button><button class="btn primary" id="addBtn"><svg class="icon" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg>Add Product</button></div></div>
       <div class="stats" id="stats"></div>
@@ -791,7 +800,7 @@ r.querySelectorAll('.notif-item').forEach(function(x){var p=document.createEleme
         <button class="fbtn" id="fBtn" aria-label="Filters" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
         <div class="sel s1"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/></svg><select id="fC"><option value="all">All Categories</option><option>Footwear</option><option>Bags</option><option>Travel</option><option>Tech</option><option>Furniture</option><option>Books</option></select></div>
         <div class="sel s1"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><select id="fSub"><option value="all">All Subcategories</option></select></div>
-        <div class="sel s2" style="display:none!important"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/></svg><select id="fT"><option value="all">All Stock Status</option><option value="in">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option></select></div>
+        <div class="sel s2" style="display:none!important"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/></svg><select id="fT"><option value="all">All Stock Status</option><option value="in">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option><option value="alert">Low or Out of Stock</option></select></div>
         <div class="sel s2"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><select id="fL" aria-label="Location"><option value="all">All Locations</option></select></div>
         <div class="sel s3"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><select id="fS"><option value="all">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
       </div>
@@ -833,7 +842,7 @@ function qty(p){ var j=cityIx(); return j<0?p.stock:cityQty(p,j); }
 function st(p){ return p.status==='inactive'?'inactive':qty(p)===0?'out':'active'; } function sk(p){ var n=qty(p); return n===0?'out':n<=5?'low':'in'; }
 function money(v){ return 'Rs. '+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); } function dd(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } function tt(d){ return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
 function flt(){ var q=$('q').value.toLowerCase(), c=$('fC').value, t=$('fT').value, s=$('fS').value, sb=$('fSub').value;
-  return D.filter(function(p){ return !p.del&&(!q||(p.name+p.sku).toLowerCase().indexOf(q)>-1)&&(c==='all'||p.cat===c)&&(sb==='all'||p.sub===sb)&&(t==='all'||sk(p)===t)&&(s==='all'||st(p)===s); }).sort(function(a,b){ return b.upd-a.upd; }); }
+  return D.filter(function(p){ return !p.del&&(!q||(p.name+p.sku).toLowerCase().indexOf(q)>-1)&&(c==='all'||p.cat===c)&&(sb==='all'||p.sub===sb)&&(t==='all'||(t==='alert'?sk(p)!=='in':sk(p)===t))&&(s==='all'||st(p)===s); }).sort(function(a,b){ return b.upd-a.upd; }); }
 var CARDS=[['all','Total Products','rgba(22,119,255,.12)','#1677FF','<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>','all','all'],['active','Active Products','rgba(34,180,90,.14)','#169A4A','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>','all','active'],['low','Low Stock','rgba(255,159,28,.16)','#DD8508','<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>','low','all'],['out','Out of Stock','rgba(229,72,77,.13)','#DC3F4A','<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>','out','all']];
 function stats(){ var E=D.filter(function(p){return !p.del;}), n={all:E.length,active:E.filter(function(p){return st(p)==='active';}).length,low:E.filter(function(p){return sk(p)==='low';}).length,out:E.filter(function(p){return qty(p)===0;}).length}, t=$('fT').value, s=$('fS').value;
   var on=(t==='all'&&s==='all')?'all':(t==='all'&&s==='active')?'active':(s==='all'&&t==='low')?'low':(s==='all'&&t==='out')?'out':'';
@@ -993,7 +1002,7 @@ function bi(d){ return '<svg class="icon" viewBox="0 0 24 24">'+d+'</svg>'; }
 var PENCIL='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', TRASH='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', INFO='<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>', CLOCK='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', DOC='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', PIN='<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.4"/>';
 function okToast(m){ return window.__T(m,'ok'); }
 $('stoast').addEventListener('click',function(){ this.classList.remove('show'); });
-function route(){ var h=location.hash, m; ['lv','dv','iv','fv'].forEach(function(id){ $(id).hidden=true; }); cur=-1;
+function route(){ var h=location.hash, m; ['lv','dv','iv','fv','av'].forEach(function(id){ $(id).hidden=true; }); cur=-1;
   if((m=h.match(/^#product-p(\d+)$/))){ var pi=D.findIndex(function(p){ return !p.del&&+p.pid===+m[1]; }); if(pi>-1){ h='#product-'+pi; history.replaceState(null,'',location.pathname+location.search+h); } else { h=''; history.replaceState(null,'',location.pathname+location.search); } }
   if((m=h.match(/^#name\/(.+)$/))){ var n=decodeURIComponent(m[1]), i=D.findIndex(function(p){ return !p.del&&p.name===n; }); if(i>-1){ h='#product-'+i; history.replaceState(null,'',h); } }
   if((m=h.match(/^#product-(\d+)$/))&&ok(m[1])){ cur=+m[1]; gal=0; $('dv').hidden=false; detail(); }
@@ -1001,15 +1010,31 @@ function route(){ var h=location.hash, m; ['lv','dv','iv','fv'].forEach(function
   else if((m=h.match(/^#activity-(\d+)$/))&&ok(m[1])){ cur=+m[1]; ivEdit=-1; $('iv').hidden=false; activityPage(); }
   else if(h==='#new'){ $('fv').hidden=false; formStart(-1); }
   else if((m=h.match(/^#edit-(\d+)$/))&&ok(m[1])){ $('fv').hidden=false; formStart(+m[1]); }
+  else if(/[?&]stock=alert/.test(location.search)){ $('av').hidden=false; alertPage(); }
   else $('lv').hidden=false;
   window.scrollTo(0,0); }
+var avPg=1;
+function alertPage(){ var c=$('avL').value, q=$('avQ').value.trim().toLowerCase(), L=(window.PAILA_ALERT_ROWS||[]).filter(function(r){ return (!c||r.city===c)&&(!$('avS').value||(r.qty?'low':'out')===$('avS').value)&&(!q||(r.name+' '+r.color).toLowerCase().indexOf(q)>-1); });
+  var e=function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(x){ return '&#'+x.charCodeAt(0)+';'; }); };
+  var mx=Math.max(1,Math.ceil(L.length/10)); if(avPg>mx) avPg=mx; var from=(avPg-1)*10, rows=L.slice(from,from+10);
+  $('avT').textContent='Stock Alerts ('+L.length+')';
+  $('avB').innerHTML=rows.length?rows.map(function(r,n){ var p=D[r.i], img=p?photos(p)[0]:r.thumb;
+    return '<tr><td>'+(from+n+1)+'</td><td><a href="products.php#inventory-'+r.i+'" style="color:inherit;text-decoration:none"><div class="pwho"><div class="ptile" style="background:var(--th-bg)">'+(img?'<img src="'+img+'" alt="">':'')+'</div><div style="min-width:0"><b>'+e(r.name)+'</b></div></div></a></td><td>'+e(r.color||'Standard')+'</td><td>'+e(r.city)+'</td><td><b>'+r.qty+'</b></td><td><span class="pill '+(r.qty?'p-pending':'p-cancelled')+'"><i></i>'+(r.qty?'Low Stock':'Out of Stock')+'</span></td></tr>'; }).join(''):'<tr><td colspan="6" style="text-align:center">No stock alerts.</td></tr>';
+  $('avI').textContent=L.length?'Showing '+(from+1)+' - '+(from+rows.length)+' of '+L.length+' alerts':'No alerts';
+  var h='<button data-p="'+(avPg-1)+'"'+(avPg<2?' disabled':'')+'>&lsaquo;</button>'; for(var i=1;i<=mx;i++) h+='<button data-p="'+i+'"'+(i===avPg?' class="active"':'')+'>'+i+'</button>';
+  $('avP').innerHTML=h+'<button data-p="'+(avPg+1)+'"'+(avPg>=mx?' disabled':'')+'>&rsaquo;</button>'; }
+$('avS').addEventListener('change',function(){ avPg=1; alertPage(); });
+$('avQ').addEventListener('input',function(){ avPg=1; alertPage(); });
+$('avP').addEventListener('click',function(ev){ var t=ev.target.closest('[data-p]'); if(t&&!t.disabled){ avPg=+t.dataset.p; alertPage(); window.scrollTo(0,0); } });
+$('avL').innerHTML='<option value="">All Locations</option>'+(window.PAILA_CITIES||[]).map(function(c){ return '<option>'+c+'</option>'; }).join('');
+$('avL').addEventListener('change',function(){ avPg=1; alertPage(); });
 /* ---------- Manage Inventory page ---------- */
 function stp(x){ return x===0?['p-cancelled','Location Shortage']:x<=5?['p-pending','Low Stock']:['p-delivered','In Stock']; }
 function when(d){ var n=new Date(), y=new Date(n-864e5); return d.toDateString()===n.toDateString()?'Today &middot; '+tt(d):d.toDateString()===y.toDateString()?'Yesterday &middot; '+tt(d):dd(d); }
 var TG={'Manual adjustment':['rgba(22,119,255,.12)','#1677FF'],'Reset to default':['rgba(34,180,90,.14)','#169A4A'],'Restocked inventory':['rgba(124,77,232,.13)','#5B4BDB']};
 function logRow(e){ var c=TG[e.k]||TG['Manual adjustment']; return '<div class="lg"><span>'+when(new Date(e.t))+'</span><span>'+e.c+' &middot; '+e.l+'</span><span>'+e.a+' &rarr; '+e.b+'</span><span class="tg" style="background:'+c[0]+';color:'+c[1]+'">'+e.k+'</span></div>'; }
 function activityPage(){ var p=D[cur]; inv(p);
-  $('iv').innerHTML='<div class="pd-back"><a class="pback" href="#inventory-'+p.i+'">&larr; Back to Inventory</a></div>'
+  $('iv').innerHTML='<div class="pd-back"><a class="pback" href="#inventory-'+p.i+'">Back to Inventory</a></div>'
    +'<section class="pcard ivt"><div class="ihead"><h2>'+ico(CLOCK)+'Stock Activity &middot; '+esc(p.name)+'</h2><span>'+p.log.length+' changes</span></div>'
    +(p.log.map(logRow).join('')||'<div class="lg" style="grid-template-columns:1fr;color:var(--muted)">No stock changes yet.</div>')+'</section>'; }
 function invPage(){ var p=D[cur], R=inv(p), v=Math.min(ivv,R.length-1), r=R[v], C=r.cells, A=AL(p), N=A.length, CS=A.map(function(j){ return C[j]; });
@@ -1280,12 +1305,12 @@ if(!x&&no){x=document.createElement('button');x.type='button';x.setAttribute('ar
 if(x){x.classList.add('dzx');x.textContent='×'}if(no){no.classList.add('dzn');no.textContent='Cancel'}if(yes){yes.classList.add('dzy');var w=/^Delete\s+(?:this\s+)?(ticket|customer|product|review|supplier|rider|category)/i.exec(t.textContent);yes.innerHTML=trash+'<span>Delete'+(w?' '+w[1].charAt(0).toUpperCase()+w[1].slice(1):'')+'</span>'}})}
 new MutationObserver(dl).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
 var s=document.getElementById('sidebarEl');if(!s)return;var els=[s,s.querySelector('nav')],K='paila.navTop',ready=false;
-function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(e&&e.scrollHeight>e.clientHeight)e.scrollTop=v})}
+function put(){var v=+localStorage.getItem(K)||0;els.forEach(function(e){if(!e||e.scrollHeight<=e.clientHeight)return;e.scrollTop=v;var a=e.querySelector('.nav-item.active,.sub-item.active');if(a){var r=a.getBoundingClientRect(),b=e.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)e.scrollTop+=r.top-b.top-8}})}
 put();addEventListener('load',function(){put();setTimeout(function(){put();ready=true},60)});
 els.forEach(function(e){if(e)e.addEventListener('scroll',function(){if(ready)localStorage.setItem(K,e.scrollTop)},{passive:true})})})()</script>
 <script>(function(){var h=document.getElementById('ph');if(!h)return;var m=h.querySelector('.mn'),I=function(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>'};
 m.innerHTML='<div class="hd"><span class="av"></span><span><b></b><small>Super Admin</small></span></div><button data-a="profile">'+I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')+'My Profile</button><button data-a="settings">'+I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>')+'Settings</button><button class="so" data-a="out">'+I('<path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/>')+'Logout</button>';
 window.paintAdmin=function(){var a={};try{a=JSON.parse(localStorage.getItem('paila.admin.v1'))||{}}catch(e){}var n=a.name||'Admin';h.querySelectorAll('.me b,.hd b').forEach(function(e){e.textContent=n});h.querySelectorAll('.av').forEach(function(e){e.textContent=a.photo?'':n.charAt(0).toUpperCase();e.style.backgroundImage=a.photo?'url("'+a.photo+'")':''})};paintAdmin();addEventListener('storage',paintAdmin);
-m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js"></script>
+m.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='profile'){if(window.__go)__go('profile.php')}if(b.dataset.a==='out'){e.stopPropagation();m.hidden=true;location.href='logout.php'}})})()</script><script src="assets/ui-shared.js?v=20270102c"></script>
 </body>
 </html>

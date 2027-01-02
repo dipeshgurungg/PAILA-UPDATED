@@ -22,6 +22,7 @@ require_once '../config/google-oauth.php';
 // The flag rides in the session so the SAME redirect URI (already registered in Google
 // Cloud) keeps working — no second callback to configure.
 $adminMode = isset($_GET['admin']);
+$verifyMode = isset($_GET['verify']); // a signed-in customer proving who they are again
 
 function google_fail(string $msg): never {
     global $adminMode;
@@ -50,6 +51,7 @@ if (!isset($_GET['code'])) {
     paila_session_start();
     $_SESSION['google_oauth_state'] = $state;
     $_SESSION['google_oauth_admin'] = $adminMode ? 1 : 0;
+    $_SESSION['google_oauth_verify'] = $verifyMode && is_logged_in() ? (int) $_SESSION['user_id'] : 0;
 
     $params = http_build_query([
         'client_id'     => GOOGLE_CLIENT_ID,
@@ -109,6 +111,16 @@ $email    = strtolower(trim($profile['email']));
 $name     = $profile['name'] ?? explode('@', $email)[0];
 $picture  = $profile['picture'] ?? null;
 
+$verify = (int) ($_SESSION['google_oauth_verify'] ?? 0);
+unset($_SESSION['google_oauth_verify']);
+if ($verify) {
+    $same = is_logged_in() && (int) $_SESSION['user_id'] === $verify
+        && db_val('SELECT google_id FROM users WHERE user_id = ?', [$verify]) === $googleId;
+    if ($same) $_SESSION['google_verified'] = ['user' => $verify, 'at' => time()];
+    header('Location: ../user/dashboard.php' . ($same ? '?google=verified' : '?google=failed') . '#settings');
+    exit;
+}
+
 // ── STEP 3: Find or create the matching PAILA user ───────────────
 if ($adminMode) {
     // Admin: must already exist with role = admin (matched by Google id or verified email).
@@ -132,6 +144,10 @@ if ($adminMode) {
         $user = db_row('SELECT user_id, full_name, email, role, status FROM users WHERE email = ? LIMIT 1', [$email]);
 
         if ($user) {
+            if (empty($profile['email_verified'])) google_fail('Your Google email address is not verified.');
+            // Sign-up never proved who owned this email, so a password set earlier may be someone else's.
+            db_exec('UPDATE users SET password_hash = ?, remember_token = NULL, remember_token_expires = NULL WHERE user_id = ?',
+                    [password_hash(bin2hex(random_bytes(32)), PASSWORD_BCRYPT), $user['user_id']]);
             db_exec('UPDATE users SET google_id = ?, profile_image = COALESCE(profile_image, ?) WHERE user_id = ?',
                     [$googleId, $picture, $user['user_id']]);
         } else {

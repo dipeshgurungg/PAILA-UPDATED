@@ -71,7 +71,7 @@ $cartForJs = array_map(function ($r) {
 
 $addrRows = db_all(
     'SELECT *
-     FROM addresses WHERE user_id = ? ORDER BY is_default DESC, address_id DESC',
+     FROM addresses WHERE user_id = ? AND COALESCE(label,\'\') <> \'~deleted~\' ORDER BY is_default DESC, address_id DESC',
     [$userId]
 );
 $area = (string) db_val('SELECT city_name FROM service_areas WHERE service_area_id=?', [paila_area_id()]);
@@ -104,7 +104,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="assets/js/paila-csrf.js"></script>
 <meta charset="utf-8" />
 <title>Checkout | PAILA</title>
 <meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -223,9 +223,13 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     white-space:nowrap;
   }
   .btn-outline{background:#fff;border-color:var(--gray-200);color:var(--blue);}
+  @media (hover:hover){
   .btn-outline:hover{background:var(--blue-bg);}
+}
   .btn-blue{background:var(--blue);color:#fff;}
+  @media (hover:hover){
   .btn-blue:hover{background:var(--blue-dark);}
+}
   .btn-link{color:var(--blue);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;}
 
   /* ---------- Search row (sits above the map) ---------- */
@@ -259,7 +263,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     font-size:12px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;
     box-shadow:0 4px 14px rgba(18,23,43,.14);
   }
+  @media (hover:hover){
   .map-layers-toggle:hover{background:#fff;}
+}
   .map-layers-caret{color:var(--gray-400);transition:transform .15s ease;margin-left:1px;}
   .map-layers.open .map-layers-caret{transform:rotate(180deg);}
   .map-layers-panel{
@@ -271,7 +277,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     border:none;background:transparent;color:var(--gray-700);font-size:12.5px;font-weight:600;
     padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;text-align:left;
   }
+  @media (hover:hover){
   .map-layer-btn:hover{background:var(--gray-100);}
+}
   .map-layer-btn.active{background:var(--blue-bg);color:var(--blue-dark);}
 
   /* fixed center pin that sits above the map — the map pans underneath it */
@@ -290,7 +298,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;color:var(--gray-700);box-shadow:0 2px 6px rgba(18,23,43,.08);
     padding:0;
   }
+  @media (hover:hover){
   .map-ctrl-btn:hover{background:var(--gray-50);}
+}
   .pin-card{
     position:absolute;top:14px;left:14px;width:200px;background:#fff;border-radius:11px;
     padding:14px 15px;box-shadow:var(--shadow-pop);z-index:500;max-width:calc(100% - 28px);
@@ -312,7 +322,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     background:var(--blue);cursor:pointer;pointer-events:auto;font-weight:700;
     display:flex;align-items:center;gap:6px;
   }
+  @media (hover:hover){
   .map-hint.confirm-ready:hover{background:var(--blue-dark);}
+}
   .map-hint.ok{background:var(--green);font-weight:700;}
   .info-bar.unavailable{background:#FDECEE;color:#9F1D2A;}
 
@@ -367,7 +379,10 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   .combo-option{
     padding:8px 10px;font-size:13.5px;color:var(--ink);border-radius:7px;cursor:pointer;
   }
-  .combo-option:hover,.combo-option.active{background:var(--blue-bg);color:var(--blue-dark);}
+  .combo-option.active{background:var(--blue-bg);color:var(--blue-dark);}
+  @media (hover:hover){
+  .combo-option:hover{background:var(--blue-bg);color:var(--blue-dark);}
+}
   .combo-empty{padding:9px 10px;font-size:13px;color:var(--gray-400);}
 
   /* ---------- Plain (non-searchable) styled dropdown — Province ---------- */
@@ -395,7 +410,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;
     cursor:pointer;text-align:center;padding:8px 14px;
   }
+  @media (hover:hover){
   .upload-box:hover{background:var(--blue-bg);border-color:#C6D6FB;}
+}
   .upload-box-inner{text-align:center;}
   .upload-box-icon{display:inline-block;color:var(--blue);margin-bottom:6px;}
   .upload-box-text{display:inline-block;line-height:1.5;}
@@ -445,14 +462,18 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   .pm-actions{display:flex;gap:10px;margin-top:18px;}
   .pm-btn{flex:1;height:40px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
   .pm-btn.primary{background:var(--blue);color:#fff;}
+  @media (hover:hover){
   .pm-btn.primary:hover{background:var(--blue-dark);}
+}
   .pm-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--gray-100);}
   .pm-item .icon{color:var(--blue);}
   .pm-item-body{flex:1;min-width:0;}
   .pm-item-body b{display:block;font-size:13.5px;color:var(--ink);}
   .pm-item-body small{display:block;font-size:12px;color:var(--gray-500);margin-top:1px;}
   .pm-use{border:none;background:var(--blue-bg);color:var(--blue);font:inherit;font-size:12.5px;font-weight:700;border-radius:6px;padding:6px 14px;cursor:pointer;}
+  @media (hover:hover){
   .pm-use:hover{background:var(--blue-bg-hover);}
+}
   .pm-warn{font-size:12px;color:#b45309;margin:8px 0 0;}
   .pm-empty{font-size:13px;color:var(--gray-500);margin:0;padding:10px 0;}
   .pm-add{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0;border:none;background:none;color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
@@ -487,14 +508,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   .totals-row.final span:first-child{font-size:15px;font-weight:700;color:var(--ink);}
   .totals-row.final span:last-child{font-size:19px;font-weight:800;color:var(--ink);}
 
-  .delivery-est{
-    display:flex;gap:10px;align-items:flex-start;background:var(--green-bg);border-radius:10px;
-    padding:12px 14px;margin-top:16px;
-  }
-  .delivery-est .icon{color:var(--green);margin-top:1px;}
   .delivery-est strong{display:block;font-size:12.5px;color:var(--green);font-weight:700;}
-  .delivery-est .when{font-size:13px;color:var(--ink);font-weight:600;margin-top:2px;}
-  .delivery-est .where{font-size:12px;color:var(--gray-500);margin-top:1px;}
 
   /* ---------- Payment ---------- */
   .pay-option{
@@ -520,7 +534,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     width:100%;background:var(--blue);color:#fff;border:none;border-radius:10px;height:50px;
     font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;
   }
+  @media (hover:hover){
   .place-order-btn:hover{background:var(--blue-dark);}
+}
   .place-order-btn:disabled{opacity:.65;cursor:not-allowed;}
   .ssl-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--ink);}
   .ssl-row .icon{color:var(--blue);}
@@ -625,7 +641,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     position:absolute;top:22px;right:22px;border:none;background:none;color:var(--gray-500);
     cursor:pointer;padding:4px;display:flex;border-radius:6px;
   }
+  @media (hover:hover){
   .es-ok-x:hover{background:var(--gray-100);}
+}
   .es-ok-icon-wrap{position:relative;width:104px;height:104px;margin:22px auto 4px;}
   .es-ok-halo{position:absolute;inset:0;border-radius:50%;background:#DDF3E4;z-index:0;}
   .es-ok-circle{position:absolute;left:20px;top:20px;width:64px;height:64px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(20,156,82,.35);z-index:2;}
@@ -645,7 +663,9 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     background:var(--green);color:#fff;border:none;border-radius:999px;height:50px;
     font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;margin:20px 0 0;
   }
+  @media (hover:hover){
   .es-ok-btn:hover{background:#0E7A3F;}
+}
   .es-ok-progress-track{height:5px;background:#DCEFE1;margin-top:22px;border-radius:0 0 20px 20px;overflow:hidden;}
   .es-ok-progress-fill{height:100%;width:100%;background:var(--green);transform-origin:left;}
   .es-ok-progress-fill.run{transition:transform 5s linear;transform:scaleX(0);}
@@ -679,15 +699,14 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;margin:0 auto;
   }
 </style>
-<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270117" rel="stylesheet" type="text/css" />
 </head>
 <body>
 
   <header class="navbar">
     <div class="navbar-inner">
       <a href="./index.html" class="brand" aria-label="PAILA home">
-        <img src="assets/images/logos/paila-mark.png" alt="" width="30" height="34" />
-        <span class="brand-name">PAILA</span>
+        <img src="assets/images/logos/paila-full-dark.png" alt="PAILA" style="width:auto;height:42px">
       </a>
       <template id="brand-fallback">
         <span class="brand-fallback">
@@ -988,14 +1007,6 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
               <div class="totals-row final"><span>Total Amount</span><span id="total-value">Rs. 0.00</span></div>
             </div>
 
-            <div class="delivery-est" id="order-delivery-est">
-              <span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M3 18V9a2 2 0 0 1 2-2h6l4 4h3a1 1 0 0 1 1 1v6h-2"/><path d="M9 18H5"/></svg></span>
-              <div>
-                <strong>Estimated Delivery</strong>
-                <div class="when">Tomorrow, 2:00 PM – 5:00 PM</div>
-                <div class="where" id="delivery-where">(Kathmandu Valley)</div>
-              </div>
-            </div>
           </section>
 
           <section class="card" style="margin-bottom:0;">
@@ -1170,7 +1181,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
       'addresses' => $addressesForJs,
       'user'      => $userForJs,
       'area'      => ['name' => $area, 'lat' => $pinRule[0], 'lng' => $pinRule[1], 'km' => $pinRule[2]],
-  ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+  ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
 
   // Prefill contact fields for the logged-in user (simple text inputs only —
   // location fields stay blank until "Use a saved address" or the map pin sets them).
@@ -1325,7 +1336,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
   }
 
   // ---------- Service area (MVP / testing phase: 5 cities only) ----------
-  var SERVICE_AREAS = ['Kathmandu', 'Pokhara', 'Butwal', 'Chitwan', 'Biratnagar'];
+  var SERVICE_AREAS = <?= json_encode(array_column(db_all("SELECT city_name FROM service_areas WHERE status='active' ORDER BY service_area_id"), 'city_name'), JSON_HEX_TAG) ?>; // set in Admin > Settings
   var serviceBar = document.getElementById('service-bar');
   var serviceMsg = document.getElementById('service-msg');
   var deliveryWhereEl = document.getElementById('delivery-where');
