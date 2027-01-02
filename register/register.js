@@ -33,23 +33,12 @@
     var pwHint  = document.getElementById("pwHint");
     var LABELS  = { 1: "Weak", 2: "Medium", 3: "Strong" };
 
+    // Same four rules the server enforces (config/account_rules.php).
+    var RULES = [[/.{8,}/, "Use at least 8 characters"], [/[A-Z]/, "Add an uppercase letter"], [/\d/, "Add a number"], [/[^A-Za-z0-9]/, "Add a special character"]];
+    function unmet(pw) { return RULES.filter(function (r) { return !r[0].test(pw); }); }
     function rate(pw) {
-      var hasCase = /[a-z]/.test(pw) && /[A-Z]/.test(pw);
-      var hasNum  = /\d/.test(pw);
-      var hasSym  = /[^A-Za-z0-9]/.test(pw);
-      var points  = (pw.length >= 8 ? 1 : 0) + (pw.length >= 12 ? 1 : 0) + (hasCase ? 1 : 0) + (hasNum ? 1 : 0) + (hasSym ? 1 : 0);
-      var repeated = /^(.)\1+$/.test(pw) || /^(password|12345678|qwertyui|11111111)/i.test(pw);
-      var level = pw.length < 8 || repeated || points <= 2 ? 1 : (points === 3 ? 2 : 3);
-
-      var hint = "";
-      if (pw.length < 8)      hint = "Use at least 8 characters";
-      else if (repeated)      hint = "Avoid common or repeated patterns";
-      else if (!hasCase)      hint = "Mix upper & lower case";
-      else if (!hasNum)       hint = "Add a number";
-      else if (!hasSym)       hint = "Add a symbol (e.g. ! @ #)";
-      else if (pw.length < 12) hint = "Make it 12+ characters";
-      else                    hint = "Great password!";
-      return { level: level, hint: level === 3 && pw.length >= 8 && hasCase && hasNum && hasSym ? "Great password!" : hint };
+      var left = unmet(pw);
+      return { level: !left.length ? 3 : left.length === 1 ? 2 : 1, hint: left.length ? left[0][1] : "Great password!" };
     }
 
     if (pwInput && meter) {
@@ -83,7 +72,7 @@
 
         toggleInvalid("nameField",    !name.value.trim());
         toggleInvalid("emailField",   !emailRe.test(email.value.trim()));
-        toggleInvalid("passwordField", password.value.length < 8);
+        toggleInvalid("passwordField", unmet(password.value).length > 0);
         toggleInvalid("confirmField",  confirm.value !== password.value || !confirm.value);
 
         function toggleInvalid(id, isInvalid) {

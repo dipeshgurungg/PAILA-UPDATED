@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) {
         $html=str_replace($from,$to,$html);
     }
     echo $html;exit;
- } // UI stage: demo data, ?legacy=1 shows the working page
+ } // data comes from MySQL; ?legacy=1 shows the classic page
 $day = fn($k,$d) => preg_match('/^\d{4}-\d\d-\d\d$/', (string)($_GET[$k] ?? '')) ? $_GET[$k] : $d;
 $tabs = ['7D'=>'-6 days','30D'=>'-29 days','3M'=>'-3 months','6M'=>'-6 months'];
 $tab = isset($tabs[$_GET['range'] ?? '']) ? $_GET['range'] : (isset($_GET['from']) ? '' : '30D');

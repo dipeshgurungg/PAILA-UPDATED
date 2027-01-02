@@ -64,7 +64,7 @@ $cartItemsForJs = array_map(function ($r) use ($unticked) {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css" />
 <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { max-width: 100%; overflow-x: hidden; }

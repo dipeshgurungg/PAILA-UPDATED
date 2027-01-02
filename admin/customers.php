@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['meta'])) { // notes a
     http_response_code(204);exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['legacy'])) { // same UI, database rows instead of sample data
+    require_once __DIR__.'/includes/orders-data.php';
     $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
     $orders=[];$cm=['p'=>[],'x'=>[]];
     foreach(db_all("SELECT user_id,full_name,email,phone,status,UNIX_TIMESTAMP(date_joined) j FROM users WHERE role='customer'") as $u){

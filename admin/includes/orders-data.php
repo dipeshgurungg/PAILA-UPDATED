@@ -55,15 +55,15 @@ function paila_admin_orders(): array {
     if ($rows) {
         $ids = array_column($rows, 'order_id');
         $marks = implode(',', array_fill(0, count($ids), '?'));
-        foreach (db_all("SELECT * FROM order_items WHERE order_id IN ($marks) ORDER BY order_item_id", $ids) as $i) {
-            $items[$i['order_id']][] = ['name' => paila_ui_text($i['product_name']),
+        foreach (db_all("SELECT i.*, v.product_id FROM order_items i LEFT JOIN product_variants v ON v.variant_id=i.variant_id WHERE i.order_id IN ($marks) ORDER BY i.order_item_id", $ids) as $i) {
+            $items[$i['order_id']][] = ['pid' => (int) ($i['product_id'] ?? 0) ?: null, 'name' => paila_ui_text($i['product_name']),
                 'variant' => paila_ui_text(implode(' / ', array_filter([$i['color_name'], $i['size_value']]))),
                 'qty' => (int) $i['quantity'], 'price' => (float) $i['unit_price'],
                 'img' => category_image((string) db_val('SELECT g.image_url FROM product_images g JOIN product_variants a ON a.variant_id=g.variant_id JOIN product_variants b ON b.product_id=a.product_id WHERE b.variant_id=? ORDER BY (a.variant_id=b.variant_id) DESC, g.is_primary DESC, g.display_order LIMIT 1', [$i['variant_id']]))];
         }
     }
     return array_map(fn($o) => [
-        'id' => paila_ui_id((int) $o['order_id']), 'dbId' => (int) $o['order_id'],
+        'id' => paila_ui_id((int) $o['order_id']), 'dbId' => (int) $o['order_id'], 'uid' => (int) $o['user_id'], 'rid' => (int) ($o['rider_id'] ?? 0) ?: null,
         'customer' => paila_ui_text($o['full_name']), 'email' => paila_ui_text($o['email']), 'phone' => paila_ui_text($o['recipient_phone']),
         'city' => paila_ui_text($o['city_name'] ?? $o['city']),
         'address' => paila_ui_text(implode(', ', array_filter([$o['recipient_name'], paila_address_line($o)]))),

@@ -229,21 +229,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 /* ===== Phones: fonts, back links, product trail ===== */
 @font-face{font-family:"Eina01";src:url("../fonts/Eina01-SemiBold.ttf") format("truetype");font-weight:600 700;font-display:swap}
-.paila-back{display:none}
 @media(max-width:767px){
   /* result cards: same type as the Home cards */
   .paila-card .pc-name{letter-spacing:-.02em}
   .paila-card .pc-price{letter-spacing:-.01em;line-height:18px}
   .paila-card .cart-button{font-family:Eina01,Inter,sans-serif!important;font-size:11px!important;font-weight:700!important;color:#2f6fe4}
-  .paila-back{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;min-height:44px;width:fit-content;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#1a73ff!important;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
-  .paila-back:active{transform:scale(.97)}
-  .paila-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .paila-back-old{display:none!important}
   /* product page: trail by default, back link only when opened from Home */
   #paila-breadcrumb{font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:500}
   #paila-breadcrumb{flex-wrap:wrap}
-  html:not(.paila-from-home) .paila-back-trail{display:none}
-  html.paila-from-home .paila-trail{display:none!important}
   /* breathing room under "Deliver to" */
   .paila-m-deliver{padding-bottom:12px!important}
 }
@@ -251,3 +244,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:767px){
   .pm-overlay .pm{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 }
+
+/* ===== Back to Home + breadcrumb trail: phones and desktop ===== */
+.paila-back{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;min-height:44px;width:fit-content;font:600 16px/1.2 Inter,system-ui,sans-serif;color:#1a73ff!important;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.paila-back:active{transform:scale(.97)}
+.paila-back svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paila-back-old{display:none!important}
+html:not(.paila-from-home) .paila-back-trail{display:none}
+html.paila-from-home .paila-trail{display:none!important}

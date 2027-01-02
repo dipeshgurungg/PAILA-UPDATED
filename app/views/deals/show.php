@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="assets/css/webflow.css" rel="stylesheet" type="text/css">
 <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css">
-<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css">
+<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css">
 <?php require __DIR__ . '/../partials/base-styles.php'; ?>
 </style><style>
 h1{color:#231f1e;font-size:38px;letter-spacing:-.02em}

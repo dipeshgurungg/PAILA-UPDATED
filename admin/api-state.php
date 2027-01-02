@@ -57,8 +57,11 @@ try {
         $v = db_val('SELECT state_value FROM admin_ui_state WHERE state_key=?', [$row($k)]);
         if ($v !== null && $v !== false) $state[$k] = $v;
     }
-    $me = db_row('SELECT full_name,email,phone FROM users WHERE user_id=?', [$uid]);
-    $state['paila.admin.v1'] = json_encode(admin_safe(['name' => $me['full_name'], 'email' => $me['email'], 'phone' => (string) $me['phone']]) + (json_decode($state['paila.admin.v1'] ?? '', true) ?: []));
+    $me = db_row('SELECT user_id,full_name,email,phone,date_joined,last_login FROM users WHERE user_id=?', [$uid]);
+    $state['paila.admin.v1'] = json_encode(admin_safe(['name' => $me['full_name'], 'email' => $me['email'], 'phone' => (string) $me['phone'],
+        'id' => 'PAILA-ADM-' . str_pad((string) $me['user_id'], 4, '0', STR_PAD_LEFT),
+        'created' => $me['date_joined'] ? date('M j, Y', strtotime($me['date_joined'])) : '',
+        'lastLogin' => $me['last_login'] ? date('M j, Y, g:i A', strtotime($me['last_login'])) : '']) + (json_decode($state['paila.admin.v1'] ?? '', true) ?: []));
     reply(['ok' => true, 'csrf' => admin_csrf_token(), 'keys' => KEYS, 'state' => (object) $state]);
 } catch (Throwable $e) {
     error_log('PAILA state: ' . $e->getMessage());

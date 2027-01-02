@@ -393,3 +393,29 @@ function paila_cancel_order(int $id, int $userId, string $reason = 'Cancelled by
         throw $e;
     }
 }
+
+/**
+ * Give back the stock held by eSewa orders left unpaid for 30 minutes.
+ * eSewa is asked first: paid orders are marked paid, unclear answers are left alone.
+ * Runs from page visits (no cron), at most once every 5 minutes. Needs config/db.php and config/esewa.php.
+ */
+function paila_release_unpaid(): void
+{
+    try {
+        db_exec("INSERT IGNORE INTO app_settings(setting_key,setting_value) VALUES('esewa_release_at','0')");
+        if (db_exec("UPDATE app_settings SET setting_value=UNIX_TIMESTAMP() WHERE setting_key='esewa_release_at' AND setting_value+300<UNIX_TIMESTAMP()") !== 1) return;
+        // Random pick, so an order eSewa is still unsure about cannot block the others.
+        $due = db_all("SELECT o.order_id, o.user_id FROM orders o JOIN payments p ON p.order_id=o.order_id
+            WHERE o.order_status='placed' AND p.payment_method='esewa' AND p.payment_status='pending'
+              AND o.placed_at < NOW() - INTERVAL 30 MINUTE ORDER BY RAND() LIMIT 3");
+        foreach ($due as $o) {
+            $id = (int) $o['order_id'];
+            getDB()->begin_transaction();
+            try { $state = esewa_gate($id); getDB()->commit(); }
+            catch (Throwable $e) { getDB()->rollback(); throw $e; }
+            if ($state !== 'failed') continue;
+            paila_cancel_order($id, (int) $o['user_id'], 'eSewa payment not completed');
+            db_exec("UPDATE payments SET payment_status='failed' WHERE order_id=? AND payment_status='pending'", [$id]);
+        }
+    } catch (Throwable $e) { error_log('PAILA eSewa release: ' . $e->getMessage()); }
+}

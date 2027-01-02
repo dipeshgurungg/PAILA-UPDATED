@@ -226,7 +226,7 @@ $dashboardData = [
      product card on the site, not a dashboard-only look-alike. -->
 <link rel="stylesheet" href="../assets/css/webflow.css" />
 <link rel="stylesheet" href="../assets/css/paila-overrides.css?v=20261230" />
-<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20270113" />
+<link rel="stylesheet" href="../assets/css/paila-customer-mobile.css?v=20270114" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1089,57 +1089,7 @@ $dashboardData = [
 
       <!-- ACCOUNT SETTINGS -->
       <section class="pd-section" data-section="settings">
-        <div class="pd-header-row"><h1 class="pd-title">Account Settings</h1></div>
-
-        <div class="pd-card">
-          <div class="pd-settings-block">
-            <div>
-              <div class="pd-settings-label">Change Password</div>
-              <div class="pd-settings-desc">Ensure your account is secure with a strong password.</div>
-            </div>
-            <button class="pd-btn" id="changePasswordBtn">Change Password</button>
-          </div>
-        </div>
-
-        <div class="pd-card">
-          <h3 style="margin:0 0 4px;font-size:14.5px;">Notifications</h3>
-          <div class="pd-settings-block">
-            <div>
-              <div class="pd-settings-label" style="font-size:13.5px;">Email notifications</div>
-              <div class="pd-settings-desc">Order updates, offers and promotions</div>
-            </div>
-            <button class="pd-toggle is-on" data-setting="emailNotif"></button>
-          </div>
-          <div class="pd-settings-block">
-            <div>
-              <div class="pd-settings-label" style="font-size:13.5px;">SMS notifications</div>
-              <div class="pd-settings-desc">Order delivery updates</div>
-            </div>
-            <button class="pd-toggle" data-setting="smsNotif"></button>
-          </div>
-        </div>
-
-        <div class="pd-card">
-          <h3 style="margin:0 0 4px;font-size:14.5px;">Privacy</h3>
-          <div class="pd-settings-block">
-            <div>
-              <div class="pd-settings-label" style="font-size:13.5px;">Profile visibility</div>
-              <div class="pd-settings-desc">Who can see your profile</div>
-            </div>
-            <select id="profileVisibility" style="border:1px solid var(--paila-border);border-radius:7px;padding:6px 10px;font-size:13px;">
-              <option>Only me</option>
-              <option>Friends</option>
-              <option>Everyone</option>
-            </select>
-          </div>
-          <div class="pd-settings-block">
-            <div>
-              <div class="pd-settings-label" style="font-size:13.5px;">Data sharing</div>
-              <div class="pd-settings-desc">Allow sharing for better experience</div>
-            </div>
-            <button class="pd-toggle is-on" data-setting="dataSharing"></button>
-          </div>
-        </div>
+        <?php include __DIR__ . '/account-settings.php'; ?>
       </section>
 
     </main>
@@ -1415,8 +1365,8 @@ $dashboardData = [
         '<div class="pd-card pt-main">' +
           '<div class="pt-head"><div class="pd-order-thumb">' + thumb(first) + '</div>' +
             '<div class="pt-title"><b>Order #' + esc(o.id) + '</b><div class="pd-order-meta">Placed on ' + esc(o.date) + ' &middot; Qty: ' + o.items + '</div></div>' +
-            (cancelled ? '' : '<div class="pt-updated">' + ic("clock") + '<div><small>' + (o.status === "delivered" ? "Delivered" : "Estimated Delivery") + '</small>' +
-              (o.status === "delivered" ? '<b>' + esc((times.delivered || "Time not recorded").split(" \u2022 ")[0]) + '</b>' : '<b>' + esc(o.eta) + '</b><small>by 6:00 PM</small>') + '</div></div>') + '</div>' +
+            (cancelled || o.status === "delivered" ? '' : '<div class="pt-updated">' + ic("clock") + '<div><small>Estimated Delivery</small>' +
+              '<b>' + esc(o.eta) + '</b><small>by 6:00 PM</small>' + '</div></div>') + '</div>' +
           '<ul class="pd-track-steps">' + steps + '</ul>' +
           (o.status === "placed" ? '<button class="pd-btn pd-btn-outline pt-cancel-order">' + ic("x") + 'Cancel Order</button>' : '') +
         '</div>' +
@@ -1877,59 +1827,6 @@ $dashboardData = [
         });
       });
     }
-  });
-
-  /* ── Settings toggles + Change Password ───────────────────────── */
-  document.querySelectorAll(".pd-toggle").forEach(function (t) {
-    t.addEventListener("click", function () { t.classList.toggle("is-on"); });
-  });
-
-  document.getElementById("changePasswordBtn").addEventListener("click", function () {
-    var html =
-      '<h3>Change Password</h3>' +
-      '<p class="pd-subtle">Choose a strong password you don\u2019t use elsewhere.</p>' +
-      '<form id="pwForm">' +
-        '<div class="pd-field"><label for="pwCurrent">Current Password</label><span class="pd-pw"><input id="pwCurrent" type="password" required><button type="button" class="pd-eye" aria-label="Show password" aria-pressed="false">&#128065;</button></span></div>' +
-        '<div class="pd-field"><label for="pwNew">New Password</label><span class="pd-pw"><input id="pwNew" type="password" required minlength="8"><button type="button" class="pd-eye" aria-label="Show password" aria-pressed="false">&#128065;</button></span></div>' +
-        '<div class="pd-field"><label for="pwConfirm">Confirm New Password</label><span class="pd-pw"><input id="pwConfirm" type="password" required minlength="8"><button type="button" class="pd-eye" aria-label="Show password" aria-pressed="false">&#128065;</button></span></div>' +
-        '<div class="pd-modal-actions">' +
-          '<button type="button" class="pd-btn pd-btn-cancel" id="pwCancel">Cancel</button>' +
-          '<button type="submit" class="pd-btn">Update Password</button>' +
-        '</div>' +
-      '</form>';
-    openModal(html, "#pwCurrent");
-    document.getElementById("pwCancel").addEventListener("click", closeModal);
-    document.querySelectorAll(".pd-eye").forEach(function (b) {
-      b.onclick = function () {
-        var i = b.previousElementSibling, show = i.type === "password";
-        i.type = show ? "text" : "password"; b.setAttribute("aria-pressed", show);
-      };
-    });
-    var pwNew = document.getElementById("pwNew"), pwConf = document.getElementById("pwConfirm");
-    pwNew.oninput = pwConf.oninput = function () {
-      pwConf.setCustomValidity(pwConf.value && pwConf.value !== pwNew.value ? "Passwords don't match" : "");
-    };
-    document.getElementById("pwForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var current    = document.getElementById("pwCurrent").value;
-      var next       = document.getElementById("pwNew").value;
-      var confirmVal = document.getElementById("pwConfirm").value;
-      if (next !== confirmVal) {
-        showToast("Passwords don't match");
-        return;
-      }
-      var save = e.target.querySelector("[type=submit]");
-      save.disabled = true; save.textContent = "Saving…";
-      function retry() { save.disabled = false; save.textContent = "Update Password"; }
-      fetch("api-change-password.php", {
-        method: "POST", credentials: "same-origin",
-        body: JSON.stringify({ current_password: current, new_password: next })
-      }).then(function (r) { return r.json(); }).then(function (res) {
-        if (!res.ok) { retry(); showToast(res.error || "Could not update password.", "error"); return; }
-        closeModal();
-        showToast("Password updated successfully", "success");
-      }).catch(function () { retry(); showToast("Could not update password. Please try again.", "error"); });
-    });
   });
 
   /* ────────────────────────────────────────────────────────────────

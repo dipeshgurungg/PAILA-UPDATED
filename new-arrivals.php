@@ -17,7 +17,7 @@ $n = count($items);
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>New Arrivals | PAILA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="shortcut icon" href="assets/images/logos/paila.png" type="image/png">
-<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20270113">
+<link rel="stylesheet" href="assets/css/paila-customer-mobile.css?v=20270114">
 <link rel="stylesheet" href="assets/css/paila-cards.css?v=20261223">
 </head>
 <body class="pa-page">

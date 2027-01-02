@@ -11,6 +11,8 @@
 require_once __DIR__ . '/config/session.php';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/config/order.php';
+require_once __DIR__ . '/config/esewa.php';
+paila_release_unpaid();
 
 if (!is_logged_in()) {
     header('Location: login/index.php?next=' . urlencode('checkout.php'));
@@ -677,7 +679,7 @@ $userForJs = db_row('SELECT full_name, phone, email FROM users WHERE user_id = ?
     display:flex;align-items:center;justify-content:center;margin:0 auto;
   }
 </style>
-<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
 </head>
 <body>
 

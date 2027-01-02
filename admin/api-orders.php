@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/core.php';
 require_once __DIR__ . '/../config/esewa.php';
 require_once __DIR__ . '/../config/order.php';
 require_once __DIR__ . '/includes/orders-data.php';
+if ($_SERVER['REQUEST_METHOD'] === 'GET') paila_release_unpaid();
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -45,7 +46,7 @@ try {
         }
         reply(['ok' => false, 'error' => 'Unknown action.'], 400);
     }
-    reply(['ok' => true, 'csrf' => admin_csrf_token()] + (isset($_GET['notes']) ? ['notes' => paila_admin_notes()] : ['orders' => paila_admin_orders(), 'riders' => paila_admin_riders()]));
+    reply(['ok' => true, 'csrf' => admin_csrf_token()] + (isset($_GET['notes']) ? ['notes' => paila_admin_notes(), 'counts' => ['orders' => (int) db_val("SELECT COUNT(*) FROM orders WHERE order_status='placed'"), 'tickets' => (int) db_val("SELECT COUNT(*) FROM complaints WHERE is_deleted=0 AND status IN ('open','progress')")]] : ['orders' => paila_admin_orders(), 'riders' => paila_admin_riders()]));
 } catch (PailaOrderError $e) {
     reply(['ok' => false, 'error' => $e->getMessage()], $e->status);
 } catch (Throwable $e) {

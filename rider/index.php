@@ -1,4 +1,4 @@
-<?php require __DIR__ . '/api-bootstrap.php'; $r = current_rider(); if (!$r) { header('Location: login.php'); exit; } header('Cache-Control: no-store'); try { $boot = rider_state($r); $tickets = safe_text(rider_tickets((int)$r['user_id'])); } catch (mysqli_sql_exception $e) { error_log('PAILA rider: ' . $e->getMessage()); http_response_code(503); exit('The database is not fully set up. Import database/migrations/admin_panel_backend_migration.sql and 2026_12_support_setup.sql, then reload.'); } ?>
+<?php require __DIR__ . '/api-bootstrap.php'; require_once __DIR__ . '/../config/store.php'; $r = current_rider(); if (!$r) { header('Location: login.php'); exit; } header('Cache-Control: no-store'); try { $boot = rider_state($r); $tickets = safe_text(rider_tickets((int)$r['user_id'])); } catch (mysqli_sql_exception $e) { error_log('PAILA rider: ' . $e->getMessage()); http_response_code(503); exit('The database is not fully set up. Import database/migrations/admin_panel_backend_migration.sql and 2026_12_support_setup.sql, then reload.'); } ?>
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PAILA Rider Dashboard</title>
@@ -1028,7 +1028,7 @@ html.dark .bn{background:#0e1528;border-top:1px solid var(--bd)}
 window.PAILA_CONFIG = {
   defaultProvider: 'Baato',
   // official support line with country code, e.g. '+977 1 5550000'. Empty = Call button disabled.
-  supportPhone: '',
+  supportPhone: <?= json_encode(paila_support_phone(), JSON_HEX_TAG) ?>,
   baatoKey: 'bpk.DoucpQ9nIsMXIJCFlBW72VH4_TqKqYH-_2ExSB83eCEP',
   galliKey: '68a78409-b235-4588-b6a9-5eb318211c61',
 

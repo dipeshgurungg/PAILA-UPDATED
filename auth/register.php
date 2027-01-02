@@ -5,6 +5,7 @@
  */
 require_once '../config/db.php';
 require_once '../config/session.php';
+require_once '../config/account_rules.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../register/index.php');
@@ -35,11 +36,11 @@ if (mb_strlen($full_name) < 2 || mb_strlen($full_name) > 100 || preg_match('/[<>
 if ($phone !== null && !preg_match('/^9[78][0-9]{8}$/D', $phone)) {
     fail_reg('Enter a valid phone number: 10 digits, starting with 98 or 97.');
 }
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    fail_reg('Please enter a valid email address.');
+if ($bad = email_problem($email)) {
+    fail_reg($bad);
 }
-if (mb_strlen($password) < 8) {
-    fail_reg('Password must be at least 8 characters long.');
+if ($bad = password_problem($password)) {
+    fail_reg($bad);
 }
 if ($password !== $confirm) {
     fail_reg('Passwords do not match.');

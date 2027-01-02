@@ -40,6 +40,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&isset($_POST['docs'])){ // rider documen
     http_response_code(204);exit;
 }
 if($_SERVER['REQUEST_METHOD']==='GET'&&!isset($_GET['legacy'])){ // same UI, database rows instead of sample data
+    require_once __DIR__.'/includes/orders-data.php';
     $clean=fn($v)=>str_replace(['<','>','"'],'',(string)$v);
     $hubs=[];foreach(db_all('SELECT service_area_id,city_name,status FROM service_areas ORDER BY city_name') as $h)$hubs[]=['id'=>'h'.$h['service_area_id'],'name'=>$clean($h['city_name']),'active'=>$h['status']==='active'];
     $riders=[];$by=[];$docs=[];

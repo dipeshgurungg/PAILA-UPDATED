@@ -15,6 +15,9 @@ try {
         c.full_name, c.email, c.phone, a.recipient_name, a.recipient_phone, a.street_address, a.city, ru.full_name rider_name, r.phone rider_phone
         FROM orders o JOIN payments p ON p.order_id=o.order_id JOIN users c ON c.user_id=o.user_id LEFT JOIN addresses a ON a.address_id=o.address_id
         LEFT JOIN riders r ON r.rider_id=o.rider_id LEFT JOIN users ru ON ru.user_id=r.user_id ORDER BY o.order_id DESC");
+    $its = [];   // the real lines of every order, used on invoices and receipts
+    foreach (db_all('SELECT order_id, product_name, color_name, size_value, quantity, unit_price FROM order_items ORDER BY order_item_id') as $i)
+        $its[$i['order_id']][] = [(string) $i['product_name'], implode(' / ', array_filter([$i['color_name'], $i['size_value']])), (int) $i['quantity'], (float) $i['unit_price']];
     $tx = []; $rf = [];
     foreach ($rows as $o) {
         $iso = fn($v) => $v ? str_replace(' ', 'T', $v) : null;
@@ -30,7 +33,7 @@ try {
         $id = 'TXN-' . $o['order_id'];
         $t = ['id' => $id, 'orderId' => paila_order_no((int) $o['order_id']), 'method' => $esewa ? 'eSewa' : 'COD', 'amount' => (float) $o['amount'], 'ev' => $ev,
             'cust' => ['id' => 'CUS-' . $o['user_id'], 'name' => $o['recipient_name'] ?: $o['full_name'], 'phone' => (string) ($o['recipient_phone'] ?: $o['phone']), 'email' => (string) $o['email']],
-            'address' => implode(', ', array_filter([$o['street_address'], $o['city']])), 'esewaRef' => (string) $o['transaction_id'], 'why' => (string) ($o['cancellation_reason'] ?? '')];
+            'address' => implode(', ', array_filter([$o['street_address'], $o['city']])), 'esewaRef' => (string) $o['transaction_id'], 'why' => (string) ($o['cancellation_reason'] ?? ''), 'items' => $its[$o['order_id']] ?? []];
         if ($o['rider_name']) $t['rider'] = ['id' => 'RDR-' . $o['rider_id'], 'name' => $o['rider_name'], 'phone' => (string) $o['rider_phone']];
         $tx[] = $t;
         if ($o['payment_status'] === 'refunded' || $o['refund_due_at'])

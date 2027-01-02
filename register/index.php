@@ -118,7 +118,7 @@ $error = $_GET['error'] ?? '';
               <div class="pw-bars"><span></span><span></span><span></span></div>
               <div class="pw-meta"><span class="pw-label" id="pwLabel"></span><span class="pw-hint" id="pwHint"></span></div>
             </div>
-            <div class="field-error">Password must be at least 8 characters.</div>
+            <div class="field-error">Use 8+ characters with an uppercase letter, a number and a special character.</div>
           </div>
 
           <div class="field" id="confirmField">

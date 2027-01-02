@@ -13,7 +13,7 @@
       type="text/css"
     />
 <link href="assets/css/paila-overrides.css?v=20261230" rel="stylesheet" type="text/css" />
-<link href="assets/css/paila-customer-mobile.css?v=20270113" rel="stylesheet" type="text/css" />
+<link href="assets/css/paila-customer-mobile.css?v=20270114" rel="stylesheet" type="text/css" />
 <style>
       @media (min-width: 992px) {
         html.w-mod-js:not(.w-mod-ix)

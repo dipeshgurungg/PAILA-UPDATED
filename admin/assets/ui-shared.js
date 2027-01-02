@@ -35,7 +35,7 @@ function edit(fn){var a=J(NK,[]),ids=[];a.forEach(function(x){if(x.to!=='admin')
  if(ids.length&&csrf)fetch('api-orders.php',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({action:'read',ids:ids})}).catch(function(){})}
 /* new-order alerts come from the database; localStorage only caches them for this panel */
 function server(){if(document.hidden)return;fetch('api-orders.php?notes=1',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401)location.href='login.php';return r.json()}).then(function(d){
- if(!d.ok)return;csrf=d.csrf;var gone={},n=cfg(),a=J(NK,[]);a.forEach(function(x){if(x.gone)gone[x.id]=1});
+ if(!d.ok)return;csrf=d.csrf;if(d.counts){var ob=document.getElementById('ordersBadge'),tb=document.getElementById('tkBadge');if(ob)ob.textContent=d.counts.orders;if(tb){tb.textContent=d.counts.tickets;tb.hidden=!d.counts.tickets}}var gone={},n=cfg(),a=J(NK,[]);a.forEach(function(x){if(x.gone)gone[x.id]=1});
  var srv=n.inapp?d.notes.filter(function(x){return n[x.type]}):[];srv.forEach(function(x){if(gone[x.id])x.gone=true});
  W(NK,srv.concat(a.filter(function(x){return !(x.to==='admin'&&(x.type==='orders'||x.id.charAt(0)==='S'))})));paint()}).catch(function(){})}
 setTimeout(server,400);setInterval(server,20000);
@@ -115,7 +115,7 @@ function has(v,q){v=low(v);return v.indexOf(q)>=0||(flat(q).length>2&&flat(v).in
 /* record = {f:[[label,value?],...], t:kind, go:fn}; the first field containing q is the suggestion, the others become its subtitle */
 function find(recs,raw,per,max){var q=low(raw).trim();if(!q)return[];var seen={},out=[],n={};
  recs.forEach(function(r){var i=-1;for(var k=0;k<r.f.length;k++)if(r.f[k][0]&&has(r.f[k][0],q)){i=k;break}
-  if(i<0)return;var f=r.f[i],v=f.length>1?f[1]:f[0],key=(r.t||'')+'|'+low(v);if(seen[key])return;
+  if(i<0&&r.force)i=0;if(i<0)return;var f=r.f[i],v=f.length>1?f[1]:f[0],key=(r.t||'')+'|'+low(v);if(seen[key])return;
   seen[key]=1;
   out.push({l:f[0],v:v,t:r.t,rec:r,s:r.f.filter(function(_,j){return j!==i&&r.f[j][0]}).map(function(x){return x[0]}).join(' \u00b7 '),r:low(f[0]).indexOf(q)===0?0:1})});
  return out.sort(function(a,b){return a.r-b.r}).filter(function(h){return!per||(n[h.t]=(n[h.t]||0)+1)<=per}).slice(0,max||8)}
@@ -138,7 +138,8 @@ function box(doc,inp,host,items,pick,per,max){
  inp.addEventListener('blur',shut);
  inp.addEventListener('keydown',function(e){var k=e.key;if(k==='Escape'){shut();return}if(L.hidden||!hits.length)return;
   if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();cur=(cur+(k==='ArrowDown'?1:-1)+hits.length)%hits.length;mark();L.children[cur].scrollIntoView({block:'nearest'})}
-  else if(k==='Enter'){e.preventDefault();go(hits[cur<0?0:cur])}})}
+  else if(k==='Enter'){e.preventDefault();go(hits[cur<0?0:cur])}});
+ return{redraw:function(){if(doc.activeElement===inp&&inp.value.trim())draw()}}}
 /* open a section and fill its search box once it has finished loading */
 var QID={suppliers:'gSearch',expenses:'gSearch',categories:'lq'};
 function openWith(page,q){if(window.__PG===page){fill(q)}else{sessionStorage.setItem('paila.q',q);nav(page)}}
@@ -163,17 +164,20 @@ function globalRecs(){var r=[],add=function(t,pg,f,go){r.push({t:t,pg:pg,f:f,go:
  ((raw('paila.rcm.v1')||{}).returns||[]).forEach(function(x){add('Return','returns',[[x.id],[x.orderId],[x.reason]],function(){nav('returns','#return/'+x.id)})});
  ((raw('paila.rcm.v1')||{}).cancels||[]).forEach(function(x){if(x&&x.id)add('Cancellation','returns',[[x.id],[x.orderId],[x.reason]],function(){nav('returns','#cancel/'+x.id)})});
  Object.keys(tax.cats||{}).forEach(function(c){add('Category','categories',[[c]],function(){nav('categories','#'+encodeURIComponent(c))})});
+ SRV.list.slice().reverse().forEach(function(x){r.unshift({t:x.t,pg:'',force:true,f:[[x.l],[x.s]],go:function(){location.href=x.u}})});
  return r}
 /* sections open on first use otherwise have no saved records yet, so load them once, unseen, in the background */
-var DISC=[];   /* discounts are only kept in the Discounts page until someone saves a change, so copy them out when it loads */
+var DISC=[],SRV={ok:false,list:[]};   /* discounts are only kept in the Discounts page until someone saves a change, so copy them out when it loads */
 function grab(w){try{if(w&&w.__PG==='discounts'&&w.D&&w.hasD)DISC=w.D.filter(w.hasD).map(function(p){return{name:p.name,sku:p.sku}})}catch(e){}}
 function enhance(d){if(!d||!d.body||d.__sg)return;d.__sg=1;var w=d.defaultView;grab(w);var st=d.createElement('style');st.textContent=CSS;d.head.appendChild(st);
  var s=d.querySelector('.topbar .search'),sp=s&&s.querySelector('span');
  if(sp){var g=d.createElement('input');g.type='text';g.placeholder=sp.textContent;g.setAttribute('aria-label','Search products, orders, customers');g.autocomplete='off';sp.replaceWith(g);
-  box(d,g,s,globalRecs,function(h){g.value='';(h.rec.go||function(){openWith(h.rec.pg,h.v)})()},2,10)}
+  var bx=box(d,g,s,globalRecs,function(h){g.value='';(h.rec.go||function(){openWith(h.rec.pg,h.v)})()},3,12),tm=0,seq=0;
+  g.addEventListener('input',function(){clearTimeout(tm);var t=g.value.trim(),me=++seq;if(t.length<2){SRV.list=[];return}
+   tm=setTimeout(function(){fetch('api-search.php?q='+encodeURIComponent(t),{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401)location.href='login.php';return r.json()}).then(function(j){if(me!==seq||!j||!j.ok)return;SRV.ok=true;SRV.list=j.results||[];bx.redraw()}).catch(function(){})},200)})}
  var q=d.getElementById('q'),src=SEC[w.__PG];
  if(q&&src&&q.closest('.fsearch'))box(d,q,q.closest('.fsearch'),function(){return src(w)},function(h,i){i.value=h.v;i.dispatchEvent(new w.Event('input',{bubbles:true}))})}
-function nav(n,h){location.href=({'admin-dashboard':'index.php',orders:'orders.php',customers:'customers.php',transactions:'transactions.php',returns:'returns.php',products:'products.php',categories:'categories.php',riders:'riders.php',analytics:'analytics.php',reports:'reports.php',settings:'settings.php','support-tickets':'support.php?v=support-tickets','audit-logs':'logs.php?v=audit-logs',reviews:'reviews.php',suppliers:'suppliers.php',expenses:'expenses.php',profile:'profile.php'}[n]||'soon.php?p='+n)+(h||'')}
+function nav(n,h){location.href=({'admin-dashboard':'index.php',orders:'orders.php',customers:'customers.php',transactions:'transactions.php',returns:'returns.php',products:'products.php',inventory:'products.php',discounts:'discounts.php',categories:'categories.php',riders:'riders.php',reviews:'reviews.php',expenses:'expenses.php',suppliers:'suppliers.php',profile:'profile.php',analytics:'analytics.php',reports:'reports.php',settings:'settings.php','support-tickets':'support.php?v=support-tickets','audit-logs':'logs.php?v=audit-logs'}[n]||'index.php')+(h||'')}
 enhance(document);var q=sessionStorage.getItem('paila.q');if(q){sessionStorage.removeItem('paila.q');setTimeout(function(){fill(q)},200)}
 })();
 
@@ -187,3 +191,6 @@ enhance(document);var q=sessionStorage.getItem('paila.q');if(q){sessionStorage.r
  window.__lkc=function(phone,t){ var k=String(phone||'').replace(/\D/g,'').slice(-10); return a(k.length>6?'customers.php#customer/'+k:'',t); };
  window.__lkp=function(key,t){ var p=ls('paila.products.v2').filter(function(x){ return x&&!x.del&&x.i!=null&&(x.name===key||x.sku===key); })[0]; return a(p?'products.php#product-'+p.i:'',t); };
 })();
+
+/* admin name and email in the phone drawer come from the signed-in account, never from fixed text */
+(function(){function p(){try{var a=JSON.parse(localStorage.getItem('paila.admin.v1'))||{};document.querySelectorAll('.dr-user small').forEach(function(e){e.textContent=a.email||''});document.querySelectorAll('.dr-user b').forEach(function(e){if(a.name)e.textContent=a.name})}catch(e){}}p();addEventListener('load',p);setTimeout(p,800);addEventListener('storage',p)})();
